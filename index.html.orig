@@ -788,6 +788,24 @@ body.wide #app{max-width:none;left:0;transform:none}
 .pack.full{animation:packhint 1s ease-in-out infinite}@keyframes packhint{50%{transform:translateX(-50%) scale(1.04)}}
 
 #menu .bkpill{margin-top:6px;font-size:11px;padding:5px 12px;max-width:80%;opacity:.92}
+/* ===== чище главный экран ===== */
+#menu .topbar{gap:5px}
+#menu .topbar .ico{width:36px;height:36px;border-radius:12px;border:1.5px solid rgba(255,231,163,.45);background:rgba(40,20,8,.55);box-shadow:none;font-size:16px;backdrop-filter:blur(3px)}
+#menu .topbar .ico .icoimg{width:21px;height:21px}
+#menu .topbar .chip{background:rgba(40,20,8,.55);border:1.5px solid rgba(201,138,27,.55);box-shadow:none;padding:3px 8px 3px 7px;font-size:12.5px}
+#menu .bellbtn .bdg{top:-5px;right:-5px;min-width:15px;height:15px;font-size:10px;line-height:15px;animation:none}
+#scr #menu .title h1{font-size:clamp(34px,10vw,44px);-webkit-text-stroke:1px #5b3519;text-shadow:0 2px 0 #b8741c,0 3px 8px rgba(0,0,0,.55)}
+#scr #menu .title p{font-size:12px;font-weight:700;opacity:.85;margin-top:6px}
+#scr #menu .title .counter{background:none;color:#FFE7A3;font-size:11px;font-weight:800;opacity:.8;padding:0;margin-top:3px}
+#menu .mcenter{flex-direction:column;gap:7px;top:calc(env(safe-area-inset-top) + 150px)}
+#menu .taskpill{background:rgba(40,20,8,.55);color:#FFE7A3;border:1.5px solid rgba(232,196,106,.55);box-shadow:none;font-size:11.5px;padding:5px 12px;max-width:86%;margin-top:0}
+#menu .taskpill b{color:#FFD76A}
+#menu .bkpill{font-size:10.5px;padding:4px 11px;opacity:.8;animation:none}
+#menu .navb .ni{width:42px;height:42px;border-radius:14px;border:1.5px solid rgba(255,231,163,.45);background:rgba(40,20,8,.55);box-shadow:none}
+#menu .navb .ni .nimg{width:28px;height:28px}
+#menu .navb{font-size:10px;font-weight:800;opacity:.95}
+#menu .navb:active .ni{transform:scale(.94)}
+#menu .navb .dot{top:-4px;right:2px}
 </style></head><body>
 <div id="splash"><b>Тео и друзья</b><small>Саша, это для тебя 💛</small><div class="paws"><i></i><i></i><i></i></div></div>
 <div id="app"><canvas id="cv"></canvas><div id="ui"><div id="scr"></div><div id="mods"></div></div><canvas id="fx"></canvas></div>
@@ -7347,7 +7365,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='02.12 19:06';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='02.12 19:08';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
