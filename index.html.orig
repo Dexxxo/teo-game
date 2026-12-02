@@ -786,6 +786,8 @@ body.wide #app{max-width:none;left:0;transform:none}
 .finger{position:absolute;font-size:38px;z-index:70;pointer-events:none;transform:translate(-50%,-10%);animation:fgr .85s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 @keyframes fgr{0%,100%{transform:translate(-50%,-10%)}50%{transform:translate(-50%,30%) scale(.9)}}
 .pack.full{animation:packhint 1s ease-in-out infinite}@keyframes packhint{50%{transform:translateX(-50%) scale(1.04)}}
+
+#menu .bkpill{margin-top:6px;font-size:11px;padding:5px 12px;max-width:80%;opacity:.92}
 </style></head><body>
 <div id="splash"><b>Тео и друзья</b><small>Саша, это для тебя 💛</small><div class="paws"><i></i><i></i><i></i></div></div>
 <div id="app"><canvas id="cv"></canvas><div id="ui"><div id="scr"></div><div id="mods"></div></div><canvas id="fx"></canvas></div>
@@ -4065,8 +4067,8 @@ function setRow(id,label,on){return`<label class="setrow"><span>${label}</span><
 function setOpenMode(on){on=!!on;if(on===!!S.openMode)return;if(on){S.unBak=(S.rooms.un||[]).slice();S.memBak=S.memForce||0;S.rooms.un=ROOMS.map(r=>r.id);S.memForce=true;ROOMS.forEach(r=>{try{ensureDeco(r.id)}catch(e){}});try{const f=farmS(),c=cafeS();if(!f.on){f.on=1;f.tmpOn=1}if(!c.on){c.on=1;c.tmpOn=1}}catch(e){}S.openMode=1;toast('🔓 Открытый режим: всё открыто')}
  else{S.rooms.un=(S.unBak&&S.unBak.length?S.unBak:['living']).slice();S.memForce=S.memBak||0;if(!S.rooms.un.includes(S.rooms.cur))S.rooms.cur=S.rooms.un[0];try{const f=farmS(),c=cafeS();if(f.tmpOn){f.on=0;f.tmpOn=0}if(c.tmpOn){c.on=0;c.tmpOn=0}}catch(e){}S.openMode=0;S.unBak=null;toast('🔒 Обычный режим')}
  APP.roomDirty=true;save()}
-function showSettings(){const vol=S.vol==null?.5:S.vol;const p=ask(`<div class="center"><h2 class="lob">Настройки</h2></div><div class="sets">${setRow('music','🎵 Музыка',S.music)}${setRow('sound','🔔 Звуки',S.sound)}<label class="setrow col"><span>🔊 Громкость</span><input type="range" min="0" max="100" value="${Math.round(vol*100)}" data-set="vol"></label>${setRow('vib','📳 Вибрация',S.vib!==false)}${setRow('open','🔓 Открытый режим',!!S.openMode)}<p class="soft small" style="margin:2px 8px 0">Все комнаты, ферма и кофейня открыты, чтобы можно было всё проверить. Прогресс не теряется, выключишь — вернётся как было.</p></div>`,[{t:'Готово',c:'green',v:1}]);
- const m=APP.mods.lastElementChild;m.querySelectorAll('[data-set]').forEach(inp=>inp.addEventListener(inp.type==='range'?'input':'change',()=>{const k=inp.dataset.set;auInit();
+function showSettings(){const vol=S.vol==null?.5:S.vol;const p=ask(`<div class="center"><h2 class="lob">Настройки</h2></div><div class="sets">${setRow('music','🎵 Музыка',S.music)}${setRow('sound','🔔 Звуки',S.sound)}<label class="setrow col"><span>🔊 Громкость</span><input type="range" min="0" max="100" value="${Math.round(vol*100)}" data-set="vol"></label>${setRow('vib','📳 Вибрация',S.vib!==false)}${setRow('open','🔓 Открытый режим',!!S.openMode)}<button class="btn small" data-bkset style="margin:6px auto">💾 Резервная копия</button><p class="soft small" style="margin:2px 8px 0">Все комнаты, ферма и кофейня открыты, чтобы можно было всё проверить. Прогресс не теряется, выключишь — вернётся как было.</p></div>`,[{t:'Готово',c:'green',v:1}]);
+ const m=APP.mods.lastElementChild;const bs=m.querySelector('[data-bkset]');if(bs)bs.addEventListener('click',()=>{SFX.tap();backupModal()});m.querySelectorAll('[data-set]').forEach(inp=>inp.addEventListener(inp.type==='range'?'input':'change',()=>{const k=inp.dataset.set;auInit();
   if(k==='music'){S.music=inp.checked;musicSet()}else if(k==='sound'){S.sound=inp.checked;if(S.sound)SFX.tap()}else if(k==='vib'){S.vib=inp.checked;if(S.vib)vib(30)}else if(k==='open'){setOpenMode(inp.checked)}else if(k==='vol'){S.vol=inp.value/100;try{AU.m.gain.setTargetAtTime(S.vol,AU.c.currentTime,.05)}catch(e){}}save()}));return p}
 
 /* ===== играбельное пианино ===== */
@@ -6955,6 +6957,27 @@ async function tipNew1(){document.querySelectorAll('.finger').forEach(f=>f.remov
  <div class="mut"><span>🧹</span><div><b>Лапа-линия</b><small>Убирает ряд. Нажми на кнопку ещё раз — выберешь столбец.</small></div></div>
  <p class="soft small">Новые бустеры стоят в нижнем ряду, а шкала — под ними.</p></div>`,[{t:'Понятно!',c:'green',v:1}]);
  setTimeout(()=>{try{const bs=document.querySelectorAll('.boost');fingerAtEl(bs[4],2400);setTimeout(()=>fingerAtEl(bs[5],2200),2500);setTimeout(()=>fingerAtEl(document.getElementById('pack'),2600),4800)}catch(e){}},450)}
+/* ===== резервная копия: файл / текст / напоминание ===== */
+function bkPack(){return JSON.stringify({teoBackup:2,t:Date.now(),snap:lsSnapshot()})}
+function bkApply(txt){let d=JSON.parse(txt);if(d&&d.teoBackup&&d.snap&&d.snap[KEY]){JSON.parse(d.snap[KEY]);for(const k in d.snap)localStorage.setItem(k,d.snap[k]);return 'reload'}
+ if(!d||typeof d!=='object'||!('bones' in d))throw 0;S=Object.assign(defSave(),d);fixSave();save();return 'ok'}
+function bkMark(){S.lastBk=Date.now();save()}
+function bkDays(){return S.lastBk?Math.floor((Date.now()-S.lastBk)/864e5):null}
+function bkDue(){if(!S.welcomed)return false;if((S.lvl||1)<4)return false;const d=bkDays();if(d!==null&&d<10)return false;if(S.bkNag&&Date.now()-S.bkNag<3*864e5)return false;return true}
+function bkPill(){return bkDue()?`<button class="taskpill bkpill" data-a="bk">💾 Сохрани прогресс</button>`:''}
+async function bkFile(){const txt=bkPack(),name='teo-save-'+new Date().toISOString().slice(0,10)+'.json';
+ try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Тео и друзья — сохранение'});bkMark();toast('Сохранено ✓');return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);bkMark();toast('Файл сохранён ✓')}catch(e){toast('Не вышло — скопируй текст ниже')}}
+function backupModal(){const code=bkPack(),dd=bkDays();const m=el('div','modal');
+ m.innerHTML=`<div class="panel"><h2 class="lob center">💾 Сохранение прогресса</h2><p class="soft small center">${dd===null?'Копии ещё не было.':dd===0?'Последняя копия — сегодня ✓':'Последняя копия — '+dd+' дн. назад.'}<br>Игра сама хранит прогресс в телефоне, но если очистить данные Safari или сменить телефон — он пропадёт. Сохрани файл в «Файлы» или отправь себе в мессенджер.</p><div class="mbtns col"><button class="btn green" data-x="file">💾 Сохранить файлом</button><button class="btn small" data-x="copy">📋 Скопировать текстом</button><label class="btn small blue" style="text-align:center">📂 Загрузить из файла<input type="file" accept=".json,application/json,text/plain" id="bkFile" hidden></label></div><textarea class="inp ta" id="bkIn" placeholder="…или вставь сюда сохранённый текст"></textarea><div class="mbtns"><button class="btn small green" data-x="load">Загрузить</button><button class="btn small ghost2" data-x="close">Закрыть</button></div></div>`;
+ APP.mods.appendChild(m);
+ const fin=r=>{if(r==='reload'){toast('Прогресс загружен ✓');setTimeout(()=>location.reload(),600)}else{toast('Прогресс загружен ✓');$$('.modal',APP.mods).forEach(mm=>mm.remove());showMenu(true)}};
+ $('#bkFile',m).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{fin(bkApply(await f.text()))}catch(err){toast('Не получилось прочитать файл')}});
+ m.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+  if(x==='close')m.remove();
+  if(x==='file')bkFile();
+  if(x==='copy'){try{await navigator.clipboard.writeText(code);bkMark();toast('Скопировано ✓ — вставь в заметки')}catch(err){const ta=$('#bkIn',m);ta.value=code;ta.focus();ta.select();toast('Выдели текст и скопируй вручную')}}
+  if(x==='load'){try{fin(bkApply($('#bkIn',m).value))}catch(err){toast('Не получилось прочитать текст')}}})}
 /* ===== app ===== */
 const APP={move:{on:false,sel:null},W:0,H:0,DPR:1,scr:'menu',view:{x:0,y:0,s:1},rc:null,roomDirty:true,L:null,last:0,giftBusy:false};
 const DS={slot:'sofa',room:'living'};
@@ -6995,11 +7018,11 @@ function showMenu(noGifts){if(typeof FAMQ!=='undefined'&&FAMQ.length)setTimeout(
  const nc=S.coupons.filter(c=>c.nw).length;
  APP.scrEl.innerHTML=`<div class="layer" id="menu"><div class="topbar">${chips()}<span class="sp"></span><button class="ico bellbtn" data-a="center" aria-label="Награды">🔔${(()=>{try{const n=centerCount();return n?`<i class="bdg">${n}</i>`:''}catch(e){return''}})()}</button><button class="ico" data-a="photo" aria-label="Фото">📸</button><button class="ico" data-a="whistle" aria-label="Позвать собак">${gim('whistle','icoimg')}</button><button class="ico" data-a="sound" aria-label="Настройки">${gim('gear','icoimg')}</button></div>
  <div class="title"><h1 id="ttl">Тео и друзья</h1><p>${esc(S.her)}, это для тебя 💛</p>${counterHtml()?`<div class="counter">${counterHtml()}</div>`:''}</div>
- <div class="mcenter">${(()=>{const lv=S.run?S.run.n:S.lvl,se=seasonOf(lv);return(S.run?`<button class="btn green big" data-a="cont">Продолжить<small>${se.ic} ${se.n} · ур. ${lv}</small></button>`:`<button class="btn green big" data-a="play">Играть<small>${se.ic} ${se.n} · ур. ${lv}</small></button>`)+taskPill()})()}</div>
+ <div class="mcenter">${(()=>{const lv=S.run?S.run.n:S.lvl,se=seasonOf(lv);return(S.run?`<button class="btn green big" data-a="cont">Продолжить<small>${se.ic} ${se.n} · ур. ${lv}</small></button>`:`<button class="btn green big" data-a="play">Играть<small>${se.ic} ${se.n} · ур. ${lv}</small></button>`)+taskPill()+bkPill()})()}</div>
  ${typeof roomNavHtml==='function'?roomNavHtml():''}
  <div class="nav">${[['rooms','home','Дом',0],['decor','cozy','Уют',0],['hearts','shop','Лавка',0],['advent','tree','Адвент',advAvail()],['coupons','coupon','Купоны',nc],['dogs','paws','Семья',0]].map(([a,i,n,b])=>`<button class="navb" data-a="${a}"><span class="ni">${gim(i,'nimg')}</span><span>${n}</span>${b?`<i class="dot">${b}</i>`:''}</button>`).join('')}</div></div>`;
  const t=$('#ttl');let lt=null;const stop=()=>clearTimeout(lt);t.addEventListener('pointerdown',()=>{lt=setTimeout(dimaEnter,1500)});t.addEventListener('pointerup',stop);t.addEventListener('pointerleave',stop);t.addEventListener('pointercancel',stop);
- if(!noGifts){checkGifts();setTimeout(()=>{if(APP.scr==='menu'&&!$('.modal',APP.mods))checkMem()},3000)}}
+ if(!noGifts){checkGifts();let tr=0;const memTry=()=>{if(APP.scr!=='menu'||++tr>10)return;if($('.modal',APP.mods)||APP.giftBusy||((S.lvl||1)<2&&!S.run&&!(S.stats&&S.stats.wins))){if(tr<10)setTimeout(memTry,1800);return}checkMem()};setTimeout(memTry,3000)}}
 function howTo(){return ask(`<h2 class="lob center">Как играть</h2><ul class="rules">
  <li>Меняй местами соседних собачек и собирай <b>3 и больше</b> одинаковых в ряд или <b>квадрат 2×2</b>.</li>
  <li><b>4 в ряд</b> → 🦴 косточка: убирает целый ряд или столбец.</li>
@@ -7209,9 +7232,6 @@ async function dimaAct(a,b){const id=b.dataset.id;
  if(a==='dMornAdd'){S.morning=(S.morning&&S.morning.length)?S.morning:DEF_MORNING.slice();S.morning.push('Доброе утро, любимая 💛');save();reDima()}
  if(a==='dMornDel'){S.morning=(S.morning&&S.morning.length)?S.morning:DEF_MORNING.slice();if(S.morning.length>1)S.morning.splice(+id,1);save();reDima()}
  if(a==='dReset'){const ok=await ask('<div class="center"><h2 class="lob">Сбросить всё?</h2><p>Пропадут косточки, купоны, комнаты и мебель. Это нельзя отменить.</p></div>',[{t:'Отмена',c:'green',v:0},{t:'Да, сбросить',c:'ghost',v:1}]);if(!ok)return;const ok2=await ask('<div class="center"><h2 class="lob">Точно-точно?</h2></div>',[{t:'Нет',c:'green',v:0},{t:'Сбросить',c:'ghost',v:1}]);if(!ok2)return;S=defSave();fixSave();save();$$('.modal',APP.mods).forEach(m=>m.remove());showMenu(true)}}
-function backupModal(){const code=JSON.stringify(S);const m=el('div','modal');m.innerHTML=`<div class="panel"><h2 class="lob center">Резервная копия</h2><p class="soft small">Скопируй этот текст и сохрани в заметках. Если игра когда-нибудь потеряет прогресс — вставь его ниже и нажми «Загрузить».</p><textarea class="inp ta" readonly id="bkOut"></textarea><button class="btn small" data-x="copy">Скопировать</button><textarea class="inp ta" id="bkIn" placeholder="Вставь сюда сохранённый текст"></textarea><div class="mbtns"><button class="btn small green" data-x="load">Загрузить</button><button class="btn small ghost2" data-x="close">Закрыть</button></div></div>`;APP.mods.appendChild(m);$('#bkOut',m).value=code;
- m.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;if(x==='close')m.remove();if(x==='copy'){const ta=$('#bkOut',m);try{await navigator.clipboard.writeText(code);toast('Скопировано ✓')}catch(err){ta.focus();ta.select();toast('Выдели текст и скопируй вручную')}}
-  if(x==='load'){try{const d=JSON.parse($('#bkIn',m).value);if(!d||typeof d!=='object'||!('bones' in d))throw 0;S=Object.assign(defSave(),d);fixSave();save();toast('Прогресс загружен ✓');$$('.modal',APP.mods).forEach(mm=>mm.remove());showMenu(true)}catch(err){toast('Не получилось прочитать текст')}}})}
 function dimaField(e){const f=e.dataset.f,v=e.value;if(f==='date'){S.dates=S.dates||{};S.dates[e.dataset.k]=v;save();return}if(f==='cpl'){S.couple=S.couple||{};S.couple[e.dataset.k]=v;save();return}if(f==='morn'){S.morning=(S.morning&&S.morning.length)?S.morning:DEF_MORNING.slice();if(v.trim())S.morning[+e.dataset.i]=v.trim();save();return}if(f==='pool'){const p=S.pool.find(x=>x.id===e.dataset.id);if(!p)return;const k=e.dataset.k;if(k==='r'){if(RAR[v])p.r=v}else p[k]=v.trim()||p[k]}
  if(f==='note'){const i=+e.dataset.i;if(v.trim())S.notes[i]=v.trim()}
  if(f==='set'){const k=e.dataset.k;if(k==='forceSeason'){S.forceSeason=e.checked;save();SPR.s=0;APP.roomDirty=true;if(G.cs)buildSprites(G.cs);for(const kk in DOGIMG)delete DOGIMG[kk];return}if(k==='rate')S.rate=clamp(+v,0,2);else if(v.trim())S[k]=v.trim()}save()}
@@ -7280,7 +7300,7 @@ function act(a,b){
  case'mvon':SFX.tap();showPlace();break;
  case'chbuy':buyChest(b.dataset.id);break;case'xbuy':buyExtra(b.dataset.id);break;case'xinv':SFX.tap();useFromInv(b.dataset.id);break;
  case'advent':SFX.tap();showAdvent();break;
- case'pw':SFX.tap();showPWardrobe();break;case'xfer':SFX.tap();backupModal();break;
+ case'pw':SFX.tap();showPWardrobe();break;case'xfer':case'bk':SFX.tap();if(a==='bk'){S.bkNag=Date.now();save()}backupModal();break;
  case'mphoto':{const e=S.deco[DS.room].mantel;if(e)pickPhoto(pid=>{e.ph=pid;save();gcPhotos();APP.roomDirty=true;toast('Фото над камином 💛')});break}case'pwho':case'ptab':case'pbuy':case'pput':case'pnone':pwAct(a,b);break;
  case'wdog':SFX.tap();showWardrobe(+b.dataset.id);break;case'wtab':SFX.tap();APP.wtab=b.dataset.id;showWardrobe(APP.wdog);break;
  case'wbuy':{const a=ACCI[b.dataset.id];if(S.bones<a.p)return;S.bones-=a.p;S.accOwn=S.accOwn||{};S.accOwn[a.id]=1;S.wear=S.wear||{};S.wear[APP.wdog]=S.wear[APP.wdog]||{};S.wear[APP.wdog][a.slot]=a.id;SFX.coin();dogBark(APP.wdog);wearChanged();break}
@@ -7325,9 +7345,9 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  APP.uiEl.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.f)dimaField(e.target)});
  window.addEventListener('keydown',e=>{if(e.key==='Escape')closeTop()});
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
- if(!S.welcomed){S.welcomed=true;save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
+ if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='02.12 18:52';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='02.12 19:06';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
