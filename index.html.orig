@@ -806,6 +806,17 @@ body.wide #app{max-width:none;left:0;transform:none}
 #menu .navb{font-size:10px;font-weight:800;opacity:.95}
 #menu .navb:active .ni{transform:scale(.94)}
 #menu .navb .dot{top:-4px;right:2px}
+
+/* ===== сериал ===== */
+.sercard{position:absolute;left:50%;width:max-content;top:calc(env(safe-area-inset-top) + 37%);transform:translateX(-50%);max-width:84%;text-align:center;background:rgba(24,12,6,.82);border:1.5px solid rgba(255,231,163,.55);border-radius:18px;padding:10px 18px 11px;color:#FFE7A3;pointer-events:none;z-index:40;animation:serIn .55s cubic-bezier(.2,1.2,.4,1) both;box-shadow:0 8px 22px rgba(0,0,0,.45);backdrop-filter:blur(3px)}
+.sercard small{display:block;font:900 10.5px 'Nunito',sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.sercard b{display:block;font:400 25px/1.1 'Lobster',Georgia,serif;margin-top:2px;text-shadow:0 2px 0 #7a4a1a}
+.sercard span{display:block;font:700 11.5px 'Nunito',sans-serif;margin-top:5px;color:#fff;opacity:.85;line-height:1.3}
+.sercard.out{animation:serOut .55s ease both}
+@keyframes serIn{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.92)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes serOut{to{opacity:0;transform:translateX(-50%) translateY(-8px)}}
+.rdot.ser{background:#FFD76A;box-shadow:0 0 0 3px rgba(255,215,106,.55);animation:serP 1.1s ease-in-out infinite}
+@keyframes serP{50%{transform:scale(1.5)}}
 </style></head><body>
 <div id="splash"><b>Тео и друзья</b><small>Саша, это для тебя 💛</small><div class="paws"><i></i><i></i><i></i></div></div>
 <div id="app"><canvas id="cv"></canvas><div id="ui"><div id="scr"></div><div id="mods"></div></div><canvas id="fx"></canvas></div>
@@ -2821,7 +2832,7 @@ function extraHit(x,y){const d=curDeco(),L=APP.L;const list=(d.extra||[]).filter
 function tapObj(e,px,py){heartsAt(px,py-10,3);if(PPL.away&&S.sched!==false){callCouple();toast('Зову Сашу и Диму 📣');waitCouple().then(ok=>{if(ok&&!ACT.cur&&ACT.q.length<3){ACT.q.push({obj:e,key:'x:'+e.u});runQ()}});return}if(ACT.cur){if(ACT.q.length<3&&!ACT.q.some(q=>q.obj===e))ACT.q.push({obj:e,key:'x:'+e.u});return}ACT.q.push({obj:e,key:'x:'+e.u});runQ()}
 function waterPlant(px,py){const rid=S.rooms.cur;S.plantG=S.plantG||{};S.plantW=S.plantW||{};const tk=todayKey();burst(px,py-30,['#7FD6FF','#BFE8FF','#FFFFFF'],12,{type:'blob',v:1,g:.16,size:3.5,max:700});
  if(S.plantW[rid]===tk){toast('Цветок уже полит сегодня 💧 Завтра подрастёт ещё');return}S.plantW[rid]=tk;S.plantG[rid]=Math.min(6,(S.plantG[rid]||0)+1);save();APP.roomDirty=true;SFX.chime(3);toast(S.plantG[rid]>=6?'Цветок вырос во всю красу! 🌸':`Полито! Цветок подрос 🌱 (${S.plantG[rid]}/6)`)}
-function updHouse(dt){try{starterTick();starter2Tick();scheduleTick(dt);life2Tick(dt);peopleAutoTick(dt);hairTick(dt)}catch(e){}if(typeof roamTick==='function')roamTick(dt);try{wantsTick(dt)}catch(e){}if(typeof dogMicro==='function')dogMicro(dt);for(const k of['oven','cookies','dinner','bath','blown','tv','cuckoo','piano'])if(RS[k]>0)RS[k]-=dt;GST.anim+=dt;if(GST.run){GST.run.t+=dt;if(GST.run.t>1100)GST.run=null}}
+function updHouse(dt){try{starterTick();starter2Tick();scheduleTick(dt);life2Tick(dt);peopleAutoTick(dt);hairTick(dt)}catch(e){}try{serialTick(dt);dogLifeTick(dt)}catch(e){}if(typeof roamTick==='function')roamTick(dt);try{wantsTick(dt)}catch(e){}if(typeof dogMicro==='function')dogMicro(dt);for(const k of['oven','cookies','dinner','bath','blown','tv','cuckoo','piano'])if(RS[k]>0)RS[k]-=dt;GST.anim+=dt;if(GST.run){GST.run.t+=dt;if(GST.run.t>1100)GST.run=null}}
 
 /* ---- scenes (dialogue between Sasha, Dima and the dogs) ---- */
 async function playScene(lines){let n=0;while((ACT.cur||ACT.q.length)&&n++<60)await wait(200);ACT.cur={a:'scene'};
@@ -4558,7 +4569,7 @@ function starterTick(){if(!APP.L||APP.scr==='game')return;const rid=S.rooms&&S.r
 /* ===== walking through the house: swipe / arrows between rooms ===== */
 function houseOrder(){const H=houseOf(S.rooms.cur);const o=H.floors?[...H.floors.flat(),...(H.yard||[])]:H.rooms.slice();return o.filter(id=>ROOM[id])}
 function roomNavHtml(){const o=houseOrder();if(o.length<2)return'';const cur=S.rooms.cur,i=o.indexOf(cur);const open=id=>roomOpen(ROOM[id]);
- const dots=o.map(id=>`<button class="rdot ${id===cur?'on':''} ${open(id)?'':'lk'}" data-a="rgo" data-id="${id}" aria-label="${esc(ROOM[id].n)}"></button>`).join('');
+ const dots=o.map(id=>`<button class="rdot ${id===cur?'on':''} ${open(id)?'':'lk'} ${typeof SER!=='undefined'&&SER.hint===id?'ser':''}" data-a="rgo" data-id="${id}" aria-label="${esc(ROOM[id].n)}"></button>`).join('');
  const nb=d=>{for(let k=1;k<o.length;k++){const id=o[(i+d*k+o.length*3)%o.length];if(open(id))return id}return null};const nx=nb(1),pv=nb(-1);const fl=id=>{const H=houseOf(cur);if(!H.floors)return 0;if(H.floors[0].includes(id))return 0;if(H.floors[1].includes(id))return 1;return 2};const lab=id=>id?`<small>${fl(id)<fl(cur)?'⬆ ':fl(id)>fl(cur)?'⬇ ':''}${esc(ROOM[id].n)}</small>`:'';const hasN=!!(nx||pv);
  return`${whereHtml()}${cur==='garden'?farmEntryHtml():''}${cur==='kitchen'?cafeEntryHtml():''}<div class="rnavp"><div class="rname">${esc(ROOM[cur]?ROOM[cur].n:'')}</div><div class="rdots">${dots}</div></div>${hasN?`<button class="rarr l" data-a="rprev" aria-label="Назад"><b>‹</b>${lab(pv)}</button><button class="rarr r" data-a="rnext" aria-label="Дальше"><b>›</b>${lab(nx)}</button>`:''}`}
 function roomStep(dir){const o=houseOrder(),i=o.indexOf(S.rooms.cur);if(i<0)return;for(let k=1;k<o.length;k++){const id=o[(i+dir*k+o.length*3)%o.length];if(roomOpen(ROOM[id])){goRoom(id,dir);return}}}
@@ -4993,10 +5004,10 @@ function autoPeopleAct(){const L=APP.L,deco=curDeco();if(!L||!deco)return;const 
  const bed=(deco.extra||[]).find(e=>e.id==='x_bigbed');if(bed&&!PPL.sleep){opts.push({w:2.5,run:()=>runPerson(p,tok=>bedRun(p,bed,L,tok,'tidy'))});opts.push({w:2.5,run:()=>runPerson(p,tok=>bedRun(p,bed,L,tok,'read'))})}
  for(const e of(deco.extra||[]))if(typeof EXTAP!=='undefined'&&EXTAP[e.id])opts.push({w:e.id==='x_bigbed'?.6:2.5,run:()=>{ACT.q.push({obj:e,key:'x:'+e.u});runQ()}});
  for(const id of['pzwater','pzmusic','pzlook','pzlight']){const ok=id==='pzwater'?pzFind(deco,'f_tree').length+pzFind(deco,'c_plant').length+pzFind(deco,'t_cactus').length:id==='pzmusic'?pzFind(deco,'t_player').length:id==='pzlook'?pzList(deco).some(i=>PZ[i.id]&&['love','shine','fish','spin','flutter'].includes(PZ[i.id].act)):pzList(deco).some(i=>PZ[i.id]&&PZ[i.id].light&&PZ[i.id].s==='floor');if(ok)opts.push({w:1.2,run:()=>runPerson(p,tok=>doAct(p,id,L,deco,tok))})}
- opts.push({w:2,run:()=>{ACT.q.push(p);runQ()}});
+ opts.push({w:2,run:()=>{ACT.q.push(p);runQ()}});opts.push({w:2.2,run:()=>runPerson(p,tok=>banterRun(tok))});
  try{const nt=isNight();for(const who of['her','him']){const pp=PPL[who];for(const id of lifePool(who,deco,nt)){const D=LIFE[id];opts.push({w:1.6,run:()=>runPerson(pp,tok=>doAct(pp,id,L,deco,tok))})}}}catch(e){}
  let tot=0;opts.forEach(o=>tot+=o.w);let q=Math.random()*tot;for(const o of opts){q-=o.w;if(q<=0){o.run();return}}}
-function peopleAutoTick(dt){if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||!PPL.her||PPL.away||PPL.sleep||PPL.nap)return;if(PA.key!==ACT.key){PA.key=ACT.key;PA.t=0;PA.next=3500+Math.random()*2500}if(ACT.cur||ACT.q.length||$('.modal',APP.mods)){PA.t=0;return}PA.t+=dt;if(PA.t<PA.next)return;PA.t=0;PA.next=1500+Math.random()*2500;autoPeopleAct()}
+function peopleAutoTick(dt){if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||!PPL.her||PPL.away||PPL.sleep||PPL.nap||SER.claim||SER.busy)return;if(PA.key!==ACT.key){PA.key=ACT.key;PA.t=0;PA.next=3500+Math.random()*2500}if(ACT.cur||ACT.q.length||$('.modal',APP.mods)){PA.t=0;return}PA.t+=dt;if(PA.t<PA.next)return;PA.t=0;PA.next=1500+Math.random()*2500;autoPeopleAct()}
 /* ===== endless levels: years/seasons counter, replaying any passed level, progress guard ===== */
 const YEAR_LEN=SEASON_LEN*4;
 const yearOf=n=>Math.floor((n-1)/YEAR_LEN)+1;
@@ -6967,6 +6978,137 @@ async function tipNew1(){document.querySelectorAll('.finger').forEach(f=>f.remov
  <div class="mut"><span>🧹</span><div><b>Лапа-линия</b><small>Убирает ряд. Нажми на кнопку ещё раз — выберешь столбец.</small></div></div>
  <p class="soft small">Новые бустеры стоят в нижнем ряду, а шкала — под ними.</p></div>`,[{t:'Понятно!',c:'green',v:1}]);
  setTimeout(()=>{try{const bs=document.querySelectorAll('.boost');fingerAtEl(bs[4],2400);setTimeout(()=>fingerAtEl(bs[5],2200),2500);setTimeout(()=>fingerAtEl(document.getElementById('pack'),2600),4800)}catch(e){}},450)}
+/* ===== «Сериал»: серии с сюжетом, разговоры, живые собаки ===== */
+const SER={claim:false,busy:false,hint:null,t0:performance.now(),roomKey:'',roomT:performance.now(),claimT:0};
+function serS(){S.ser=S.ser||{n:0,idx:0,cur:null,lastEnd:0,done:[],f:{},last:null};return S.ser}
+function daysSince(){try{const d=new Date((S.dates&&S.dates.start)||'2023-04-26');return Math.max(1,Math.floor((Date.now()-d)/864e5))}catch(e){return 365}}
+function fmtT(t){t=typeof t==='function'?t():t;return String(t).replace(/\{h\}/g,S.her).replace(/\{m\}/g,S.him).replace(/\{d(\d)\}/g,(a,i)=>dname(+i)).replace(/\{lvl\}/g,S.lvl||1).replace(/\{days\}/g,daysSince())}
+const isDec=()=>{const m=new Date().getMonth();return m===11||m===0};
+/* ---------- реакции и жизнь собак ---------- */
+const DREACT={cook:'beg',bake:'beg',pancakes:'beg',breakfast:'beg',grill:'beg',dinner2:'beg',taste:'beg',fridge:'beg',picnic:'beg',sing:'hop',duet:'hop',dance:'hop',o_guitar:'hop',o_piano:'hop',cuddle:'lie',nap:'lie',plaid:'lie',movie:'lie',stars:'lie',yoga:'sit',coffee:'sit',selfie:'sit',read:'lie',marsh:'beg',snowman:'hop'};
+function dogFree(w){return w&&!w.hidden&&w.mode==='stay'&&!w.busyPair&&!w.micro&&!(ACT.cur&&ACT.cur.a===w)&&!w.carried}
+function dogSpot(w,x,y){const L=APP.L;x=clamp(x,40,360);y=clamp(y,L.fl+55,L.VH-60);for(let k=0;k<4;k++){const o=WK.list.find(q=>q!==w&&!q.hidden&&Math.hypot(q.x-x,q.y-y)<34);if(!o)break;x=clamp(x+(x<200?44:-44),40,360)}return{x,y}}
+async function dogAround(w,p,what,tok){w.busyPair=true;try{const f=frontOf(p);const t=dogSpot(w,f.x+(w.x<f.x?-36:36)+rnd(-8,8),f.y+rnd(2,12));await dogTo(w,t.x,t.y,tok);w.face=p.x>w.x?1:-1;
+  if(what==='beg'){w.pose='beg';await hold(2400,tok);w.pose='sit'}else if(what==='hop'){for(let i=0;i<3;i++){tween(w,{hop:14},160,E.out).then(()=>tween(w,{hop:0},260,E.bounce));if(i===0)dogBark(w.i);await hold(560,tok)}}
+  else if(what==='lie'){w.pose='sleep';await hold(rnd(5000,8000),tok);w.pose='sit'}else if(what==='bark'){dogBark(w.i,true);say(w,'Гав!',1200);await hold(900,tok)}else{if(what==='come'&&Math.random()<.6)dogBark(w.i);await hold(900,tok)}
+ }catch(e){if(e!==ABORT)console.error(e)}finally{w.busyPair=false}}
+function serDog(i,what,tok,p){const ws=i==='all'?WK.list.filter(w=>!w.hidden):[WK.list.find(w=>w.i===i&&!w.hidden)||WK.list.find(w=>!w.hidden)];const pp=p||pick([PPL.her,PPL.him]);let k=0;for(const w of ws){if(!w||w.mode!=='stay'&&w.mode!=='walk'||(ACT.cur&&ACT.cur.a===w))continue;setTimeout(()=>{if(tok===ACT.tok)dogAround(w,pp,what,tok)},k*350);k++}}
+async function dogWander(w){const L=APP.L,deco=curDeco();if(!L||!deco)return;const tok=ACT.tok;const ph=dayPhase(),calm=ph==='night'||ph==='evening';w.busyPair=true;
+ try{const opts=[['roam',28],['follow',26],['friend',16],['spot',16],['zoom',calm?2:7],['home',calm?24:12]];let tot=0;opts.forEach(o=>tot+=o[1]);let q=Math.random()*tot,k='roam';for(const o of opts){q-=o[1];if(q<=0){k=o[0];break}}
+  const ppl=[PPL.her,PPL.him].filter(p=>p&&!PPL.away);
+  if(k==='roam'){const t=dogSpot(w,rnd(50,350),rnd(L.fl+70,L.VH-70));await dogTo(w,t.x,t.y,tok);if(Math.random()<.55){w.pose='sniff';await hold(rnd(1500,2600),tok);w.pose='sit'}if(Math.random()<.25)dogBark(w.i)}
+  else if(k==='follow'&&ppl.length){const p=pick(ppl),f=frontOf(p),t=dogSpot(w,f.x+(w.x<f.x?-38:38),f.y+rnd(4,12));await dogTo(w,t.x,t.y,tok,Math.random()<.4);w.face=p.x>w.x?1:-1;if(Math.random()<.4)heartsBurstV(w.x,w.y-60);if(Math.random()<.35){w.pose='beg';await hold(1600,tok);w.pose='sit'}}
+  else if(k==='friend'){const o=WK.list.find(q=>q!==w&&dogFree(q)&&Math.hypot(q.x-w.x,q.y-w.y)>50);if(!o)return;const t=dogSpot(w,o.x+(w.x<o.x?-34:34),o.y+3);await dogTo(w,t.x,t.y,tok);w.face=o.x>w.x?1:-1;if(Math.random()<.5){heartsBurstV(w.x,w.y-60);dogBark(w.i)}await hold(1500,tok)}
+  else if(k==='spot'){const ex=(deco.extra||[]).map(e=>{try{return{e,p:xpos(e,L)}}catch(er){return null}}).filter(x=>x&&x.p&&x.p.y>L.fl-10);if(!ex.length)return;const s=pick(ex),sz=(s.e.sz&&s.e.sz[0])||60,t=dogSpot(w,s.p.x+(w.x<s.p.x?-1:1)*(sz/2+18),s.p.y+12);await dogTo(w,t.x,t.y,tok);w.face=s.p.x>w.x?1:-1;w.pose='sniff';await hold(rnd(1800,3000),tok);w.pose='sit'}
+  else if(k==='zoom'){const c={x:L.rug.x,y:L.rug.y+4};await dogTo(w,c.x+60,c.y,tok,true);w.mode='zoom';w.zc=c;w.za=0;dogBark(w.i);await new Promise(res=>{w._res=res;w.zt=2200}).then(()=>chk(tok));w.mode='stay';w.pose='sit'}
+  else if(k==='home'){await dogHome(w,tok)}
+ }catch(e){if(e!==ABORT)console.error(e)}finally{w.busyPair=false}}
+function dogLifeTick(dt){if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||PPL.sleep||SER.busy)return;if($('.modal',APP.mods))return;const now=performance.now();
+ for(const w of WK.list){if(!dogFree(w))continue;
+  /* реакция на дела людей */
+  for(const p of[PPL.her,PPL.him]){if(!p||PPL.away||p.mode!=='stay'||!p.act)continue;const r=DREACT[p.act];if(r&&(w.rc||0)<now&&Math.random()<.02*dt/16){w.rc=now+16000;dogAround(w,p,r,ACT.tok);break}}
+  if(!dogFree(w))continue;w.lt=(w.lt==null?rnd(1500,6000):w.lt)-dt;if(w.lt>0)continue;w.lt=rnd(4000,9500);if(ACT.cur&&ACT.cur.a!=='roam'&&Math.random()<.35)continue;if(w.z>0&&Math.random()<.6){w.lt=rnd(7000,14000);continue}dogWander(w)}}
+/* ---------- разговоры ---------- */
+const BANT=[
+ {l:[['h','Дима, а ты счастлив?'],['m','С тобой каждый день как выходной 💛']]},
+ {l:[['m','{h}, ты смеёшься как колокольчик'],['h','А ты храпишь как медведь 😏'],['m','Это не храп, это мурлыканье!']]},
+ {l:[['h','Давай заведём ещё одну собачку?'],['m','У нас и так целая стая…'],['h','Стая — это семья! 🐾']]},
+ {l:[['m','Чай будешь?'],['h','Буду. И печенье!'],['m','Только не говори собачкам 🤫']]},
+ {l:[['h','Что-то {d0} подозрительно тихий…'],['m','Наверное, уже что-то украл 😅']]},
+ {l:[['m','{h}, ты уже на {lvl}-м уровне?'],['h','Это {d0} меня тренирует! 🐶'],['m','Тогда он тренер года 🏆']],c:()=>(S.lvl||1)>=3},
+ {l:[['h','Уже поздно… давай ляжем?'],['m','Ещё пять минут, досмотрю…'],['h','Ты это говорил час назад 😴']],c:()=>['evening','night'].includes(dayPhase())},
+ {l:[['m','Доброе утро, солнышко ☀️'],['h','Кофе… пожалуйста…'],['m','Уже несу! ☕']],c:()=>['dawn','day'].includes(dayPhase())},
+ {l:[['h','Мне кажется, {d1} понимает всё, что мы говорим'],['m','Конечно. Просто делает вид, что не слушает 😎']]},
+ {l:[['m','Помнишь, как мы познакомились?'],['h','Ты тогда споткнулся'],['m','Это был ход! Падал к твоим ногам 😌']]},
+ {l:[['h','Скоро Новый год! 🎄'],['m','Надо ёлку наряжать!'],['h','И подарки спрятать от {d2} 🎁']],c:isDec},
+ {l:[['h','Дима, поцелуй меня'],['m','Прямо сейчас? При собаках?'],['h','Они привыкли 😘']],a:'hug'},
+ {l:[['h','Я тебя люблю'],['m','А я тебя больше'],['h','Нет, я больше!'],['m','Спорим на поцелуй? 😏']]},
+ {l:[['m','{d2} опять смотрит в окно…'],['h','Ждёт кого-то. Или белку 🐿️']]},
+ {l:[['h','Давай завтра устроим пикник?'],['m','С бутербродами!'],['h','И с собачками 🐶🧺']]},
+ {l:[['h','Ты не видел мои тапочки?'],['m','Видел. У {d0} во рту 😂']]},
+ {l:[['m','Иногда мне кажется, у нас лучший дом на свете'],['h','Потому что в нём ты 🏡']]},
+ {l:[['h','Сколько у нас уже косточек?'],['m','Хватит на всю стаю 🦴']],c:()=>(S.bones||0)>200},
+ {l:[['m','Ты сегодня очень красивая'],['h','Это просто свет от лампы'],['m','Нет. Это ты 💛']]},
+ {l:[['h','Как думаешь, о чём мечтает {d3}?'],['m','О бесконечном печенье 🍪'],['h','Как и ты 😄']]},
+ {l:[['m','Я тут подумал…'],['h','Опасное начало!'],['m','…что хочу ещё один такой же вечер 💛']]},
+ {l:[['h','Слышишь, как тихо?'],['m','Это самая уютная тишина 🕯️']]},
+ {l:[['m','Давай никуда не пойдём'],['h','Вообще никуда?'],['m','Вообще. Только мы и собаки 🐾']]},
+ {l:[['h','{d4} сегодня такой серьёзный…'],['m','Охраняет нас. Очень ответственный 🛡️']]},
+ {l:[['m','{h}, ты у меня самая лучшая'],['h','Ты это каждый день говоришь'],['m','И буду каждый день 💛']]}];
+async function banterRun(tok){const H=PPL.her,M=PPL.him;const pool=BANT.filter(b=>!b.c||b.c());const b=pick(pool);
+ H.face=M.x>H.x?1:-1;M.face=H.x>M.x?1:-1;for(const[w,t0]of b.l){chk(tok);const p=w==='h'?H:M,t=fmtT(t0),ms=Math.max(2000,t.length*55);say(p,t,ms);await hold(ms+300,tok)}
+ if(b.a){await serAct('her',b.a,tok)}}
+/* ---------- серии ---------- */
+async function serAct(who,id,tok){const L=APP.L,deco=curDeco();let p=PPL[who];try{if(LIFE[id]){const D=LIFE[id];if(!actOK(id,deco,L))return false;if(D.w==='her')p=PPL.her;else if(D.w==='him')p=PPL.him;return await lifeAct(p,id,L,deco,tok,p.who==='her'?S.her:S.him)}
+ if((id==='dance'||id==='selfie')&&!baseActOK(id,deco,L))return false;return await doAct(p,id,L,deco,tok)}catch(e){if(e===ABORT)throw e;return false}}
+async function serPlay(steps,tok){const H=PPL.her,M=PPL.him,L=APP.L;
+ for(const st of steps){chk(tok);const k=st[0];
+  if(k==='h'||k==='m'){const p=k==='h'?H:M;H.face=M.x>H.x?1:-1;M.face=H.x>M.x?1:-1;const t=fmtT(st[1]),ms=Math.max(2000,t.length*55);say(p,t,ms);await hold(ms+300,tok)}
+  else if(k==='meet'){await Promise.all([pStand(H,tok),pStand(M,tok)]);const mx=clamp((H.x+M.x)/2,80,320),y=clamp((H.y+M.y)/2,L.fl+50,L.VH-70);await Promise.all([pTo(H,mx-26,y,tok),pTo(M,mx+26,y+3,tok)]);H.face=1;M.face=-1;H.pose='stand';M.pose='stand'}
+  else if(k==='act'){await serAct(st[1],st[2],tok)}
+  else if(k==='dog'){serDog(st[1],st[2],tok);await hold(st[3]||900,tok)}
+  else if(k==='hearts'){heartsBurstV((H.x+M.x)/2,Math.min(H.y,M.y)-150);try{SFX.chime(2)}catch(e){}await hold(700,tok)}
+  else if(k==='emo'){const p=st[1]==='h'?H:M;say(p,st[2],1500);await hold(1700,tok)}
+  else if(k==='wait'){await hold(st[1],tok)}
+  else if(k==='flag'){serS().f[st[1]]=st[2]===undefined?1:st[2]}
+  else if(k==='fn'){await st[1](tok)}}
+ await Promise.all([pHome(H,tok),pHome(M,tok)])}
+const EPS=[
+ {id:'pan',t:'Блины с характером',recap:'Дима решил удивить Сашу блинами.',beats:[
+  {r:['kitchen'],s:[['meet'],['m','Тсс… Сегодня блины! 🥞'],['act','him','pancakes'],['h','Что за запах? Дима, ты готовишь?! 😳'],['m','Сюрприз! Почти получилось 🔥'],['h','Почти? Он же дымится!'],['m','Это «с хрустящей корочкой» 😅'],['flag','burnt']]},
+  {r:'*',s:[['meet'],['h','Ладно, первый блин — собачкам 🐶'],['dog','all','beg',1800],['m','{d0} уже стащил блин!'],['h','Вор в шерсти 😂'],['act','her','hug'],['m','Зато второй был идеальный. Правда?'],['h','Самый вкусный завтрак в мире 💛'],['hearts']]}]},
+ {id:'anniv',t:'Ты же не забыл?',recap:'Саша боится, что Дима забыл важную дату.',beats:[
+  {r:['living'],s:[['meet'],['h','Дима… а ты помнишь, какое сегодня число? 🥺'],['m','Конечно! Вторник!'],['h','…Вторник. Понятно 😒'],['emo','m','🙈'],['m','(Спокойно. Всё идёт по плану…)']]},
+  {r:'*',s:[['m','{h}, подожди пять минут. Не подглядывай!'],['wait',700],['m','(шёпотом) Где коробочка?! Куда я её спрятал? 😰'],['dog',1,'sit'],['m','{d1}, ты видела? …Ну конечно, молчит 🐾']]},
+  {r:'*',s:[['meet'],['m','Закрой глаза! 🎁'],['h','Ой, нет-нет-нет… Дима!'],['m','С днём нашей истории, {h}. Каждый день с тобой — праздник 💛'],['h','Я думала, ты забыл…'],['m','Я? Никогда. Просто полчаса репетировал 😅'],['act','her','dance'],['hearts']]}]},
+ {id:'movie',t:'Фильм на двоих',recap:'Саша и Дима выбирали фильм и заснули на диване.',beats:[
+  {r:['living'],s:[['meet'],['h','Фильм выбираю я! 🎬'],['m','Только не про любовь опять…'],['h','Тогда про любовь и собак! 🐶'],['m','Компромисс. Но попкорн мой 🍿'],['act','her','movie']]},
+  {r:['living','bedroom','*'],s:[['m','Эй, ты уже спишь? 😏'],['h','Ммм… нет… я просто закрыла глаза 💤'],['dog',2,'lie'],['act','her','cuddle'],['m','Спи, моя хорошая. Досмотрим завтра 💛']]}]},
+ {id:'album',t:'Старый альбом',recap:'Саша нашла старое фото с первой встречи.',beats:[
+  {r:['living','study'],s:[['meet'],['h','Смотри, что я нашла за шкафом! 📸'],['act','her','photos'],['m','Это же наша первая фотография!'],['h','Ты тут такой напуганный 😂'],['m','Я только узнал, что ты любишь собак. Вспотел 😅']]},
+  {r:'*',s:[['meet'],['m','Прошло уже {days} дней, а я помню каждый 💛'],['h','Лучшие {days} дней в моей жизни'],['hearts'],['act','her','hug']]}]},
+ {id:'diet',t:'Диета с понедельника',recap:'Дима «на диете» украл печенье.',beats:[
+  {r:['kitchen'],s:[['meet'],['m','Я на диете. С понедельника 🥗'],['h','А сегодня?'],['m','Сегодня последний шанс на печенье! 🍪'],['act','him','fridge']]},
+  {r:'*',s:[['meet'],['h','Я всё вижу! Крошки на бороде 😏'],['m','Это не я! Это {d2}!'],['dog',2,'bark'],['h','{d2}, ты предатель? Ха-ха 😂'],['m','Ладно, сознаюсь. Но он тоже ел!'],['act','her','taste']]}]},
+ {id:'rain',t:'Дождливый вечер',recap:'Во время грозы собачки испугались, а Саша и Дима обнялись.',beats:[
+  {r:['living'],s:[['meet'],['h','Слышишь? Дождь за окном ☔'],['act','her','tea'],['m','Идеальная погода, чтобы ничего не делать']]},
+  {r:'*',s:[['meet'],['emo','h','⚡'],['h','Ой! Гром!'],['dog',1,'beg'],['m','Не бойся, {d1}, я рядом 🐾'],['act','her','hug'],['h','Мне тоже страшно. Обними ещё 🙈'],['m','Держу. Хоть до утра 💛']]}]},
+ {id:'socks',t:'Носки не там',recap:'Саша и Дима поссорились из-за носка и помирились.',beats:[
+  {r:['bedroom','bath'],s:[['meet'],['h','Дима! Опять носок на кровати?! 😠'],['m','Это не носок, это арт-объект 🧦'],['h','Арт-объект пахнет!'],['m','Ладно-ладно, сдаюсь 🏳️']]},
+  {r:'*',s:[['meet'],['m','Мир? Я принёс тебе цветок 🌷'],['h','Он из моего же горшка…'],['m','Зато от души!'],['act','her','hug'],['h','Ладно. Прощаю. Но носки — в корзину 😄']]}]},
+ {id:'wed',t:'Мечты о свадьбе',recap:'Саша и Дима мечтали о свадьбе, а собачки будут нести кольца.',beats:[
+  {r:['living','terrace','garden','study'],s:[['meet'],['h','Где мы устроим свадьбу? 💍'],['m','На берегу моря. Или в горах. Или дома…'],['h','Ты не определился?'],['m','Я определился на тебе. Остальное — детали 😄']]},
+  {r:'*',s:[['meet'],['h','Кольца понесут собачки 🐶'],['dog','all','come',1500],['m','{d0} точно потеряет кольцо'],['h','{d0}, у тебя одна задача!'],['dog',0,'bark'],['m','Он обещает!'],['hearts']]}]},
+ {id:'feed',t:'Чья очередь кормить?',recap:'Саша и Дима спорили, чья очередь кормить собак.',beats:[
+  {r:['kitchen'],s:[['meet'],['h','Твоя очередь кормить собачек!'],['m','Я вчера кормил! Или нет…'],['dog','all','beg',1500],['h','Они смотрят…'],['m','Всё, сдаюсь. Кормим вдвоём 🥣'],['act','him','snack']]},
+  {r:'*',s:[['dog','all','come',1200],['h','Видишь? Счастливые морды'],['m','Это мы и есть — семья 🐾'],['hearts']]}]},
+ {id:'snow',t:'Зимний сюрприз',recap:'Дима спрятал для Саши новогодний подарок.',cond:isDec,beats:[
+  {r:['living'],s:[['meet'],['m','{h}, закрой глаза и протяни руки'],['h','Если там снег — я тебя догоню ❄️'],['m','Не снег! Но почти 🎁'],['act','him','ornament']]},
+  {r:'*',s:[['meet'],['h','Он такой красивый! 🎄'],['m','Как и ты. Только без иголок 😄'],['dog',0,'hop',1500],['hearts']]}]},
+ {id:'lvl',t:'Рекордсменка',recap:'Дима гордится успехами Саши.',cond:()=>(S.lvl||1)>=3,beats:[
+  {r:['living','study','kitchen'],s:[['meet'],['m','{h}, ты прошла уже {lvl} уровней!'],['h','Это всё {d0}! Он подсказывает 🐶'],['dog',0,'hop',1500],['m','Я горжусь тобой. Правда 💛'],['hearts']]}]}];
+function pickEpisode(){const sr=serS();for(let k=0;k<EPS.length;k++){const ep=EPS[(sr.idx+k)%EPS.length];if(ep.cond&&!ep.cond())continue;sr.idx=(sr.idx+k+1)%EPS.length;return ep}return null}
+function serCard(html,ms=3800){try{const d=el('div','sercard',html);APP.uiEl.appendChild(d);setTimeout(()=>d.classList.add('out'),ms);setTimeout(()=>d.remove(),ms+600)}catch(e){}}
+function serRoomOK(bt,here){return bt.r==='*'||bt.r.includes('*')||bt.r.includes(here)}
+function serEnd(ep){const sr=serS();sr.cur=null;sr.lastEnd=Date.now();sr.last={t:ep.t,recap:ep.recap};sr.done.push(ep.id);if(sr.done.length>40)sr.done.shift();S.bones=(S.bones||0)+40;save();try{SFX.chime(4)}catch(e){}serCard(`<small>🎬 Конец серии ${sr.n}</small><b>«${esc(ep.t)}»</b><span>+40 🦴</span>`,3200);try{refreshChips()}catch(e){}}
+async function serialTick(dt){
+ const here=roomId();const key=here+'|'+(PPL.away?1:0);if(SER.roomKey!==here){SER.roomKey=here;SER.roomT=performance.now()}
+ if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||!PPL.her||PPL.sleep||PPL.nap||SER.busy||APP.rslide||!S.welcomed){SER.claim=false;return}
+ if(houseOf(here).id!=='home')return;if(performance.now()-SER.t0<22000||performance.now()-SER.roomT<4500)return;if((S.lvl||1)<2&&!S.run&&!(S.ser&&S.ser.n))return;
+ const sr=serS(),now=Date.now();
+ if(!sr.cur){if(now-sr.lastEnd<(window.SERGAP!=null?window.SERGAP:(S.realTime?420000:240000)))return;const ep=pickEpisode();if(!ep)return;sr.cur={id:ep.id,b:0,t0:now,lastBeat:0,due:0};sr.n++;save()}
+ const ep=EPS.find(e=>e.id===sr.cur.id);if(!ep){sr.cur=null;return}const bt=ep.beats[sr.cur.b];if(!bt){serEnd(ep);return}
+ if(sr.cur.b>0&&now-(sr.cur.lastBeat||0)<(window.SERBEAT!=null?window.SERBEAT:40000))return;
+ if(!sr.cur.due){sr.cur.due=now;save()}
+ if(!serRoomOK(bt,here)){if(now-sr.cur.due<45000){const hr=bt.r.find(r=>houseRooms(here).includes(r));if(hr&&SER.hint!==hr){SER.hint=hr;try{refreshRoomNav()}catch(e){}}return}}
+ else if(SER.hint){SER.hint=null;try{refreshRoomNav()}catch(e){}}
+ if(PPL.away){if(S.sched!==false&&!SER.callT){SER.callT=1;callCouple();setTimeout(()=>SER.callT=0,12000)}return}
+ SER.claim=true;if(ACT.cur||ACT.q.length||$('.modal',APP.mods))return;if(PPL.her.mode!=='stay'||PPL.him.mode!=='stay')return;
+ SER.busy=true;SER.claim=false;SER.hint=null;const tok=ACT.tok;ACT.cur={a:PPL.her,auto:1,ser:1};let ok=false;
+ try{if(sr.cur.b===0){const rc=sr.last&&sr.n>1?`<span>В прошлой серии: ${esc(sr.last.recap)}</span>`:'';serCard(`<small>🎬 Серия ${sr.n}</small><b>«${esc(ep.t)}»</b>${rc}`,4200);await hold(2600,tok)}
+  await serPlay(bt.s,tok);ok=true}catch(e){if(e!==ABORT)console.error(e)}
+ finally{if(tok===ACT.tok){ACT.cur=null;setTimeout(runQ,250)}SER.busy=false}
+ if(ok){sr.cur.b++;sr.cur.lastBeat=Date.now();sr.cur.due=0;save();if(sr.cur.b>=ep.beats.length)serEnd(ep)}}
 /* ===== единый слой над головами: реплики и мысли без наложений ===== */
 const OH={ic:{}};
 const ohOB=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
@@ -7413,7 +7555,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='02.12 19:26';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='02.12 20:09';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
