@@ -833,6 +833,16 @@ body.wide #app{max-width:none;left:0;transform:none}
 .shbond i{flex:1;height:8px;border-radius:5px;background:#EAD9B8;overflow:hidden}.shbond i b{display:block;height:100%;border-radius:5px}
 .shbond span b,.shsk .skc b{font:800 11.5px Nunito,sans-serif!important;display:inline}
 .shbond i b{display:block!important}
+.trpanel{max-height:88vh;display:flex;flex-direction:column}
+.trtabs{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.trtabs button{flex:1;font:800 14px Nunito,sans-serif;padding:8px;border-radius:12px;border:2px solid #EAD3A0;background:#FFF8E8;color:#8A6A4A}
+.trtabs button.on{background:#FFD166;border-color:#E8A33A;color:#5A3A1A}
+.trcnt{text-align:center;font:800 12px Nunito,sans-serif;color:#8A6A4A;margin-bottom:4px}
+.trgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;overflow-y:auto;max-height:46vh;padding:2px}
+.trc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:8px 9px;border-radius:13px;border:2px solid #EAD3A0;background:#FFFBF0;color:#5A3A1A}
+.trc span{font-size:20px}.trc b{font:800 12.5px Nunito,sans-serif!important}.trc small{font:600 10.5px/1.25 Nunito,sans-serif;color:#8A6A4A}
+.trc.on{background:#FFE7A8;border-color:#E8A33A;box-shadow:0 0 0 2px #FFD16688}
+.shsk .trch{background:#EAF6FF;border:1px solid #B7DAF3;color:#3A6A8A;display:inline-block;padding:2px 7px;border-radius:9px;font:800 11px Nunito,sans-serif}
 </style></head><body>
 <div id="splash"><b>Тео и друзья</b><small>Саша, это для тебя 💛</small><div class="paws"><i></i><i></i><i></i></div></div>
 <div id="app"><canvas id="cv"></canvas><div id="ui"><div id="scr"></div><div id="mods"></div></div><canvas id="fx"></canvas></div>
@@ -4443,7 +4453,7 @@ function wantPool(a,deco){const has=id=>pzList(deco).some(i=>i.id===id);const pl
  const ids=(AUTOACT[a.i]||['roll']).filter(x=>x!=='howl').concat(pzAutoIds(deco).filter(x=>x!=='pzmusic'));return ids.filter(x=>WANTL[x])}
 function wantsTick(dt){if(APP.scr!=='menu'||!APP.L||!ACT.H||PPL.sleep||PPL.away)return;moodTick();needsTick();S.wants=S.wants||{};for(const k in S.wants)if(k[0]==='d')delete S.wants[k];const deco=curDeco();try{for(const k in S.wants){const w=S.wants[k];if(w&&w.room===S.rooms.cur&&w.id&&!w.id.startsWith('x:')&&!w.id.startsWith('pz')&&!anyActOK(w.id,deco,APP.L))delete S.wants[k]}}catch(e){}const now=Date.now();
  for(const a of actorsNow()){if(!a.who)continue;const k=actorKey(a),w=S.wants[k];if(w&&w.room===S.rooms.cur)continue;if(w&&w.room!==S.rooms.cur)delete S.wants[k];if((S.wantNext||{})[k]>now)continue;const pool=wantPool(a,deco);if(!pool.length)continue;const n=Object.values(S.wants).filter(Boolean).length;if(n>=2)break;S.wantLast=S.wantLast||{};const lst=S.wantLast[k]||[];let cand=pool.filter(x=>!lst.includes(x));if(!cand.length)cand=pool;const nid=pick(cand);S.wantLast[k]=lst.concat(nid).slice(-4);S.wants[k]={id:nid,room:S.rooms.cur};S.wantNext=S.wantNext||{};save()}}
-function wantDone(a,id){const k=actorKey(a);S.wants=S.wants||{};const w=S.wants[k];S.mood=S.mood||{};moodOf(k);if(w&&w.id===id){delete S.wants[k];S.wantNext=S.wantNext||{};S.wantNext[k]=Date.now()+rnd(40000,90000);S.mood[k]=Math.min(100,S.mood[k]+25);const r=20+Math.round(Math.random()*15);S.bones+=r;save();try{const sp=scrPt(a.x,a.y-120);flyReward('bone',sp.x,sp.y,r)}catch(e){}famXP(15);heartsBurstV(a.x,a.y-(a.who?190:80));toast(`${actorName(a)} ${a.who==='her'?'счастлива':'счастлив'}! Желание исполнено: +${r} 🦴`);SFX.chime&&SFX.chime(3)}else{S.mood[k]=Math.min(100,S.mood[k]+5);save()}}
+function wantDone(a,id){const k=actorKey(a);S.wants=S.wants||{};const w=S.wants[k];S.mood=S.mood||{};moodOf(k);if(w&&w.id===id){delete S.wants[k];S.wantNext=S.wantNext||{};S.wantNext[k]=Date.now()+rnd(40000,90000);S.mood[k]=Math.min(100,S.mood[k]+25);const r=Math.round((20+Math.round(Math.random()*15))*trMul(k,'wish','x'));S.bones+=r;save();try{const sp=scrPt(a.x,a.y-120);flyReward('bone',sp.x,sp.y,r)}catch(e){}famXP(15);heartsBurstV(a.x,a.y-(a.who?190:80));toast(`${actorName(a)} ${a.who==='her'?'счастлива':'счастлив'}! Желание исполнено: +${r} 🦴`);SFX.chime&&SFX.chime(3)}else{S.mood[k]=Math.min(100,S.mood[k]+5);save()}}
 /* ---- drawing bubbles & plumbobs (room coords) ---- */
 function drawWants(c,now){if(APP.scr!=='menu'||!APP.L)return;S.wants=S.wants||{};c.save();c.lineJoin='round';
  for(const a of actorsNow()){const k=actorKey(a);const top=a.who?a.y-(a.sitH?146:174):a.y-62-(a.z||0);
@@ -4471,7 +4481,7 @@ const cap=t=>t[0].toUpperCase()+t.slice(1);
 const DL={beg:'Дать вкусняшку',roll:'Почесать пузико',sofa:'Позвать на диван',lap:'Посадить на ручки',zoom:'Побегать',fetch:'Поиграть в апорт',snack:'Покормить',paw:'Дай лапу!',guard:'Охранять дом',window:'Посмотреть в окно',fire:'Погреться у камина',dance:'Потанцевать',howl:'Спеть луне',pzpouf:'Поспать на пуфике',pzaqua:'Посмотреть на рыбок',pztoys:'Поиграть игрушками',pzplant:'Понюхать листики'};
 function pieOpts(kind,obj){const o=[];const H=PPL.her,M=PPL.him,deco=curDeco();const want=k=>{const w=(S.wants||{})[k];return w&&w.id};
  const add=(t,ic,fn,hot,sec)=>o.push({t,ic,fn,hot,sec:sec||''});
- if(kind==='person'){const p=obj,k=actorKey(p),wi=want(k);add('Как самочувствие? Кухня','🍲',()=>ckOpen());if(wi&&WANTL[wi]){if(wi.startsWith('x:')){const ex=((deco.extra)||[]).find(e=>'x:'+e.id===wi);if(ex)add('Исполнить желание: '+WANTL[wi][0],'✨',()=>runObj(ex),1)}else add('Исполнить желание: '+WANTL[wi][0],'✨',()=>runAct(p,wi),1)}
+ if(kind==='person'){const p=obj,k=actorKey(p),wi=want(k);add('Как самочувствие? Кухня','🍲',()=>ckOpen());add('Характер и черты','🎭',()=>traitsModal(p.who));if(wi&&WANTL[wi]){if(wi.startsWith('x:')){const ex=((deco.extra)||[]).find(e=>'x:'+e.id===wi);if(ex)add('Исполнить желание: '+WANTL[wi][0],'✨',()=>runObj(ex),1)}else add('Исполнить желание: '+WANTL[wi][0],'✨',()=>runAct(p,wi),1)}
   const ids=[...new Set(PACTS[p.who].concat(PACTS[p.who==='her'?'him':'her'],['window']).concat(deco.fire?['fire']:[]))].filter(id=>id!=='kiss'||(PPL.joint&&PPL.joint.k==='sofa'&&PPL.joint.on)).filter(id=>id!=='read'||p.sitH).filter(id=>WANTL[id]).filter(id=>baseActOK(id,deco,APP.L));
   for(const id of ids)if(id!==wi)add(cap(WANTL[id][0]),WANTL[id][1],()=>runAct(p,id),0,'Вдвоём');
   for(const id of lifePool(p.who,deco,['night','evening'].includes(dayPhase())))if(id!==wi)add(cap(WANTL[id][0]),WANTL[id][1],()=>runAct(p,id),0,'Дела');
@@ -5051,7 +5061,7 @@ function autoPeopleAct(){const L=APP.L,deco=curDeco();if(!L||!deco)return;const 
  for(const e of(deco.extra||[]))if(typeof EXTAP!=='undefined'&&EXTAP[e.id])opts.push({w:e.id==='x_bigbed'?.6:2.5,run:()=>{ACT.q.push({obj:e,key:'x:'+e.u});runQ()}});
  for(const id of['pzwater','pzmusic','pzlook','pzlight']){const ok=id==='pzwater'?pzFind(deco,'f_tree').length+pzFind(deco,'c_plant').length+pzFind(deco,'t_cactus').length:id==='pzmusic'?pzFind(deco,'t_player').length:id==='pzlook'?pzList(deco).some(i=>PZ[i.id]&&['love','shine','fish','spin','flutter'].includes(PZ[i.id].act)):pzList(deco).some(i=>PZ[i.id]&&PZ[i.id].light&&PZ[i.id].s==='floor');if(ok)opts.push({w:1.2,run:()=>runPerson(p,tok=>doAct(p,id,L,deco,tok))})}
  opts.push({w:2,run:()=>{ACT.q.push(p);runQ()}});opts.push({w:2.2,run:()=>runPerson(p,tok=>banterRun(tok))});
- try{const nt=isNight();for(const who of['her','him']){const pp=PPL[who];for(const id of lifePool(who,deco,nt)){const D=LIFE[id];opts.push({w:1.6,run:()=>runPerson(pp,tok=>doAct(pp,id,L,deco,tok))})}}}catch(e){}
+ try{const nt=isNight();for(const who of['her','him']){const pp=PPL[who];for(const id of lifePool(who,deco,nt)){const D=LIFE[id];opts.push({w:1.6*traitW(who,id),run:()=>runPerson(pp,tok=>doAct(pp,id,L,deco,tok))})}}}catch(e){}
  let tot=0;opts.forEach(o=>tot+=o.w);let q=Math.random()*tot;for(const o of opts){q-=o.w;if(q<=0){o.run();return}}}
 function peopleAutoTick(dt){if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||!PPL.her||PPL.away||PPL.sleep||PPL.nap||SER.claim||SER.busy)return;if(PA.key!==ACT.key){PA.key=ACT.key;PA.t=0;PA.next=3500+Math.random()*2500}if(ACT.cur||ACT.q.length||$('.modal',APP.mods)){PA.t=0;return}PA.t+=dt;if(PA.t<PA.next)return;PA.t=0;PA.next=1500+Math.random()*2500;autoPeopleAct()}
 /* ===== endless levels: years/seasons counter, replaying any passed level, progress guard ===== */
@@ -6671,7 +6681,7 @@ function genLevel(n){const k=specialKind(n);return k?genSpecial(n,k):genLevelBas
 const NK=[['f','🍽️','Сытость','#F0A33A'],['e','⚡','Бодрость','#5AB8F2'],['h','🚿','Свежесть','#4FC7C0'],['u','🎮','Веселье','#9B7BE8'],['s','💞','Близость','#F26B8A']];
 const NDEF={f:75,e:75,h:70,u:70,s:70},NDEC={f:5,e:4,h:5,u:6,s:4};
 function needsOf(k){S.needs=S.needs||{};let n=S.needs[k];if(!n)n=S.needs[k]={};for(const x in NDEF)if(typeof n[x]!=='number')n[x]=NDEF[x];return n}
-function needsTick(){S.needs=S.needs||{};const now=Date.now(),last=S.needsT||now;let h=(now-last)/3600000;if(h>0.01){h=Math.min(h,8);for(const k of['her','him']){const n=needsOf(k);let low=0;for(const x in NDEC){n[x]=Math.max(10,n[x]-h*NDEC[x]);if(n[x]<25)low+=(x==='f'||x==='e')?1:.4}if(low){S.mood=S.mood||{};moodOf(k);S.mood[k]=Math.max(25,S.mood[k]-h*2*low)}}S.needsT=now}if(!S.needsT)S.needsT=now}
+function needsTick(){S.needs=S.needs||{};const now=Date.now(),last=S.needsT||now;let h=(now-last)/3600000;if(h>0.01){h=Math.min(h,8);for(const k of['her','him']){const n=needsOf(k);let low=0;for(const x in NDEC){n[x]=Math.max(10,n[x]-h*NDEC[x]*trMul(k,'dec',x));if(n[x]<25)low+=(x==='f'||x==='e')?1:.4}if(low){S.mood=S.mood||{};moodOf(k);S.mood[k]=Math.max(25,S.mood[k]-h*2*low)}}S.needsT=now}if(!S.needsT)S.needsT=now}
 const NEEDFX={};
 function nfx(ids,fx){for(const id of ids.split(' ')){const o=NEEDFX[id]||(NEEDFX[id]={});for(const k in fx)o[k]=Math.max(o[k]||0,fx[k])}}
 function nfxMerge(o){for(const id in o)nfx(id,o[id])}
@@ -6687,7 +6697,7 @@ nfx('x_tv x_guitar x_piano',{u:24});nfx('x_gramophone',{u:18});nfx('x_snowglobe 
 nfx('cuddle',{s:35});nfx('dinner2',{s:22});nfx('photos',{s:28});nfx('massage',{s:32,e:10});nfx('future',{s:28});nfx('stars',{s:30});nfx('plaid',{s:20,e:6});nfx('candle',{s:30});nfx('pancakes',{s:14});nfx('breakfast',{s:18});nfx('lantern',{s:14});nfx('mom',{s:10});
 nfx('x_weddingarch',{s:12});nfx('x_lovetree',{s:18});nfx('x_candles',{s:14});nfx('x_pouf x_beanbag x_rocker',{s:8,e:6});
 function needLow(k){const n=needsOf(k);let b=null,v=35;for(const x in NDEF)if(n[x]<v){v=n[x];b=x}return b}
-function needApply(ks,fx,q){const mult=q||1;for(const k of ks){const n=needsOf(k);for(const x in NDEF)if(fx[x])n[x]=Math.min(100,n[x]+fx[x]*mult);if(fx.m){S.mood=S.mood||{};moodOf(k);S.mood[k]=Math.min(100,S.mood[k]+fx.m*mult)}}save()}
+function needApply(ks,fx,q){const mult=q||1;for(const k of ks){const n=needsOf(k);for(const x in NDEF)if(fx[x])n[x]=Math.min(100,n[x]+fx[x]*mult*trMul(k,'rest',x));if(fx.m){S.mood=S.mood||{};moodOf(k);S.mood[k]=Math.min(100,S.mood[k]+fx.m*mult)}}save()}
 /* ---- навыки ---- */
 const SKD={cook:['🍳','Кулинария'],music:['🎸','Музыка'],art:['🎨','Творчество'],fit:['💪','Спорт'],craft:['🧶','Рукоделие']};
 const SKMAP={cook:'cook grill bake pancakes dinner2 coffee taste breakfast x_kitchen x_pizza x_coffeebar',music:'sing duet x_guitar x_piano x_gramophone',art:'paint x_easel poem diary',fit:'yoga gym x_surf x_skis x_sled x_sledtree',craft:'knit fix flowers trim nails wax x_bonsai x_flowers'};
@@ -6695,10 +6705,10 @@ const SKOF={};for(const k in SKMAP)SKMAP[k].split(' ').forEach(id=>SKOF[id]=k);
 const SKT=[0,4,12,26,48,80],SKN=['Новичок','Любитель','Умелец','Мастер','Профи','Легенда'];
 function skOf(k){S.skills=S.skills||{};return S.skills[k]||(S.skills[k]={})}
 function skLvl(k,s){const xp=skOf(k)[s]||0;let l=0;for(let i=1;i<SKT.length;i++)if(xp>=SKT[i])l=i;return l}
-function skGain(k,id){const s=SKOF[id];if(!s)return;const o=skOf(k),b=skLvl(k,s);o[s]=(o[s]||0)+1;const a=skLvl(k,s),p=PPL[k],nm=k==='her'?S.her:S.him;
+function skGain(k,id){const s=SKOF[id];if(!s)return;const o=skOf(k),b=skLvl(k,s);o[s]=(o[s]||0)+trXp(k,s);const a=skLvl(k,s),p=PPL[k],nm=k==='her'?S.her:S.him;
  if(a>b){const r=20*a;S.bones+=r;toast(`${nm}: «${SKD[s][1]}» — уровень ${a} (${SKN[a]})! +${r} 🦴`);try{SFX.chime&&SFX.chime(3);if(p){heartsBurstV(p.x,p.y-170);say(p,pick(['Кажется, у меня получается лучше! '+SKD[s][0],'Я прокачиваюсь! '+SKD[s][0],'Вот это да, уровень растёт! ✨']),3200)}}catch(e){}}
  else if(a>=2&&Math.random()<.12*a){const r=3*a;S.bones+=r;try{if(p){say(p,'Получилось на отлично! ✨ +'+r+'🦴',2800);const sp=scrPt(p.x,p.y-120);flyReward('bone',sp.x,sp.y,r)}}catch(e){}}}
-function needFx(p,id){try{id=id.replace(/^x:/,'');const fx=NEEDFX[id],s=SKOF[id];const ks=p===PPL.her||(p&&p.who==='her')?['her']:p===PPL.him||(p&&p.who==='him')?['him']:['her','him'];for(const k of ks){const m=s?1+.1*skLvl(k,s):1;if(fx)needApply([k],fx,m);if(s)skGain(k,id)}if(ks.length===2)bondAdd(fx&&fx.s>=25?2:1);save()}catch(e){}}
+function needFx(p,id){try{id=id.replace(/^x:/,'');const fx=NEEDFX[id],s=SKOF[id];const ks=p===PPL.her||(p&&p.who==='her')?['her']:p===PPL.him||(p&&p.who==='him')?['him']:['her','him'];for(const k of ks){const m=s?1+.1*skLvl(k,s):1;if(fx)needApply([k],fx,m);if(s)skGain(k,id)}if(ks.length===2)bondAdd((fx&&fx.s>=25?2:1)+(trHas('her','romantic')||trHas('him','romantic')?1:0));save()}catch(e){}}
 /* ---- потребности управляют делами ---- */
 const NSAY={f:['Так хочется кушать 🍽️','Живот урчит… пойду приготовлю 🍳','Пора перекусить!'],e:['Глаза слипаются… 😴','Надо бы отдохнуть 💤','Пойду немного прилягу…'],h:['Хочу освежиться 🚿','Надо привести себя в порядок ✨','Пора заняться собой 🪞'],u:['Скучновато… развлечёмся? 🎮','Хочется чего-нибудь весёлого! 🎉','Давай сделаем что-нибудь интересное'],s:['Хочу побыть вместе 💞','Давай проведём время вдвоём 💕','Хочется тепла и уюта 🧸']};
 const NGO={};
@@ -6707,7 +6717,7 @@ function needGo(L,deco){try{const now=Date.now(),order=Math.random()<.5?['her','
 function needTalk(){try{if(APP.scr!=='menu'||document.hidden||FULLOV()||(APP.mods&&APP.mods.querySelector('.modal'))||(typeof ACT!=='undefined'&&ACT.cur))return;S.needsT2=S.needsT2||{};const now=Date.now();for(const k of['her','him']){const w=needLow(k);if(!w)continue;if(now-(S.needsT2[k]||0)<240000)continue;S.needsT2[k]=now;const p=PPL[k];if(!p)continue;say(p,pick(NSAY[w]),3500);return}}catch(e){}}
 setInterval(needTalk,30000);
 /* ---- показать: полоски потребностей + навыки (карточка человека) ---- */
-function needsMiniHtml(k){const n=needsOf(k);const bars=NK.map(([x,ic,nm,col])=>`<div class="nm${n[x]<35?' low':''}" title="${nm}"><span>${ic}</span><i><b style="width:${Math.round(n[x])}%;background:${col}"></b></i></div>`).join('');const sk=Object.keys(SKD).map(s=>{const xp=skOf(k)[s]||0;return xp?`<span class="skc">${SKD[s][0]} ${SKD[s][1]} <b>${skLvl(k,s)}</b></span>`:''}).join('');return`${coupleBondHtml()}<div class="shneeds">${bars}</div>${sk?`<div class="shsk">${sk}</div>`:''}`}
+function needsMiniHtml(k){const n=needsOf(k);const bars=NK.map(([x,ic,nm,col])=>`<div class="nm${n[x]<35?' low':''}" title="${nm}"><span>${ic}</span><i><b style="width:${Math.round(n[x])}%;background:${col}"></b></i></div>`).join('');const sk=Object.keys(SKD).map(s=>{const xp=skOf(k)[s]||0;return xp?`<span class="skc">${SKD[s][0]} ${SKD[s][1]} <b>${skLvl(k,s)}</b></span>`:''}).join('');return`${coupleBondHtml()}<div class="shneeds">${bars}</div>${traitChips(k)}${sk?`<div class="shsk">${sk}</div>`:''}`}
 /* ---------- близость пары и привязанность собак ---------- */
 const BT=[0,15,45,90,150,230,330],BN=['Влюблённые','Нежные','Неразлучные','Родные души','Одно целое','Навсегда','Легенда любви'];
 function bondS(){S.bond=S.bond||{p:0};return S.bond}
@@ -6719,10 +6729,39 @@ function dbondP(i){S.dbond=S.dbond||{};return S.dbond[i]||0}
 function dbondLv(p){let l=0;for(let i=0;i<DBT.length;i++)if(p>=DBT[i])l=i;return l}
 function dbondAdd(i,n){try{S.dbond=S.dbond||{};const was=dbondLv(S.dbond[i]||0);S.dbond[i]=(S.dbond[i]||0)+n;const now=dbondLv(S.dbond[i]);if(now>was){const r=25*now;S.bones+=r;famXP(10);toast(`${dname(i)} — «${DBN[now]}» для вас! 🐾 +${r} 🦴`);try{SFX.chime&&SFX.chime(3);const w=WK.list.find(x=>x.i===i&&!x.hidden);if(w){heartsBurstV(w.x,w.y-80);dogBark(i)}}catch(e){}}save()}catch(e){}}
 function dbondNear(a){try{let b=null,d=1e9;for(const w of WK.list){if(w.hidden)continue;const k=Math.hypot(w.x-a.x,w.y-a.y);if(k<d){d=k;b=w}}return b}catch(e){return null}}
-function bondAct(a,id){try{if(id==='pet'||id==='carry'||id==='fetch'){const w=dbondNear(a);if(w)dbondAdd(w.i,2)}}catch(e){}}
+function bondAct(a,id){try{if(id==='pet'||id==='carry'||id==='fetch'){const w=dbondNear(a);if(w)dbondAdd(w.i,2*(a.who&&trHas(a.who,'pets')?2:1))}}catch(e){}}
 function bondRow(ic,nm,lv,pc,col){return`<div class="shbond"><span>${ic} ${nm} <b>${lv}</b></span><i><b style="width:${pc}%;background:${col||'#F26B8A'}"></b></i></div>`}
 function coupleBondHtml(){const b=bondInfo();return bondRow('💞',b.n,'ур. '+(b.l+1),b.pc)}
 function dogBondHtml(i){const p=dbondP(i),l=dbondLv(p),nx=DBT[l+1],pc=nx?Math.round((p-DBT[l])/(nx-DBT[l])*100):100;return bondRow('🐾',DBN[l],'ур. '+(l+1),pc,'#E8A33A')}
+/* ---------- черты характера (как в Симс) ---------- */
+const TRD=[
+ {id:'chef',ic:'🍳',n:'Любит готовить',d:'Кулинария растёт вдвое быстрее, чаще идёт на кухню',xp:{cook:2},f:'cook grill bake pancakes dinner2 coffee breakfast'},
+ {id:'music',ic:'🎸',n:'Музыкальная душа',d:'Музыка растёт вдвое быстрее, чаще поёт и играет',xp:{music:2},f:'sing duet'},
+ {id:'art',ic:'🎨',n:'Творческая натура',d:'Творчество растёт вдвое быстрее, чаще рисует',xp:{art:2},f:'paint poem diary'},
+ {id:'sport',ic:'💪',n:'Спортивный',d:'Спорт растёт вдвое быстрее, бодрость тратится медленнее',xp:{fit:2},dec:{e:.75},f:'yoga gym'},
+ {id:'craft',ic:'🧶',n:'Рукодельный',d:'Рукоделие растёт вдвое быстрее',xp:{craft:2},f:'knit fix flowers trim nails'},
+ {id:'lazy',ic:'🛋️',n:'Любит поспать',d:'Отдых восстанавливает на 50% больше, но бодрость тает быстрее',dec:{e:1.3},rest:{e:1.5},f:'nap plaid'},
+ {id:'sweet',ic:'🍰',n:'Сладкоежка',d:'Еда восстанавливает на 40% больше, голод приходит быстрее',dec:{f:1.3},rest:{f:1.4},f:'bake pancakes breakfast taste'},
+ {id:'fun',ic:'🎉',n:'Весельчак',d:'Развлечения радуют на 40% сильнее, но скука приходит быстрее',dec:{u:1.25},rest:{u:1.4},f:'game board cards movie pillow'},
+ {id:'clean',ic:'✨',n:'Чистюля',d:'Свежесть тратится быстрее, но восстанавливается на 50% сильнее',dec:{h:1.3},rest:{h:1.5},f:'mask makeup hairbrush shave'},
+ {id:'romantic',ic:'💘',n:'Романтик',d:'Близость пары растёт быстрее, нежности восстанавливают больше',rest:{s:1.4},bond:1,f:'candle stars cuddle massage future photos'},
+ {id:'social',ic:'💬',n:'Общительный',d:'Близость восстанавливается на 40% сильнее, но тоскует быстрее',dec:{s:1.3},rest:{s:1.4},f:'dinner2 picnic board cards duet'},
+ {id:'home',ic:'🏡',n:'Домосед',d:'Веселье и близость тратятся медленнее',dec:{u:.75,s:.75}},
+ {id:'pets',ic:'🐶',n:'Любит животных',d:'Привязанность собак растёт вдвое быстрее',pets:1},
+ {id:'dreamer',ic:'🌠',n:'Мечтатель',d:'Исполненные желания приносят на 50% больше косточек',wish:{x:1.5}}];
+const TRM={};TRD.forEach(t=>TRM[t.id]=t);
+function trOf(k){S.traits=S.traits||{};return S.traits[k]||(S.traits[k]=[])}
+function trHas(k,id){return!!(S.traits&&S.traits[k]&&S.traits[k].includes(id))}
+function trMul(k,type,x){let m=1;const a=S.traits&&S.traits[k];if(a)for(const id of a){const t=TRM[id];if(t&&t[type]&&t[type][x])m*=t[type][x]}return m}
+function trXp(k,s){return trMul(k,'xp',s)}
+function traitW(k,id){const a=S.traits&&S.traits[k];if(!a)return 1;let w=1;for(const t of a){const T=TRM[t];if(T&&T.f&&T.f.split(' ').includes(id))w*=2.2;else if(T&&T.xp){const s=SKOF[id];if(s&&T.xp[s])w*=2.2}}return w}
+function traitChips(k){const a=trOf(k);return a.length?`<div class="shsk">${a.map(id=>TRM[id]?`<span class="skc trch">${TRM[id].ic} ${TRM[id].n}</span>`:'').join('')}</div>`:''}
+function traitsModal(who,first){who=who||'her';const m=el('div','modal');APP.mods.appendChild(m);
+ const draw=()=>{const nm=w=>w==='her'?S.her:S.him,a=trOf(who);m.innerHTML=`<div class="panel trpanel"><h2 class="lob center">🎭 Характер</h2><p class="soft small center">${first?'Выбери до 3 черт — как в Симс. Они меняют поведение и потребности.':'До 3 черт. Они меняют поведение, потребности и скорость навыков.'}</p><div class="trtabs"><button class="${who==='her'?'on':''}" data-w="her">${esc(S.her)}</button><button class="${who==='him'?'on':''}" data-w="him">${esc(S.him)}</button></div><div class="trcnt">Выбрано ${a.length} из 3</div><div class="trgrid">${TRD.map(t=>`<button class="trc${a.includes(t.id)?' on':''}" data-t="${t.id}"><span>${t.ic}</span><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div><div class="mbtns"><button class="btn small ghost2" data-x="rnd">🎲 Случайно</button><button class="btn small green" data-x="ok">Готово</button></div></div>`};
+ draw();
+ m.addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(w){who=w.dataset.w;draw();return}const t=e.target.closest('[data-t]');if(t){const a=trOf(who),id=t.dataset.t,i=a.indexOf(id);if(i>=0)a.splice(i,1);else if(a.length>=3){toast('Максимум 3 черты — сними одну 🙂');return}else a.push(id);save();SFX.tap&&SFX.tap();const sc=$('.trgrid',m).scrollTop;draw();$('.trgrid',m).scrollTop=sc;return}const x=e.target.closest('[data-x]');if(x){if(x.dataset.x==='rnd'){const p=TRD.map(t=>t.id).sort(()=>Math.random()-.5).slice(0,3);S.traits[who]=p;save();draw()}else m.remove()}})}
+function traitsAsk(){try{if(S.trAsk||!S.welcomed||(S.lvl||0)<2||APP.scr!=='menu'||document.hidden||FULLOV()||(APP.mods&&APP.mods.querySelector('.modal'))||(typeof ACT!=='undefined'&&ACT.cur)||PPL.sleep||PPL.away)return;if(performance.now()<30000)return;S.trAsk=1;save();traitsModal('her',true)}catch(e){}}
+setInterval(traitsAsk,8000);
 /* ===== готовка на плите + потребности (сытость, энергия) ===== */
 const CKFISH=['fish','roach','perch','bream','carp','pike','trout','catfish','gold','sturgeon'];
 /* t: heat=жарить/варить/печь с контролем жара, stir=смешать; h: сытость; m: настроение; e: энергия; v: цена блюда */
@@ -7730,7 +7769,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 11:04';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='03.12 11:20';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
