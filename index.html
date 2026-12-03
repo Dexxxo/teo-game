@@ -6714,7 +6714,7 @@ const NSAY={f:['Так хочется кушать 🍽️','Живот урчи
 const NGO={};
 function needFixers(k,nd,deco){const out=[];try{const lp=lifePool(k,deco,isNight());for(const id of lp)if(NEEDFX[id]&&NEEDFX[id][nd]>=10)out.push({id});for(const e of(deco.extra||[]))if(typeof EXTAP!=='undefined'&&EXTAP[e.id]&&NEEDFX[e.id]&&NEEDFX[e.id][nd]>=10&&!(e.id==='x_bigbed'&&PPL.sleep))out.push({e})}catch(e){}return out}
 function needGo(L,deco){try{const now=Date.now(),order=Math.random()<.5?['her','him']:['him','her'];for(const k of order){const nd=needLow(k);if(!nd||now-(NGO[k]||0)<45000||!PPL[k])continue;const c=needFixers(k,nd,deco);if(!c.length||Math.random()>.85)continue;NGO[k]=now;const pp=PPL[k],ch=pick(c),ph=pick(NSAY[nd]);if(ch.e){ACT.q.push({obj:ch.e,key:'x:'+ch.e.u});say(pp,ph,2400);setTimeout(runQ,1600)}else runPerson(pp,async tok=>{say(pp,ph,2400);await hold(1700,tok);await doAct(pp,ch.id,L,deco,tok)});return true}}catch(e){}return false}
-function needTalk(){try{if(APP.scr!=='menu'||document.hidden||FULLOV()||(APP.mods&&APP.mods.querySelector('.modal'))||(typeof ACT!=='undefined'&&ACT.cur))return;S.needsT2=S.needsT2||{};const now=Date.now();for(const k of['her','him']){const w=needLow(k);if(!w)continue;if(now-(S.needsT2[k]||0)<240000)continue;S.needsT2[k]=now;const p=PPL[k];if(!p)continue;say(p,pick(NSAY[w]),3500);return}}catch(e){}}
+function needTalk(){try{if(APP.scr!=='menu'||document.hidden||FULLOV()||(APP.mods&&APP.mods.querySelector('.modal'))||(typeof ACT!=='undefined'&&ACT.cur))return;S.needsT2=S.needsT2||{};const now=Date.now();for(const k of['her','him']){const w=needLow(k);if(!w)continue;if(now-(S.needsT2[k]||0)<240000)continue;S.needsT2[k]=now;const p=PPL[k];if(!p)continue;if(!needFixers(k,w,curDeco()).length)continue;say(p,pick(NSAY[w]),3500);return}}catch(e){}}
 setInterval(needTalk,30000);
 /* ---- показать: полоски потребностей + навыки (карточка человека) ---- */
 function needsMiniHtml(k){const n=needsOf(k);const bars=NKL.map(([x,ic,nm,col])=>`<div class="nm${n[x]<35?' low':''}" title="${nm}"><span>${ic}</span><i><b style="width:${Math.round(n[x])}%;background:${col}"></b></i></div>`).join('');const sk=Object.keys(SKD).map(s=>{const xp=skOf(k)[s]||0;return xp?`<span class="skc">${SKD[s][0]} ${SKD[s][1]} <b>${skLvl(k,s)}</b></span>`:''}).join('');return`${coupleBondHtml()}<div class="shneeds">${bars}</div>${traitChips(k)}${sk?`<div class="shsk">${sk}</div>`:''}`}
@@ -7147,17 +7147,17 @@ const BANT=[
  {l:[['h','Дима, а ты счастлив?'],['m','С тобой каждый день как выходной 💛']]},
  {l:[['m','{h}, ты смеёшься как колокольчик'],['h','А ты храпишь как медведь 😏'],['m','Это не храп, это мурлыканье!']]},
  {l:[['h','Давай заведём ещё одну собачку?'],['m','У нас и так целая стая…'],['h','Стая — это семья! 🐾']]},
- {l:[['m','Чай будешь?'],['h','Буду. И печенье!'],['m','Только не говори собачкам 🤫']]},
+ {l:[['m','Чай будешь?'],['h','Буду. И печенье!'],['m','Только не говори собачкам 🤫']],r:['kitchen','living']},
  {l:[['h','Что-то {d0} подозрительно тихий…'],['m','Наверное, уже что-то украл 😅']]},
  {l:[['m','{h}, ты уже на {lvl}-м уровне?'],['h','Это {d0} меня тренирует! 🐶'],['m','Тогда он тренер года 🏆']],c:()=>(S.lvl||1)>=3},
- {l:[['h','Уже поздно… давай ляжем?'],['m','Ещё пять минут, досмотрю…'],['h','Ты это говорил час назад 😴']],c:()=>['evening','night'].includes(dayPhase())},
- {l:[['m','Доброе утро, солнышко ☀️'],['h','Кофе… пожалуйста…'],['m','Уже несу! ☕']],c:()=>['dawn','day'].includes(dayPhase())},
+ {l:[['h','Уже поздно… давай ляжем?'],['m','Ещё пять минут, досмотрю…'],['h','Ты это говорил час назад 😴']],c:()=>['evening','night'].includes(dayPhase()),r:['bedroom','living']},
+ {l:[['m','Доброе утро, солнышко ☀️'],['h','Кофе… пожалуйста…'],['m','Уже несу! ☕']],c:()=>['dawn','day'].includes(dayPhase()),r:['kitchen','bedroom']},
  {l:[['h','Мне кажется, {d1} понимает всё, что мы говорим'],['m','Конечно. Просто делает вид, что не слушает 😎']]},
  {l:[['m','Помнишь, как мы познакомились?'],['h','Ты тогда споткнулся'],['m','Это был ход! Падал к твоим ногам 😌']]},
- {l:[['h','Скоро Новый год! 🎄'],['m','Надо ёлку наряжать!'],['h','И подарки спрятать от {d2} 🎁']],c:isDec},
+ {l:[['h','Скоро Новый год! 🎄'],['m','Надо ёлку наряжать!'],['h','И подарки спрятать от {d2} 🎁']],c:isDec,r:['living']},
  {l:[['h','Дима, поцелуй меня'],['m','Прямо сейчас? При собаках?'],['h','Они привыкли 😘']],a:'hug'},
  {l:[['h','Я тебя люблю'],['m','А я тебя больше'],['h','Нет, я больше!'],['m','Спорим на поцелуй? 😏']]},
- {l:[['m','{d2} опять смотрит в окно…'],['h','Ждёт кого-то. Или белку 🐿️']]},
+ {l:[['m','{d2} опять смотрит в окно…'],['h','Ждёт кого-то. Или белку 🐿️']],r:['living','bedroom','study']},
  {l:[['h','Давай завтра устроим пикник?'],['m','С бутербродами!'],['h','И с собачками 🐶🧺']]},
  {l:[['h','Ты не видел мои тапочки?'],['m','Видел. У {d0} во рту 😂']]},
  {l:[['m','Иногда мне кажется, у нас лучший дом на свете'],['h','Потому что в нём ты 🏡']]},
@@ -7169,7 +7169,7 @@ const BANT=[
  {l:[['m','Давай никуда не пойдём'],['h','Вообще никуда?'],['m','Вообще. Только мы и собаки 🐾']]},
  {l:[['h','{d4} сегодня такой серьёзный…'],['m','Охраняет нас. Очень ответственный 🛡️']]},
  {l:[['m','{h}, ты у меня самая лучшая'],['h','Ты это каждый день говоришь'],['m','И буду каждый день 💛']]}];
-async function banterRun(tok){try{needApply(['her','him'],{s:7,u:2});bondAdd(1)}catch(e){}const H=PPL.her,M=PPL.him;const pool=BANT.filter(b=>!b.c||b.c());const b=pick(pool);
+async function banterRun(tok){try{needApply(['her','him'],{s:7,u:2});bondAdd(1)}catch(e){}const H=PPL.her,M=PPL.him;const here=roomId();const pool=BANT.filter(b=>(!b.c||b.c())&&(!b.r||b.r.includes(here)));const b=pick(pool);
  H.face=M.x>H.x?1:-1;M.face=H.x>M.x?1:-1;for(const[w,t0]of b.l){chk(tok);const p=w==='h'?H:M,t=fmtT(t0),ms=Math.max(2000,t.length*55);say(p,t,ms);await hold(ms+300,tok)}
  if(b.a){await serAct('her',b.a,tok)}}
 /* ---------- серии ---------- */
@@ -7221,20 +7221,21 @@ const EPS=[
   {r:'*',s:[['meet'],['h','Он такой красивый! 🎄'],['m','Как и ты. Только без иголок 😄'],['dog',0,'hop',1500],['hearts']]}]},
  {id:'lvl',t:'Рекордсменка',recap:'Дима гордится успехами Саши.',cond:()=>(S.lvl||1)>=3,beats:[
   {r:['living','study','kitchen'],s:[['meet'],['m','{h}, ты прошла уже {lvl} уровней!'],['h','Это всё {d0}! Он подсказывает 🐶'],['dog',0,'hop',1500],['m','Я горжусь тобой. Правда 💛'],['hearts']]}]}];
-function pickEpisode(){const sr=serS();for(let k=0;k<EPS.length;k++){const ep=EPS[(sr.idx+k)%EPS.length];if(ep.cond&&!ep.cond())continue;sr.idx=(sr.idx+k+1)%EPS.length;return ep}return null}
+function pickEpisode(here){const sr=serS();for(let pass=0;pass<2;pass++)for(let k=0;k<EPS.length;k++){const ep=EPS[(sr.idx+k)%EPS.length];if(ep.cond&&!ep.cond())continue;if(pass===0&&here&&!serRoomOK(ep.beats[0],here))continue;sr.idx=(sr.idx+k+1)%EPS.length;return ep}return null}
 function serCard(html,ms=3800){try{const d=el('div','sercard',html);APP.uiEl.appendChild(d);setTimeout(()=>d.classList.add('out'),ms);setTimeout(()=>d.remove(),ms+600)}catch(e){}}
-function serRoomOK(bt,here){return bt.r==='*'||bt.r.includes('*')||bt.r.includes(here)}
+function serRoomOK(bt,here){if(!(bt.r==='*'||bt.r.includes('*')||bt.r.includes(here)))return false;try{const deco=curDeco(),L=APP.L;for(const st of bt.s)if(st[0]==='act'&&LIFE[st[2]]&&!actOK(st[2],deco,L))return false}catch(e){}return true}
 function serEnd(ep){const sr=serS();sr.cur=null;sr.lastEnd=Date.now();sr.last={t:ep.t,recap:ep.recap};sr.done.push(ep.id);if(sr.done.length>40)sr.done.shift();S.bones=(S.bones||0)+40;try{bondAdd(3)}catch(e){}save();try{SFX.chime(4)}catch(e){}serCard(`<small>🎬 Конец серии ${sr.n}</small><b>«${esc(ep.t)}»</b><span>+40 🦴</span>`,3200);try{refreshChips()}catch(e){}}
 async function serialTick(dt){
  const here=roomId();const key=here+'|'+(PPL.away?1:0);if(SER.roomKey!==here){SER.roomKey=here;SER.roomT=performance.now()}
  if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||!PPL.her||PPL.sleep||PPL.nap||SER.busy||APP.rslide||!S.welcomed){SER.claim=false;return}
  if(houseOf(here).id!=='home')return;if(performance.now()-SER.t0<22000||performance.now()-SER.roomT<4500)return;if((S.lvl||1)<2&&!S.run&&!(S.ser&&S.ser.n))return;
  const sr=serS(),now=Date.now();
- if(!sr.cur){if(now-sr.lastEnd<(window.SERGAP!=null?window.SERGAP:(S.realTime?420000:240000)))return;const ep=pickEpisode();if(!ep)return;sr.cur={id:ep.id,b:0,t0:now,lastBeat:0,due:0};sr.n++;save()}
+ if(!sr.cur){if(now-sr.lastEnd<(window.SERGAP!=null?window.SERGAP:(S.realTime?420000:240000)))return;const ep=pickEpisode(here);if(!ep)return;sr.cur={id:ep.id,b:0,t0:now,lastBeat:0,due:0};sr.n++;save()}
  const ep=EPS.find(e=>e.id===sr.cur.id);if(!ep){sr.cur=null;return}const bt=ep.beats[sr.cur.b];if(!bt){serEnd(ep);return}
  if(sr.cur.b>0&&now-(sr.cur.lastBeat||0)<(window.SERBEAT!=null?window.SERBEAT:40000))return;
  if(!sr.cur.due){sr.cur.due=now;save()}
- if(!serRoomOK(bt,here)){if(now-sr.cur.due<45000){const hr=bt.r.find(r=>houseRooms(here).includes(r));if(hr&&SER.hint!==hr){SER.hint=hr;try{refreshRoomNav()}catch(e){}}return}}
+ if(!serRoomOK(bt,here)){if(now-sr.cur.due<45000){const hr=[].concat(bt.r).find(r=>r!=='*'&&houseRooms(here).includes(r));if(hr&&SER.hint!==hr){SER.hint=hr;try{refreshRoomNav()}catch(e){}}return}
+  sr.cur=null;sr.n=Math.max(0,sr.n-1);sr.lastEnd=now-200000;SER.hint=null;save();try{refreshRoomNav()}catch(e){}return}
  else if(SER.hint){SER.hint=null;try{refreshRoomNav()}catch(e){}}
  if(PPL.away){if(S.sched!==false&&!SER.callT){SER.callT=1;callCouple();setTimeout(()=>SER.callT=0,12000)}return}
  SER.claim=true;if(ACT.cur||ACT.q.length||$('.modal',APP.mods))return;if(PPL.her.mode!=='stay'||PPL.him.mode!=='stay')return;
@@ -7769,7 +7770,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 11:22';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='03.12 11:28';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
