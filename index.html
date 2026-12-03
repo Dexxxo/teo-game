@@ -3382,7 +3382,7 @@ async function gravity(){const ps=[];
   const tiles=[];for(const r of rows){const t=G.grid[r][c].t;if(t)tiles.push(t);G.grid[r][c].t=null}
   let sn=0;const top=rows[rows.length-1];
   rows.forEach((r,i)=>{let t=tiles[i];if(!t){t=newSpawn();sn++;t.x=c;t.y=top-sn-.3}G.grid[r][c].t=t});
-  for(const r of rows){const t=G.grid[r][c].t;t.x=c;if(Math.abs(t.y-r)>.001){const d=Math.abs(r-t.y);ps.push(tween(t,{y:r},120+Math.sqrt(d)*95,E.land))}}}
+  for(const r of rows){const t=G.grid[r][c].t;t.x=c;if(Math.abs(t.y-r)>.001){const d=Math.abs(r-t.y);ps.push(tween(t,{y:r},120+Math.sqrt(d)*95,E.land).then(()=>{if(d>.5&&!t.dead){t.sq=1;tween(t,{sq:0},280,E.out)}}))}}}
  if(ps.length)await Promise.all(ps)}
 function bottomRow(c){for(let r=G.R-1;r>=0;r--)if(G.grid[r][c].on)return r;return -1}
 async function collectTreats(){let any=false;for(let c=0;c<G.C;c++){const r=bottomRow(c);if(r<0)continue;const t=T(r,c);if(t&&t.k==='treat'){any=true;G.grid[r][c].t=null;t.dead=true;G.dying.push(t);goalAdd('treat',0,r,c);hitFloor(r,c);SFX.chime(4);addP({type:'flash',x:cx(c),y:cy(r),size:G.cs*1.4,max:360});burst(cx(c),cy(r),['#FFE27A','#FFFFFF','#FF8FC0'],16,{type:'star',size:7,v:1.4});
@@ -3594,7 +3594,7 @@ function drawSpecialMark(c,t,now,cs){c.save();c.lineJoin='round';
 function drawTile(c,t,now){const cs=G.cs;const x=G.ox+t.x*cs+cs/2,y=G.oy+t.y*cs+cs/2;let s=t.s*.88,rot=0;
  if(G.hint&&G.hint.includes(t)){rot=Math.sin(now*.014)*.13;s*=1+Math.sin(now*.014)*.05}
  if(G.sel&&G.sel===t)s*=1.1+Math.sin(now*.012)*.03;
- c.save();c.translate(x,y);if(rot)c.rotate(rot);c.scale(s,s);c.globalAlpha=t.a;
+ c.save();c.translate(x,y);if(rot)c.rotate(rot);c.scale(s,s);c.globalAlpha=t.a;if(t.k==='dog'&&!t.dead)liveXf(c,t,now,cs);
  if(isSp(t))drawAura(c,t,now,cs);
  let img;if(t.k==='ball'){c.rotate(now*.002);img=SPR.ball}else if(t.k==='wool')img=SPR.wool[t.hp>1?1:0];else if(t.k==='mud')img=mudSpr();else if(t.k==='comb'||t.k==='shell'||t.k==='lantern')img=blockSpr(t.k,t.hp);else if(t.k==='cage')img=cageSpr(t.d,t.hp);else if(t.k==='sleepy')img=sleepySpr(t.d,t.hp);else if(t.k==='feed')img=feedSpr(t.hp);else if(t.k==='box')img=SPR.box[Math.min(3,t.hp)-1];else if(t.k==='treat'){c.translate(0,Math.sin(now*.004+t.id)*cs*.03);img=SPR.treat}else img=(t.blink>now||t.sleep)?SPR.dogC[t.d]:SPR.dog[t.d];
  if(img){if(t.a>.5&&!t.dead){c.fillStyle='rgba(0,0,0,.2)';ell(c,0,cs*.4,cs*.34,cs*.07);c.fill()}c.drawImage(img,-cs/2,-cs/2,cs,cs)}
@@ -7573,6 +7573,17 @@ async function comboCharge(r1,c1,r2,c2,ta,tb){const col=chargeCol(ta,tb),x=(cx(c
  const mv=(t,c0,r0)=>t?tween(t,{x:c0+(mx-c0)*.5,y:r0+(my-r0)*.5,s:1.32},320,E.inOut):Promise.resolve();
  await Promise.all([mv(T1,c1,r1),mv(T2,c2,r2)]);
  try{osc(110,.4,'sine',.18,40);SFX.boom&&SFX.boom()}catch(e){}comboImpact(Math.round(my),Math.round(mx),1,col);undimBoard(1100)}
+/* ===== живые собачки: дыхание, прыжки, взгляд на соседа, пружина при падении ===== */
+function selLook(t,now){if(G.selLookFor!==t){G.selLookFor=t;G.selLookList=null}
+ if(!G.selLookList){const r=Math.round(t.y),c=Math.round(t.x),good=[],all=[];for(const[dr,dc]of[[0,1],[0,-1],[1,0],[-1,0]]){const u=T(r+dr,c+dc);if(!u||!swappable(u))continue;all.push({dx:dc,dy:dr});swapGrid(r,c,r+dr,c+dc);const ok=matchAt(r,c)||matchAt(r+dr,c+dc);swapGrid(r,c,r+dr,c+dc);if(ok||isSp(t)||isSp(u))good.push({dx:dc,dy:dr})}G.selLookList=good.length?good:all}
+ const L=G.selLookList;if(!L.length)return null;return L[Math.floor(now/650)%L.length]}
+function liveXf(c,t,now,cs){let sx=1,sy=1,ox=0,oy=0,rt=0;
+ const br=Math.sin(now*.0024+t.id*1.7)*.013;sx-=br*.6;sy+=br;
+ const vy=t._py==null?0:t.y-t._py;t._py=t.y;if(vy>.05){const st=Math.min(.13,vy*.8);sy+=st;sx-=st*.6}
+ if(t.sq>.01){sy-=.15*t.sq;sx+=.17*t.sq}
+ if(!G.busy&&!t.sleep&&!t.ice&&G.sel!==t){const hp=(((now+t.id*7919)%75000)/1000)/.5;if(hp<1){const j=Math.sin(hp*Math.PI);oy-=j*cs*.09;sy+=j*.06;sx-=j*.04}}
+ if(G.sel===t){const look=selLook(t,now),b=Math.abs(Math.sin(now*.0075));oy-=b*cs*.07;sy+=(.5-b)*.06;sx-=(.5-b)*.04;if(look){ox+=look.dx*cs*.04;oy+=look.dy*cs*.03;rt=look.dx*.14+look.dy*.04}}
+ c.translate(ox,oy);if(rt)c.rotate(rt);c.translate(0,cs*.4);c.scale(sx,sy);c.translate(0,-cs*.4)}
 /* ===== эффекты 3: у каждого бонуса свой визуальный стиль ===== */
 const hslHex=(h,s=95,l=62)=>{h=((h%360)+360)%360;s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));const x=v=>Math.round(255*v).toString(16).padStart(2,'0');return'#'+x(f(0))+x(f(8))+x(f(4))};
 function drawFx3(c,p,q){switch(p.type){
@@ -8396,7 +8407,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 17:58';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='03.12 18:02';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
