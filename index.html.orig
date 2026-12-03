@@ -843,6 +843,8 @@ body.wide #app{max-width:none;left:0;transform:none}
 .trc span{font-size:20px}.trc b{font:800 12.5px Nunito,sans-serif!important}.trc small{font:600 10.5px/1.25 Nunito,sans-serif;color:#8A6A4A}
 .trc.on{background:#FFE7A8;border-color:#E8A33A;box-shadow:0 0 0 2px #FFD16688}
 .shsk .trch{background:#EAF6FF;border:1px solid #B7DAF3;color:#3A6A8A;display:inline-block;padding:2px 7px;border-radius:9px;font:800 11px Nunito,sans-serif}
+.rdot.cp{background:#FF8FA8;box-shadow:0 0 0 2px rgba(255,143,168,.55)}
+.rdot.cp.on{background:#FF6F91}
 </style></head><body>
 <div id="splash"><b>Тео и друзья</b><small>Саша, это для тебя 💛</small><div class="paws"><i></i><i></i><i></i></div></div>
 <div id="app"><canvas id="cv"></canvas><div id="ui"><div id="scr"></div><div id="mods"></div></div><canvas id="fx"></canvas></div>
@@ -2888,7 +2890,7 @@ function extraHit(x,y){const d=curDeco(),L=APP.L;const list=(d.extra||[]).filter
 function tapObj(e,px,py){heartsAt(px,py-10,3);if(PPL.away&&S.sched!==false){callCouple();toast('Зову Сашу и Диму 📣');waitCouple().then(ok=>{if(ok&&!ACT.cur&&ACT.q.length<3){ACT.q.push({obj:e,key:'x:'+e.u});runQ()}});return}if(ACT.cur){if(ACT.q.length<3&&!ACT.q.some(q=>q.obj===e))ACT.q.push({obj:e,key:'x:'+e.u});return}ACT.q.push({obj:e,key:'x:'+e.u});runQ()}
 function waterPlant(px,py){const rid=S.rooms.cur;S.plantG=S.plantG||{};S.plantW=S.plantW||{};const tk=todayKey();burst(px,py-30,['#7FD6FF','#BFE8FF','#FFFFFF'],12,{type:'blob',v:1,g:.16,size:3.5,max:700});
  if(S.plantW[rid]===tk){toast('Цветок уже полит сегодня 💧 Завтра подрастёт ещё');return}S.plantW[rid]=tk;S.plantG[rid]=Math.min(6,(S.plantG[rid]||0)+1);save();APP.roomDirty=true;SFX.chime(3);toast(S.plantG[rid]>=6?'Цветок вырос во всю красу! 🌸':`Полито! Цветок подрос 🌱 (${S.plantG[rid]}/6)`)}
-function updHouse(dt){try{starterTick();starter2Tick();scheduleTick(dt);life2Tick(dt);peopleAutoTick(dt);hairTick(dt)}catch(e){}try{dogLifeTick(dt)}catch(e){}if(typeof roamTick==='function')roamTick(dt);try{wantsTick(dt)}catch(e){}if(typeof dogMicro==='function')dogMicro(dt);for(const k of['oven','cookies','dinner','bath','blown','tv','cuckoo','piano'])if(RS[k]>0)RS[k]-=dt;GST.anim+=dt;if(GST.run){GST.run.t+=dt;if(GST.run.t>1100)GST.run=null}}
+function updHouse(dt){try{starterTick();starter2Tick();scheduleTick(dt);life2Tick(dt);peopleAutoTick(dt);hairTick(dt)}catch(e){}try{serialTick(dt);dogLifeTick(dt)}catch(e){}if(typeof roamTick==='function')roamTick(dt);try{wantsTick(dt)}catch(e){}if(typeof dogMicro==='function')dogMicro(dt);for(const k of['oven','cookies','dinner','bath','blown','tv','cuckoo','piano'])if(RS[k]>0)RS[k]-=dt;GST.anim+=dt;if(GST.run){GST.run.t+=dt;if(GST.run.t>1100)GST.run=null}}
 
 /* ---- scenes (dialogue between Sasha, Dima and the dogs) ---- */
 async function playScene(lines){let n=0;while((ACT.cur||ACT.q.length)&&n++<60)await wait(200);ACT.cur={a:'scene'};
@@ -4625,7 +4627,7 @@ function starterTick(){if(!APP.L||APP.scr==='game')return;const rid=S.rooms&&S.r
 /* ===== walking through the house: swipe / arrows between rooms ===== */
 function houseOrder(){const H=houseOf(S.rooms.cur);const o=H.floors?[...H.floors.flat(),...(H.yard||[])]:H.rooms.slice();return o.filter(id=>ROOM[id])}
 function roomNavHtml(){const o=houseOrder();if(o.length<2)return'';const cur=S.rooms.cur,i=o.indexOf(cur);const open=id=>roomOpen(ROOM[id]);
- const dots=o.map(id=>`<button class="rdot ${id===cur?'on':''} ${open(id)?'':'lk'} ${typeof SER!=='undefined'&&SER.hint===id?'ser':''}" data-a="rgo" data-id="${id}" aria-label="${esc(ROOM[id].n)}"></button>`).join('');
+ const dots=o.map(id=>`<button class="rdot ${id===cur?'on':''} ${open(id)?'':'lk'} ${typeof SER!=='undefined'&&SER.hint===id?'ser':''} ${S.sched!==false&&houseOf(cur).id==='home'&&schedRoomNow()===id?'cp':''}" data-a="rgo" data-id="${id}" aria-label="${esc(ROOM[id].n)}"></button>`).join('');
  const nb=d=>{for(let k=1;k<o.length;k++){const id=o[(i+d*k+o.length*3)%o.length];if(open(id))return id}return null};const nx=nb(1),pv=nb(-1);const fl=id=>{const H=houseOf(cur);if(!H.floors)return 0;if(H.floors[0].includes(id))return 0;if(H.floors[1].includes(id))return 1;return 2};const lab=id=>id?`<small>${fl(id)<fl(cur)?'⬆ ':fl(id)>fl(cur)?'⬇ ':''}${esc(ROOM[id].n)}</small>`:'';const hasN=!!(nx||pv);
  return`${whereHtml()}${cur==='garden'?farmEntryHtml():''}${cur==='kitchen'?cafeEntryHtml():''}<div class="rnavp"><div class="rname">${esc(ROOM[cur]?ROOM[cur].n:'')}</div><div class="rdots">${dots}</div></div>${hasN?`<button class="rarr l" data-a="rprev" aria-label="Назад"><b>‹</b>${lab(pv)}</button><button class="rarr r" data-a="rnext" aria-label="Дальше"><b>›</b>${lab(nx)}</button>`:''}`}
 function roomStep(dir){const o=houseOrder(),i=o.indexOf(S.rooms.cur);if(i<0)return;for(let k=1;k<o.length;k++){const id=o[(i+dir*k+o.length*3)%o.length];if(roomOpen(ROOM[id])){goRoom(id,dir);return}}}
@@ -4643,9 +4645,9 @@ function schedRoomNow(){return typeof cplNow==='function'?cplNow():'living'}
 function schedAway(rid){if(S.sched===false)return false;const H=houseOf(rid||S.rooms.cur);if(!H||H.id!=='home')return false;return schedRoomNow()!==(rid||S.rooms.cur)}
 async function walkOutPeople(tok){if(PPL.sleep){PPL.away=true;return}const j=PPL.joint;PPL.joint=null;const jobs=['her','him'].map(async(w,k)=>{const p=PPL[w];if(!p)return;p.sitH=0;p.pose='walk';try{await pTo(p,k?-20:420,p.y,tok)}catch(e){}});
  try{await Promise.all(jobs)}catch(e){}if(ACT.tok===tok){PPL.away=true;PPL.joint=j}}
-function scheduleTick(dt){APP.sT=(APP.sT||0)+dt;if(APP.sT<4000)return;APP.sT=0;const nr=schedRoomNow();if(APP.schedRoom==null){APP.schedRoom=nr;return}if(nr===APP.schedRoom)return;const old=APP.schedRoom;APP.schedRoom=nr;
+function scheduleTick(dt){APP.sT=(APP.sT||0)+dt;if(APP.sT<4000)return;APP.sT=0;try{offNeeds()}catch(e){}const nr=schedRoomNow();if(APP.schedRoom==null){APP.schedRoom=nr;return}if(nr===APP.schedRoom)return;const old=APP.schedRoom;APP.schedRoom=nr;
  if(S.sched===false||houseOf(S.rooms.cur).id!=='home'||APP.scr!=='menu')return;const cur=S.rooms.cur;
- if(old===cur&&PPL.her&&!PPL.away){walkOutPeople(ACT.tok);toast('Саша и Дима пошли в «'+(ROOM[nr]?ROOM[nr].n:'')+'» 🚶');refreshRoomNav()}
+ if(old===cur&&PPL.her&&!PPL.away){leaveRoom(nr);toast('Саша и Дима пошли в «'+(ROOM[nr]?ROOM[nr].n:'')+'» 🚶');refreshRoomNav()}
  else if(nr===cur){APP.walkIn=1;ACT.key='';toast('Саша и Дима пришли сюда 🚶');refreshRoomNav()}else refreshRoomNav()}
 function refreshRoomNav(){const m=$('#menu');if(!m)return;const o=m.querySelectorAll('.rnavp,.rarr,.rwhere,.rwrap,.farmbtn,.cafebtn');o.forEach(e=>e.remove());m.insertAdjacentHTML('beforeend',roomNavHtml())}
 
@@ -4987,12 +4989,13 @@ const rIc=id=>(ROOM[id]&&ROOM[id].ic)||RIC[id]||'🏠';
 function cpl(){S.cpl=S.cpl||{room:null,until:0,mode:'auto',pin:null};return S.cpl}
 const RORD=['living','kitchen','bedroom','bath','hall','study','garden','terrace'];function cplRooms(){try{const l=houseRooms('living').filter(r=>ROOM[r]);return l.sort((x,y)=>(RORD.indexOf(x)+99)%99-(RORD.indexOf(y)+99)%99)}catch(e){return['living']}}
 const CPLW=h=>h<6?{bedroom:1}:h<9?{kitchen:.5,bath:.3,bedroom:.1,living:.1}:h<12?{study:.3,living:.25,kitchen:.15,garden:.15,hall:.1,bath:.05}:h<14?{kitchen:.5,living:.3,garden:.1,hall:.1}:h<17?{garden:.3,living:.3,study:.2,hall:.1,kitchen:.1}:h<19?{kitchen:.3,hall:.2,living:.3,garden:.1,bath:.1}:{living:.5,kitchen:.2,bath:.15,bedroom:.15};
-function cplPick(rs,last){const h=wNow().getHours(),w=CPLW(h);let tot=0;const lst=rs.map(r=>{let x=w[r]||0;if(r===last&&rs.length>1&&h>=6)x*=.2;if(r===S.rooms.cur&&h>=6)x*=2.2;tot+=x;return[r,x]});if(!tot)return rs.includes('living')?'living':rs[0];let q=Math.random()*tot;for(const[r,x]of lst){q-=x;if(q<=0)return r}return rs[0]}
+function cplPick(rs,last){const h=wNow().getHours(),w=CPLW(h),NR=cplNeedRoom(rs);let tot=0;const lst=rs.map(r=>{let x=w[r]||0;if(r===last&&rs.length>1&&h>=6)x*=.2;if(r===S.rooms.cur&&h>=6)x*=2.2;if(NR&&NR.rooms.includes(r))x=x*4+.3;tot+=x;return[r,x]});if(!tot)return rs.includes('living')?'living':rs[0];let q=Math.random()*tot;for(const[r,x]of lst){q-=x;if(q<=0)return r}return rs[0]}
 function nextHour(hh){const d=new Date();d.setHours(hh,0,0,0);if(d<=new Date())d.setDate(d.getDate()+1);return d.getTime()}
 function cplNow(){const c=cpl(),now=Date.now(),rs=cplRooms();if(!rs.length)return'living';
  if(c.visit){if(now<c.visit.until&&rs.includes(c.visit.room))return c.visit.room;c.visit=null}
  if(c.mode==='pin'&&c.pin&&rs.includes(c.pin)&&(!c.pinUntil||now<c.pinUntil))return c.pin;
  if(c.mode==='pin'){c.mode='auto';c.pin=null;c.until=0;save()}
+ if(c.room&&rs.includes(c.room)&&now<=c.until&&(!c.nt||now-c.nt>100000)){const nr=cplNeedRoom(rs);if(nr&&!nr.rooms.includes(c.room)){c.room=pick(nr.rooms);c.until=now+(S.realTime?150000:100000);c.nt=now;save()}}
  if(!c.room||!rs.includes(c.room)||now>c.until){const h=wNow().getHours(),night=h<6;c.room=cplPick(rs,c.room);c.until=night?now+msToGameHour(6):now+(S.realTime?(4+Math.random()*6):(2+Math.random()*3))*60000;save()}
  return c.room}
 function cplLabel(){const c=cpl(),r=ROOM[schedRoomNow()];return S.sched===false?'всегда рядом с тобой':c.mode==='pin'?'закреплены в «'+(r?r.n:'')+'»':'живут сами: сейчас «'+(r?r.n:'')+'»'}
@@ -5063,7 +5066,7 @@ function autoPeopleAct(){const L=APP.L,deco=curDeco();if(!L||!deco)return;const 
  opts.push({w:2,run:()=>{ACT.q.push(p);runQ()}});opts.push({w:2.2,run:()=>runPerson(p,tok=>banterRun(tok))});
  try{const nt=isNight();for(const who of['her','him']){const pp=PPL[who];for(const id of lifePool(who,deco,nt)){const D=LIFE[id];opts.push({w:1.6*traitW(who,id),run:()=>runPerson(pp,tok=>doAct(pp,id,L,deco,tok))})}}}catch(e){}
  let tot=0;opts.forEach(o=>tot+=o.w);let q=Math.random()*tot;for(const o of opts){q-=o.w;if(q<=0){o.run();return}}}
-function peopleAutoTick(dt){if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||!PPL.her||PPL.away||PPL.sleep||PPL.nap||SER.claim||SER.busy)return;if(PA.key!==ACT.key){PA.key=ACT.key;PA.t=0;PA.next=3500+Math.random()*2500}if(ACT.cur||ACT.q.length||$('.modal',APP.mods)){PA.t=0;return}PA.t+=dt;if(PA.t<PA.next)return;PA.t=0;PA.next=1500+Math.random()*2500;autoPeopleAct()}
+function peopleAutoTick(dt){if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||!PPL.her||PPL.away||PPL.sleep||PPL.nap||SER.claim||SER.busy||APP.leaving)return;if(PA.key!==ACT.key){PA.key=ACT.key;PA.t=0;PA.next=3500+Math.random()*2500}if(ACT.cur||ACT.q.length||$('.modal',APP.mods)){PA.t=0;return}PA.t+=dt;if(PA.t<PA.next)return;PA.t=0;PA.next=1500+Math.random()*2500;autoPeopleAct()}
 /* ===== endless levels: years/seasons counter, replaying any passed level, progress guard ===== */
 const YEAR_LEN=SEASON_LEN*4;
 const yearOf=n=>Math.floor((n-1)/YEAR_LEN)+1;
@@ -6762,6 +6765,13 @@ function traitsModal(who,first){who=who||'her';const m=el('div','modal');APP.mod
  m.addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(w){who=w.dataset.w;draw();return}const t=e.target.closest('[data-t]');if(t){const a=trOf(who),id=t.dataset.t,i=a.indexOf(id);if(i>=0)a.splice(i,1);else if(a.length>=3){toast('Максимум 3 черты — сними одну 🙂');return}else a.push(id);save();SFX.tap&&SFX.tap();const sc=$('.trgrid',m).scrollTop;draw();$('.trgrid',m).scrollTop=sc;return}const x=e.target.closest('[data-x]');if(x){if(x.dataset.x==='rnd'){const p=TRD.map(t=>t.id).sort(()=>Math.random()-.5).slice(0,3);S.traits[who]=p;save();draw()}else m.remove()}})}
 function traitsAsk(){try{if(S.trAsk||!S.welcomed||(S.lvl||0)<2||APP.scr!=='menu'||document.hidden||FULLOV()||(APP.mods&&APP.mods.querySelector('.modal'))||(typeof ACT!=='undefined'&&ACT.cur)||PPL.sleep||PPL.away)return;if(performance.now()<30000)return;S.trAsk=1;save();traitsModal('her',true)}catch(e){}}
 setInterval(traitsAsk,8000);
+/* ---------- жизнь по всему дому: куда идти по потребности и что происходит за кадром ---------- */
+const NROOM={f:['kitchen'],e:['bedroom'],h:['bath'],u:['living','study','garden','terrace'],s:['living','garden','terrace','bedroom']};
+function cplNeedRoom(rs){try{if(wNow().getHours()<6)return null;let best=null,bv=30;for(const k of['her','him']){const n=needsOf(k);for(const x in NDEF)if(n[x]<bv){bv=n[x];best=x}}if(!best)return null;const c=(NROOM[best]||[]).filter(r=>rs.includes(r));return c.length?{need:best,rooms:c}:null}catch(e){return null}}
+const OFFFX={kitchen:{f:1.6,u:.2},bedroom:{e:.8,s:.4},bath:{h:2.2,e:.2},living:{u:1,s:1},study:{u:.9},garden:{u:1,s:.7,e:.3},terrace:{u:1,s:.7,e:.3},hall:{s:.2}};
+function offNeeds(){if(S.sched===false||!schedAway())return;const rid=schedRoomNow();const fx=Object.assign({},OFFFX[rid]||{});if(rid==='bedroom'&&wNow().getHours()<6)fx.e=2.4;for(const k of['her','him']){const n=needsOf(k);for(const x in fx)n[x]=Math.min(100,n[x]+fx[x]*trMul(k,'rest',x))}save()}
+function goSay(r){return({kitchen:'Пойдём на кухню, перекусим 🍳',bedroom:'Пойдём отдохнём 😴',bath:'Хочу освежиться 🚿',living:'Пойдём в гостиную 🛋️',study:'Пойдём займёмся делами 📚',garden:'Пойдём на свежий воздух 🌿',terrace:'Пойдём на террасу ☀️',hall:'Пойдём пройдёмся 🚶'})[r]||'Пойдём в другую комнату 🚶'}
+function leaveRoom(nr){try{ACT.tok++;ACT.cur=null;ACT.q=[];APP.leaving=true;say(pick([PPL.her,PPL.him]),goSay(nr),2400);const tk=ACT.tok;setTimeout(async()=>{try{await walkOutPeople(tk)}finally{APP.leaving=false}},1700)}catch(e){APP.leaving=false}}
 /* ===== готовка на плите + потребности (сытость, энергия) ===== */
 const CKFISH=['fish','roach','perch','bream','carp','pike','trout','catfish','gold','sturgeon'];
 /* t: heat=жарить/варить/печь с контролем жара, stir=смешать; h: сытость; m: настроение; e: энергия; v: цена блюда */
@@ -7224,10 +7234,10 @@ const EPS=[
 function pickEpisode(here){const sr=serS();for(let pass=0;pass<2;pass++)for(let k=0;k<EPS.length;k++){const ep=EPS[(sr.idx+k)%EPS.length];if(ep.cond&&!ep.cond())continue;if(pass===0&&here&&!serRoomOK(ep.beats[0],here))continue;sr.idx=(sr.idx+k+1)%EPS.length;return ep}return null}
 function serCard(html,ms=3800){try{const d=el('div','sercard',html);APP.uiEl.appendChild(d);setTimeout(()=>d.classList.add('out'),ms);setTimeout(()=>d.remove(),ms+600)}catch(e){}}
 function serRoomOK(bt,here){if(!(bt.r==='*'||bt.r.includes('*')||bt.r.includes(here)))return false;try{const deco=curDeco(),L=APP.L;for(const st of bt.s)if(st[0]==='act'&&LIFE[st[2]]&&!actOK(st[2],deco,L))return false}catch(e){}return true}
-function serEnd(ep){const sr=serS();sr.cur=null;sr.lastEnd=Date.now();sr.last={t:ep.t,recap:ep.recap};sr.done.push(ep.id);if(sr.done.length>40)sr.done.shift();S.bones=(S.bones||0)+40;try{bondAdd(3)}catch(e){}save();try{SFX.chime(4)}catch(e){}serCard(`<small>🎬 Конец серии ${sr.n}</small><b>«${esc(ep.t)}»</b><span>+40 🦴</span>`,3200);try{refreshChips()}catch(e){}}
+function serEnd(ep){const sr=serS();sr.cur=null;sr.lastEnd=Date.now();sr.last={t:ep.t,recap:ep.recap};sr.done.push(ep.id);if(sr.done.length>40)sr.done.shift();try{bondAdd(3)}catch(e){}save()}
 async function serialTick(dt){
  const here=roomId();const key=here+'|'+(PPL.away?1:0);if(SER.roomKey!==here){SER.roomKey=here;SER.roomT=performance.now()}
- if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||!PPL.her||PPL.sleep||PPL.nap||SER.busy||APP.rslide||!S.welcomed){SER.claim=false;return}
+ if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||!PPL.her||PPL.sleep||PPL.nap||SER.busy||APP.leaving||APP.rslide||!S.welcomed){SER.claim=false;return}
  if(houseOf(here).id!=='home')return;if(performance.now()-SER.t0<22000||performance.now()-SER.roomT<4500)return;if((S.lvl||1)<2&&!S.run&&!(S.ser&&S.ser.n))return;
  const sr=serS(),now=Date.now();
  if(!sr.cur){if(now-sr.lastEnd<(window.SERGAP!=null?window.SERGAP:(S.realTime?420000:240000)))return;const ep=pickEpisode(here);if(!ep)return;sr.cur={id:ep.id,b:0,t0:now,lastBeat:0,due:0};sr.n++;save()}
@@ -7237,10 +7247,10 @@ async function serialTick(dt){
  if(!serRoomOK(bt,here)){if(now-sr.cur.due<45000){const hr=[].concat(bt.r).find(r=>r!=='*'&&houseRooms(here).includes(r));if(hr&&SER.hint!==hr){SER.hint=hr;try{refreshRoomNav()}catch(e){}}return}
   sr.cur=null;sr.n=Math.max(0,sr.n-1);sr.lastEnd=now-200000;SER.hint=null;save();try{refreshRoomNav()}catch(e){}return}
  else if(SER.hint){SER.hint=null;try{refreshRoomNav()}catch(e){}}
- if(PPL.away){if(S.sched!==false&&!SER.callT){SER.callT=1;callCouple();setTimeout(()=>SER.callT=0,12000)}return}
+ if(PPL.away)return;
  SER.claim=true;if(ACT.cur||ACT.q.length||$('.modal',APP.mods))return;if(PPL.her.mode!=='stay'||PPL.him.mode!=='stay')return;
  SER.busy=true;SER.claim=false;SER.hint=null;const tok=ACT.tok;ACT.cur={a:PPL.her,auto:1,ser:1};let ok=false;
- try{if(sr.cur.b===0){const rc=sr.last&&sr.n>1?`<span>В прошлой серии: ${esc(sr.last.recap)}</span>`:'';serCard(`<small>🎬 Серия ${sr.n}</small><b>«${esc(ep.t)}»</b>${rc}`,4200);await hold(2600,tok)}
+ try{if(sr.cur.b===0){await hold(300,tok)}
   await serPlay(bt.s,tok);ok=true}catch(e){if(e!==ABORT)console.error(e)}
  finally{if(tok===ACT.tok){ACT.cur=null;setTimeout(runQ,250)}SER.busy=false}
  if(ok){sr.cur.b++;sr.cur.lastBeat=Date.now();sr.cur.due=0;save();if(sr.cur.b>=ep.beats.length)serEnd(ep)}}
@@ -7732,7 +7742,7 @@ function resize(){const r=APP.root.getBoundingClientRect();APP.W=Math.max(200,Ma
  if(APP.scr==='game'&&G.grid.length)layoutBoard();else buildSprites(40);if(APP.scr==='decor')Object.assign(APP.view,decorView(DS.slot))}
 async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getContext('2d');APP.fx=$('#fx');APP.fctx=APP.fx.getContext('2d');APP.uiEl=$('#ui');APP.scrEl=$('#scr');APP.mods=$('#mods');
  if(await idbRestore()){location.reload();return}backupInit();
- loadSave();if(!S.schedV2){S.schedV2=1;S.sched=false}try{if(S.sched!==false&&S.rooms&&houseOf(S.rooms.cur).id==='home'){const r=schedRoomNow();if(S.rooms.un.includes(r))S.rooms.cur=r}}catch(e){}loadPhotos();loadVoices();RS.curt=S.curt||0;RS.lampOn=S.lampOn!==false;RS.chOn=S.chOn!==false;resize();try{await Promise.race([document.fonts.load('40px Lobster'),sleep(1500)]);await Promise.race([document.fonts.ready,sleep(800)])}catch(e){}APP.roomDirty=true;setTimeout(()=>{const sp=document.getElementById('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),600)}},250);
+ loadSave();if(!S.schedV2){S.schedV2=1;S.sched=false}if(!S.schedV3){S.schedV3=1;S.sched=true}try{if(S.sched!==false&&S.rooms&&houseOf(S.rooms.cur).id==='home'){const r=schedRoomNow();if(S.rooms.un.includes(r))S.rooms.cur=r}}catch(e){}loadPhotos();loadVoices();RS.curt=S.curt||0;RS.lampOn=S.lampOn!==false;RS.chOn=S.chOn!==false;resize();try{await Promise.race([document.fonts.load('40px Lobster'),sleep(1500)]);await Promise.race([document.fonts.ready,sleep(800)])}catch(e){}APP.roomDirty=true;setTimeout(()=>{const sp=document.getElementById('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),600)}},250);
  window.addEventListener('resize',()=>{clearTimeout(APP.rt);APP.rt=setTimeout(resize,120)});
  APP.cv.addEventListener('pointerdown',onDown);window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);window.addEventListener('pointercancel',()=>{if(PD)clearTimeout(PD.long);PD=null});
  document.addEventListener('pointerdown',auInit,{passive:true});
@@ -7743,7 +7753,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 11:30';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='03.12 11:36';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
