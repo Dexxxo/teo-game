@@ -3279,7 +3279,7 @@ function findGroups(){const runs=[];
  const gm=new Map();runs.forEach((ru,i)=>{const p=f(i);if(!gm.has(p))gm.set(p,{cells:new Set(),runs:[],d:ru.d});const g=gm.get(p);ru.cells.forEach(k=>g.cells.add(k));g.runs.push(ru)});
  return[...gm.values()]}
 function decideSpecial(g){let max=0,h=false,v=false,sq=false;for(const ru of g.runs){if(ru.dir==='s')sq=true;else{max=Math.max(max,ru.len);if(ru.dir==='h')h=true;else v=true}}
- if(max>=5)return'ball';if(h&&v)return'bowl';if(max===4){const ru=g.runs.find(r=>r.len===4);return ru.dir==='h'?'col':'row'}if(sq)return'fris';return null}
+ if(max>=6)return'gold';if(max>=5)return'ball';if(h&&v)return'bowl';if(max===4){const ru=g.runs.find(r=>r.len===4);return ru.dir==='h'?'col':'row'}if(sq)return'fris';return null}
 function spawnPos(g,sp){if(G.lastSwap)for(const k of G.lastSwap)if(g.cells.has(k))return k;
  if(sp==='bowl'){const hs=new Set(),vs=new Set();g.runs.forEach(ru=>{if(ru.dir==='h')ru.cells.forEach(k=>hs.add(k));if(ru.dir==='v')ru.cells.forEach(k=>vs.add(k))});for(const k of hs)if(vs.has(k))return k}
  const ru=g.runs.reduce((a,b)=>b.len>a.len?b:a);return ru.cells[Math.floor((ru.cells.length-1)/2)]}
@@ -3336,8 +3336,10 @@ function hitBlock(r,c,set){const k=K(r,c);if(set&&set.has(k))return;if(set)set.a
 function frisTarget(r,c,excl){const near=new Set([K(r,c),K(r+1,c),K(r-1,c),K(r,c+1),K(r,c-1)]);if(excl)excl.forEach(k=>near.add(k));const tiers=[[],[],[],[]];
  for(const k of allCells()){if(near.has(k))continue;const t=T(KR(k),KC(k));const e=G.grid[KR(k)][KC(k)];if(!t)continue;if(t.k==='treat')continue;if(isBlock(t)||t.ice)tiers[0].push(k);else if(e.fl&&G.goals.some(g=>g.type==='floor'&&g.have<g.need))tiers[1].push(k);else if(t.k==='dog'&&G.goals.some(g=>g.type==='dog'&&g.d===t.d&&g.have<g.need))tiers[2].push(k);else tiers[3].push(k)}
  for(const tr of tiers)if(tr.length)return pick(tr);return null}
+function starAdd(add,r,c,len,w,base){for(let j=0;j<G.C;j++)if(Math.abs(j-c)<=len||len>=9)add(r,j,base+Math.abs(j-c)*w);for(let i=0;i<G.R;i++)if(Math.abs(i-r)<=len||len>=9)add(i,c,base+Math.abs(i-r)*w);for(let k=1;k<=Math.min(len,Math.max(G.R,G.C));k++)for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])add(r+a*k,c+b*k,base+k*w)}
 function areaTimed(kind,r,c,d0){const out=[];const add=(i,j,d)=>{if(cellAt(i,j)&&cellAt(i,j).on)out.push([K(i,j),d0+d])};
- if(kind==='row'||kind==='col'||kind==='bone'){for(let j=0;j<G.C;j++)add(r,j,40+Math.abs(j-c)*34);for(let i=0;i<G.R;i++)add(i,c,40+Math.abs(i-r)*34);wait(d0).then(()=>{rocketFx(r,c,'row');rocketFx(r,c,'col')})}
+ if(kind==='gold'){starAdd(add,r,c,9,30,40);wait(d0).then(()=>{rocketFx(r,c,'row');rocketFx(r,c,'col');bombFx(r,c,1)})}
+ else if(kind==='row'||kind==='col'||kind==='bone'){for(let j=0;j<G.C;j++)add(r,j,40+Math.abs(j-c)*34);for(let i=0;i<G.R;i++)add(i,c,40+Math.abs(i-r)*34);wait(d0).then(()=>{rocketFx(r,c,'row');rocketFx(r,c,'col')})}
  else if(kind==='bowl'){for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)add(r+i,c+j,50);wait(d0).then(()=>bombFx(r,c,1))}
  else for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]])add(r+a,c+b,20);return out}
 function activate(r,c,t){const out=[];const add=(i,j,d)=>{if(cellAt(i,j)&&cellAt(i,j).on)out.push([K(i,j),d])};
@@ -3346,6 +3348,7 @@ function activate(r,c,t){const out=[];const add=(i,j,d)=>{if(cellAt(i,j)&&cellAt
  case'row':for(let j=0;j<G.C;j++)add(r,j,40+Math.abs(j-c)*34);rocketFx(r,c,'row');SFX.zap();break;
  case'col':for(let i=0;i<G.R;i++)add(i,c,40+Math.abs(i-r)*34);rocketFx(r,c,'col');SFX.zap();break;
  case'bowl':{const rad=t.rad||1;for(let i=-rad;i<=rad;i++)for(let j=-rad;j<=rad;j++)add(r+i,c+j,60+Math.max(Math.abs(i),Math.abs(j))*70);bombFx(r,c,rad);SFX.boom();break}
+ case'gold':{starAdd(add,r,c,9,30,40);rocketFx(r,c,'row');rocketFx(r,c,'col');bombFx(r,c,1);SFX.zap();bigText('Золотая косточка! ✨',undefined,undefined,34,{c1:'#FFFFFF',c2:'#FFC21F'});break}
  case'fris':{for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]])add(r+a,c+b,30);const tg=frisTarget(r,c);if(tg!=null){const tr=KR(tg),tc=KC(tg);planeFx(r,c,tr,tc,640);if(t.carry)out.push(...areaTimed(t.carry,tr,tc,640));else add(tr,tc,640)}SFX.whoosh();break}}
  return out}
 async function blast(init,spawns=[],adj=false){const done=new Set(),hit=new Set();if(G.cat)G.cat.hitNow=false;
@@ -3364,7 +3367,7 @@ async function blast(init,spawns=[],adj=false){const done=new Set(),hit=new Set(
   first=false}
  await wait(160);
  for(const s of spawns){let k=s.k;if(T(KR(k),KC(k))){const alt=[...s.cells].find(kk=>!T(KR(kk),KC(kk)));if(alt==null)continue;k=alt}
-  const r=KR(k),c=KC(k);const t=s.sp==='ball'?mkTile('ball'):mkTile('dog',s.d,s.sp);t.x=c;t.y=r;t.s=0;G.grid[r][c].t=t;tween(t,{s:1},320,E.back);addP({type:'flash',x:cx(c),y:cy(r),size:G.cs*1.2,max:320});burst(cx(c),cy(r),['#fff','#FFF3B0'],12,{type:'star',size:7});S.stats.sp++}
+  const r=KR(k),c=KC(k);const t=s.sp==='ball'?mkTile('ball'):mkTile('dog',s.d,s.sp);t.x=c;t.y=r;t.s=0;G.grid[r][c].t=t;tween(t,{s:1},320,E.back);addP({type:'flash',x:cx(c),y:cy(r),size:G.cs*1.2,max:320});burst(cx(c),cy(r),['#fff','#FFF3B0'],12,{type:'star',size:7});S.stats.sp++;if(s.sp==='gold')bigText('Золотая косточка! 🦴✨',undefined,undefined,36,{c1:'#FFFFFF',c2:'#FFC21F'})}
  if(spawns.length){SFX.chime(3);await wait(140)}}
 async function gravity(){const ps=[];
  for(let c=0;c<G.C;c++){const rows=[];for(let r=G.R-1;r>=0;r--)if(G.grid[r][c].on)rows.push(r);if(!rows.length)continue;
@@ -3377,26 +3380,33 @@ function bottomRow(c){for(let r=G.R-1;r>=0;r--)if(G.grid[r][c].on)return r;retur
 async function collectTreats(){let any=false;for(let c=0;c<G.C;c++){const r=bottomRow(c);if(r<0)continue;const t=T(r,c);if(t&&t.k==='treat'){any=true;G.grid[r][c].t=null;t.dead=true;G.dying.push(t);goalAdd('treat',0,r,c);hitFloor(r,c);SFX.chime(4);addP({type:'flash',x:cx(c),y:cy(r),size:G.cs*1.4,max:360});burst(cx(c),cy(r),['#FFE27A','#FFFFFF','#FF8FC0'],16,{type:'star',size:7,v:1.4});
   tween(t,{y:t.y+.9,a:0,s:1.3},420,E.in).then(()=>{const i=G.dying.indexOf(t);if(i>=0)G.dying.splice(i,1)})}}
  if(any){await wait(220);await gravity();await collectTreats()}return any}
-async function resolve(){let guard=0;await collectTreats();while(await seasonPost())await collectTreats();
- while(guard++<50){const groups=findGroups();if(!groups.length)break;G.combo++;const init=new Set(),spawns=[];
+async function resolve(){let guard=0,gift=false;await collectTreats();while(await seasonPost())await collectTreats();
+ while(guard++<50){const groups=findGroups();if(!groups.length)break;G.combo++;const init=new Set(),spawns=[];if(G.combo===4)gift=true;
   for(const g of groups){g.cells.forEach(k=>init.add(k));const sp=decideSpecial(g);if(sp)spawns.push({k:spawnPos(g,sp),sp,d:g.d,cells:g.cells})}
   if(G.combo===3){const k0=[...groups[0].cells][0];goalAdd('combo',0,KR(k0),KC(k0))}for(const sp of spawns)goalAdd('special',0,KR(sp.k),KC(sp.k));if(spawns.length)try{compReact('special')}catch(e){}
-  groupFx(groups,spawns);comboFx();try{packAdd(init.size)}catch(e){}await blast(init,spawns,true);G.lastSwap=null;await gravity();await collectTreats();while(await seasonPost())await collectTreats()}}
+  groupFx(groups,spawns);comboFx();try{packAdd(init.size)}catch(e){}await blast(init,spawns,true);G.lastSwap=null;await gravity();await collectTreats();while(await seasonPost())await collectTreats()}
+ if(gift&&!G.over)await cascadeGift()}
+async function cascadeGift(){const ks=allCells(t=>t&&t.k==='dog'&&!t.sp&&!t.ice);if(!ks.length)return;const k=pick(ks),r=KR(k),c=KC(k),t=T(r,c);const sp=pick(['row','col','bowl','fris']);
+ bigText('Подарок за каскад! 🎁',undefined,undefined,34,{c1:'#FFFFFF',c2:'#FF8FC0'});SFX.chime(4);addP({type:'comet',x:G.ox+G.cs*G.C/2,y:G.oy-20,tx:cx(c),ty:cy(r),size:10,max:420});await wait(420);
+ if(t&&t.k==='dog'&&!t.sp&&!t.dead){t.sp=sp;t.s=1.6;tween(t,{s:1},320,E.back);addP({type:'flash',x:cx(c),y:cy(r),size:G.cs*1.4,max:320});burst(cx(c),cy(r),['#fff','#FFE27A','#FF8FC0'],14,{type:'star',size:7,v:1.5})}await wait(220)}
 
 /* ===== swaps ===== */
 const spType=t=>t.k==='ball'?'ball':t.sp==='row'||t.sp==='col'?'bone':t.sp;
 async function comboSwap(r1,c1,r2,c2){const A=T(r2,c2),B=T(r1,c1);const ta=spType(A),tb=spType(B);const R=r2,C=c2;const init=[[K(r1,c1),0],[K(r2,c2),0]];G.combo=1;
  const add=(i,j,d)=>{if(cellAt(i,j)&&cellAt(i,j).on)init.push([K(i,j),d])};
- if(ta==='ball'&&tb==='ball'){A.fired=B.fired=true;bigText('Собакопад!!',undefined,undefined,52,{c1:'#FFFFFF',c2:'#FF5FA8'});SFX.legend();addP({type:'rainbow',x:cx(C),y:cy(R),size:G.cs*1.6,max:1400});
+ if((ta==='ball'&&tb==='ball')||(ta==='ball'&&tb==='gold')||(ta==='gold'&&tb==='ball')){A.fired=B.fired=true;const gb=ta==='gold'||tb==='gold';bigText(gb?'Золотой дождь!!':'Собакопад!!',undefined,undefined,52,gb?{c1:'#FFFFFF',c2:'#FFC21F'}:{c1:'#FFFFFF',c2:'#FF5FA8'});SFX.legend();addP({type:'rainbow',x:cx(C),y:cy(R),size:G.cs*1.6,max:1400});
   for(const k of allCells()){const i=KR(k),j=KC(k);const d=160+Math.hypot(i-R,j-C)*85;init.push([k,d]);addP({type:'glow',x:cx(j),y:cy(i),size:G.cs*.8,color:`hsl(${(i*40+j*25)%360},90%,65%)`,max:300,delay:d-40})}
   bombFx(R,C,3);await blast(init)}
  else if(ta==='ball'||tb==='ball'){const ball=ta==='ball'?A:B,other=ta==='ball'?B:A;
   if(!other.sp){ball.target=other.d;ball.fired=false;await blast([[ta==='ball'?K(r2,c2):K(r1,c1),0]])}
-  else{ball.fired=true;const d=other.d,sp=other.sp;bigText('Супер-апорт!',undefined,undefined,44,{c1:'#FFFFFF',c2:'#A386EE'});SFX.zap();const ks=allCells(t=>t&&t.k==='dog'&&t.d===d);const list=ks.map(k=>[KR(k),KC(k)]);rainbowFx(R,C,d,list);
+  else{ball.fired=true;const d=other.d,sp=other.sp;if(sp!=='bowl'&&sp!=='fris')bigText('Супер-апорт!',undefined,undefined,44,{c1:'#FFFFFF',c2:'#A386EE'});SFX.zap();const ks=allCells(t=>t&&t.k==='dog'&&t.d===d);const list=ks.map(k=>[KR(k),KC(k)]);rainbowFx(R,C,d,list);if(sp==='bowl')bigText('Миски-дождь! 🥣',undefined,undefined,40,{c1:'#FFF6C2',c2:'#FF6A3D'});else if(sp==='fris')bigText('Стая самолётов! ✈️',undefined,undefined,38,{c1:'#FFFFFF',c2:'#3FB6F0'});
    for(let n=0;n<ks.length;n++){const k=ks[n];const t=T(KR(k),KC(k));wait(110+n*45).then(()=>{if(!t.dead){if(!t.sp)t.sp=(sp==='row'||sp==='col')?pick(['row','col']):sp;t.s=1.35;tween(t,{s:1},300,E.back)}})}
-   await wait(260+ks.length*45);await blast([[K(r1,c1),0],[K(r2,c2),0],...ks.map((k,n)=>[k,n*90])])}}
+   await wait(260+ks.length*45);await blast([[K(r1,c1),0],[K(r2,c2),0],...ks.map((k,n)=>[k,n*(sp==='bowl'?150:90)])])}}
  else{A.fired=B.fired=true;const pair=[ta,tb].sort().join('+');
-  if(pair==='bone+bone'){for(let j=0;j<G.C;j++)add(R,j,40+Math.abs(j-C)*34);for(let i=0;i<G.R;i++)add(i,C,40+Math.abs(i-R)*34);rocketFx(R,C,'row');rocketFx(R,C,'col');SFX.zap();bigText('Крест!',undefined,undefined,42,{c1:'#FFFFFF',c2:'#FFB52E'})}
+  if(pair==='bone+bone'){for(let j=0;j<G.C;j++)add(R,j,40+Math.abs(j-C)*34);for(let i=0;i<G.R;i++)add(i,C,40+Math.abs(i-R)*34);rocketFx(R,C,'row');rocketFx(R,C,'col');SFX.zap();
+   if(A.k==='dog'&&B.k==='dog'&&A.d===B.d){for(let k=1;k<=3;k++)for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])add(R+a*k,C+b*k,60+k*70);bombFx(R,C,2);bigText('Звезда! ⭐',undefined,undefined,46,{c1:'#FFFFFF',c2:'#FFC21F'})}else bigText('Крест!',undefined,undefined,42,{c1:'#FFFFFF',c2:'#FFB52E'})}
+  else if(pair==='gold+gold'){for(const k of allCells()){const i=KR(k),j=KC(k);init.push([k,80+Math.hypot(i-R,j-C)*70])}bombFx(R,C,3);SFX.legend();bigText('Золотой взрыв!!',undefined,undefined,50,{c1:'#FFFFFF',c2:'#FFC21F'})}
+  else if(pair.includes('gold')){const other=ta==='gold'?tb:ta;init.push(...areaTimed('gold',R,C,0));if(other==='bone')init.push(...areaTimed('bone',R,C,160));else if(other==='bowl'){for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)add(R+i,C+j,200);bombFx(R,C,2)}else{for(let q=0;q<2;q++){const tg=frisTarget(R,C);if(tg==null)break;planeFx(R,C,KR(tg),KC(tg),600+q*250);init.push(...areaTimed('bowl',KR(tg),KC(tg),600+q*250))}}SFX.legend();bigText('Золотое комбо!',undefined,undefined,46,{c1:'#FFFFFF',c2:'#FFC21F'})}
   else if(pair==='bone+bowl'){for(let d=-1;d<=1;d++){for(let j=0;j<G.C;j++)add(R+d,j,60+Math.abs(j-C)*30);for(let i=0;i<G.R;i++)add(i,C+d,60+Math.abs(i-R)*30);if(cellAt(R+d,C))rocketFx(R+d,C,'row',['#FF8A3D','#FFD24A','#FF5A5A']);if(cellAt(R,C+d))rocketFx(R,C+d,'col',['#FF8A3D','#FFD24A','#FF5A5A'])}bombFx(R,C,1);SFX.boom();SFX.zap();bigText('Мега-кость!',undefined,undefined,42,{c1:'#FFFFFF',c2:'#FF6A3D'})}
   else if(pair==='bowl+bowl'){for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)add(R+i,C+j,60+Math.max(Math.abs(i),Math.abs(j))*80);bombFx(R,C,2);wait(260).then(()=>bombFx(R,C,2));SFX.boom();bigText('БАБАХ!',undefined,undefined,50,{c1:'#FFF6C2',c2:'#FF5A5A'})}
   else{const other=ta==='fris'?tb:ta;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])add(R+a,C+b,30);const n=other==='fris'?3:1;const used=[];
@@ -3562,12 +3572,14 @@ function drawAmbient(c,now,ox,oy,bw,bh){const se=G.se||SEASONS[0];c.save();
   x=ox+((i*61.3+now*.008*(i%2?1:-1)+Math.sin(now*.001+ph)*12)%bw+bw)%bw;y=oy+((i*37.7+now*.018*(.6+(i%4)*.2))%bh);c.globalAlpha=.22;
   if(se.fall==='snow'){c.fillStyle='#FFFFFF';ell(c,x,y,2.4,2.4);c.fill()}else if(se.fall==='petal'){c.fillStyle='#FFB3D9';c.save();c.translate(x,y);c.rotate(now*.002+ph);c.beginPath();c.ellipse(0,0,4,2.2,0,0,6.283);c.fill();c.restore()}else{c.fillStyle=i%2?'#F2A65A':'#E2652A';c.save();c.translate(x,y);c.rotate(now*.0015+ph);c.beginPath();c.ellipse(0,0,5,2.5,0,0,6.283);c.fill();c.restore()}}
  c.restore()}
-function drawAura(c,t,now,cs){const pulse=.5+.5*Math.sin(now*.006+t.id);const col=t.k==='ball'?`hsl(${(now*.2)%360},95%,70%)`:t.sp==='bowl'?'rgba(255,150,70,1)':t.sp==='fris'?'rgba(110,215,255,1)':'rgba(255,240,170,1)';c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(0,0,cs*.2,0,0,cs*(.62+.06*pulse));g.addColorStop(0,col.replace(',1)',',.55)').replace('70%)','70%,.55)').replace('hsl(','hsla('));g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(-cs*.7,-cs*.7,cs*1.4,cs*1.4);c.restore();c.save();c.rotate(now*.0015);c.strokeStyle=`rgba(255,255,255,${.35+.35*pulse})`;c.lineWidth=cs*.035;c.setLineDash([cs*.08,cs*.1]);c.beginPath();c.arc(0,0,cs*.5,0,Math.PI*2);c.stroke();c.restore()}
+function drawAura(c,t,now,cs){const pulse=.5+.5*Math.sin(now*.006+t.id);const col=t.k==='ball'?`hsl(${(now*.2)%360},95%,70%)`:t.sp==='bowl'?'rgba(255,150,70,1)':t.sp==='fris'?'rgba(110,215,255,1)':t.sp==='gold'?'rgba(255,200,40,1)':'rgba(255,240,170,1)';c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(0,0,cs*.2,0,0,cs*(.62+.06*pulse));g.addColorStop(0,col.replace(',1)',',.55)').replace('70%)','70%,.55)').replace('hsl(','hsla('));g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(-cs*.7,-cs*.7,cs*1.4,cs*1.4);c.restore();c.save();c.rotate(now*.0015);c.strokeStyle=`rgba(255,255,255,${.35+.35*pulse})`;c.lineWidth=cs*.035;c.setLineDash([cs*.08,cs*.1]);c.beginPath();c.arc(0,0,cs*.5,0,Math.PI*2);c.stroke();c.restore()}
 function drawSpecialMark(c,t,now,cs){c.save();c.lineJoin='round';
  if(t.sp==='row'||t.sp==='col'){if(t.sp==='col')c.rotate(Math.PI/2);const sh=.55+.45*Math.sin(now*.01);c.fillStyle=`rgba(255,255,255,${.65*sh+.25})`;for(const sy of[-1,1]){rr(c,-cs*.4,sy*cs*.38-cs*.035,cs*.8,cs*.07,cs*.03);c.fill()}
   for(const sx of[-1,1]){c.beginPath();c.moveTo(sx*cs*.5,0);c.lineTo(sx*cs*.38,-cs*.08);c.lineTo(sx*cs*.38,cs*.08);c.closePath();c.fill()}
   if(t.sp==='col')c.rotate(-Math.PI/2);c.fillStyle='#fff';boneShape(c,0,cs*.32,cs*.62,0);c.fill();c.strokeStyle=OL;c.lineWidth=cs*.035;boneShape(c,0,cs*.32,cs*.62);c.stroke()}
  else if(t.sp==='bowl'){c.scale(1.3,1.3);c.translate(0,-cs*.07);c.beginPath();c.moveTo(-cs*.24,cs*.24);c.lineTo(cs*.24,cs*.24);c.lineTo(cs*.18,cs*.42);c.lineTo(-cs*.18,cs*.42);c.closePath();c.fillStyle='#E0565B';c.fill();c.strokeStyle=OL;c.lineWidth=cs*.03;c.stroke();c.fillStyle='#A0602C';for(const a of[-.12,0,.12]){ell(c,a*cs,cs*.23,cs*.06,cs*.045);c.fill()}}
+ else if(t.sp==='gold'){const q=now*.004;c.save();c.rotate(-.5);const gg=c.createLinearGradient(0,-cs*.2,0,cs*.2);gg.addColorStop(0,'#FFF2A0');gg.addColorStop(.5,'#FFC21F');gg.addColorStop(1,'#E08A00');c.fillStyle=gg;boneShape(c,0,0,cs*.9,0);c.fill();c.strokeStyle=OL;c.lineWidth=cs*.04;boneShape(c,0,0,cs*.9,0);c.stroke();c.restore();
+  for(let i=0;i<3;i++){const a=q+i*2.1,rr_=cs*.34,sz=cs*(.07+.05*Math.abs(Math.sin(now*.008+i*2)));c.fillStyle='#fff';star4(c,Math.cos(a)*rr_,Math.sin(a)*rr_*.8,sz);c.fill()}}
  else if(t.sp==='fris'){c.translate(cs*.24,-cs*.26+Math.sin(now*.006)*cs*.03);c.rotate(-.55+Math.sin(now*.005)*.12);paperPlane(c,cs*.3)}
  c.restore()}
 function drawTile(c,t,now){const cs=G.cs;const x=G.ox+t.x*cs+cs/2,y=G.oy+t.y*cs+cs/2;let s=t.s*.88,rot=0;
@@ -7472,9 +7484,10 @@ function ensurePack(){const g=document.getElementById('game');if(!g)return;let e
 function updPack(pulse){const e=document.getElementById('pack');if(!e)return;const p=Math.max(0,Math.min(100,G.pack||0));e.querySelector('i').style.width=p+'%';const full=p>=100;e.classList.toggle('full',full);e.querySelector('b').textContent=full?'НАЖМИ! 🐕':'СТАЯ';if(pulse){try{SFX.chime(4);toast('🐕 Стая готова! Нажми на шкалу');S.tipPackN=(S.tipPackN||0)+1;if(S.tipPackN<=3){save();fingerAtEl(e,5000)}}catch(x){}}}
 async function packFire(){if(G.busy||G.over||(G.pack||0)<100||G.target)return;G.pack=0;updPack();G.busy=true;clearIdle();
  const ks=allCells(t=>!!t);if(!ks.length){G.busy=false;return}const k0=pick(ks),r0=KR(k0),c0=KC(k0);const set=new Set();
+ const sps=shuffleArr(allCells(t=>t&&isSp(t)&&!t.fired)).slice(0,4);
  for(let c=0;c<G.C;c++){const e=cellAt(r0,c);if(e&&e.on)set.add(K(r0,c))}for(let r=0;r<G.R;r++){const e=cellAt(r,c0);if(e&&e.on)set.add(K(r,c0))}
  bigText('Стая, вперёд! 🐕',undefined,undefined,40,{c1:'#FFF6C2',c2:'#FF8FC0'});try{dogBark(0,true)}catch(e){}SFX.chime(5);
- rocketFx(r0,c0,'row');rocketFx(r0,c0,'col');await wait(380);G.busy=false;await boardBlast([...set])}
+ rocketFx(r0,c0,'row');rocketFx(r0,c0,'col');if(sps.length){for(const k of sps){set.add(k);addP({type:'glow',x:cx(KC(k)),y:cy(KR(k)),size:G.cs*1.2,color:'#FFF3B0',max:600})}bigText('Стая + бонусы! ✨',undefined,undefined,30,{c1:'#FFFFFF',c2:'#FFC21F'})}await wait(380);G.busy=false;await boardBlast([...set])}
 function useTargetNew(id,r,c){
  if(id==='rainbow'){const t=T(r,c);if(!t||t.k!=='dog'){G.target='rainbow';updBoosters();toast('Нажми на собачку нужной породы 🌈');return true}
   const d=t.d,ks=allCells(x=>x&&x.k==='dog'&&x.d===d);burst(cx(c),cy(r),['#FF6F6F','#FFD24A','#5BE37A','#4FB8FF','#C77BFF'],40,{type:'star',size:6});SFX.chime(5);bigText('Радуга! 🌈',undefined,undefined,44,{c1:'#FFFFFF',c2:'#C77BFF'});boardBlast(ks);return true}
@@ -7933,6 +7946,8 @@ function howTo(){return ask(`<h2 class="lob center">Как играть</h2><ul 
  <li><b>Квадрат 2×2</b> → ✈️ самолётик: улетает туда, где нужнее всего.</li><li>Любой бонус можно <b>нажать дважды</b> — он сработает на месте (стоит 1 ход).</li><li>✨ <b>Поменяй два бонуса местами</b> — будет супер-сочетание: 🦴+🦴 крест, 🦴+🥣 мега-кость, 🥣+🥣 БАБАХ, ✈️+✈️ три самолётика, 🎾+бонус — все собачки этого цвета становятся бонусами, 🎾+🎾 — собакопад на всё поле!</li><li>🔥 Выигрывай подряд — бонусы на старте уровня станут бесплатными.</li>
  <li><b>Буква Г или Т</b> → 🥣 миска-бомба: взрыв 3×3.</li>
  <li><b>5 в ряд</b> → 🎾 мячик: все собачки одной породы бегут за ним.</li>
+ <li><b>6 и больше в ряд</b> → 🦴✨ золотая косточка: бьёт ряд, столбец и обе диагонали. С мячиком — очищает всё поле!</li>
+ <li>⭐ Две ракеты <b>одного цвета</b> рядом дают звезду: крест плюс диагонали. Мячик + миска — дождь из мисок. Если собрать 4 каскада подряд, придёт подарок-бонус.</li>
  <li>Поменяй местами <b>два бонуса</b> — будет супер-комбо!</li>
  <li>🐕 <b>Шкала «Стая»</b> под бустерами копится от матчей и каскадов. Когда полная — нажми на неё: Тео пробежит по ряду и столбцу и всё расчистит.</li>
  <li>🌈 <b>Радуга</b> убирает все собачки одной породы, 🧹 <b>Лапа-линия</b> — ряд (нажми на кнопку ещё раз — столбец).</li>
@@ -8278,7 +8293,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 17:22';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='03.12 17:37';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
