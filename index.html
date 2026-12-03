@@ -6722,7 +6722,7 @@ function needFx(p,id){try{id=id.replace(/^x:/,'');const fx=NEEDFX[id],s=SKOF[id]
 const NSAY={f:['Так хочется кушать 🍽️','Живот урчит… пойду приготовлю 🍳','Пора перекусить!'],e:['Глаза слипаются… 😴','Надо бы отдохнуть 💤','Пойду немного прилягу…'],h:['Хочу освежиться 🚿','Надо привести себя в порядок ✨','Пора заняться собой 🪞'],u:['Скучновато… развлечёмся? 🎮','Хочется чего-нибудь весёлого! 🎉','Давай сделаем что-нибудь интересное'],s:['Хочу побыть вместе 💞','Давай проведём время вдвоём 💕','Хочется тепла и уюта 🧸']};
 const NGO={};
 function needFixers(k,nd,deco){const out=[];try{const lp=lifePool(k,deco,isNight());for(const id of lp)if(NEEDFX[id]&&NEEDFX[id][nd]>=10)out.push({id});for(const e of(deco.extra||[]))if(typeof EXTAP!=='undefined'&&EXTAP[e.id]&&NEEDFX[e.id]&&NEEDFX[e.id][nd]>=10&&!(e.id==='x_bigbed'&&PPL.sleep))out.push({e})}catch(e){}return out}
-function needGo(L,deco){try{const now=Date.now(),order=Math.random()<.5?['her','him']:['him','her'];for(const k of order){const nd=needLow(k);if(!nd||now-(NGO[k]||0)<45000||!PPL[k])continue;const c=needFixers(k,nd,deco);if(!c.length||Math.random()>.85)continue;NGO[k]=now;const pp=PPL[k],ch=pick(c),ph=pick(NSAY[nd]);if(ch.e){ACT.q.push({obj:ch.e,key:'x:'+ch.e.u});say(pp,ph,2400);setTimeout(runQ,1600)}else runPerson(pp,async tok=>{say(pp,ph,2400);await hold(1700,tok);await doAct(pp,ch.id,L,deco,tok)});return true}}catch(e){}return false}
+function needGo(L,deco){try{if(ACT.cur||ACT.q.length)return false;const now=Date.now(),order=Math.random()<.5?['her','him']:['him','her'];for(const k of order){const nd=needLow(k);if(!nd||now-(NGO[k]||0)<45000||!PPL[k])continue;const c=needFixers(k,nd,deco);if(!c.length||Math.random()>.85)continue;NGO[k]=now;const pp=PPL[k],ch=pick(c),ph=pick(NSAY[nd]);if(ch.e){ACT.q.push({obj:ch.e,key:'x:'+ch.e.u,auto:1});say(pp,ph,2400);setTimeout(runQ,1600)}else runPerson(pp,async tok=>{say(pp,ph,2400);await hold(1700,tok);await doAct(pp,ch.id,L,deco,tok)});return true}}catch(e){}return false}
 function needTalk(){try{if(APP.scr!=='menu'||document.hidden||FULLOV()||(APP.mods&&APP.mods.querySelector('.modal'))||(typeof ACT!=='undefined'&&ACT.cur))return;S.needsT2=S.needsT2||{};const now=Date.now();for(const k of['her','him']){const w=needLow(k);if(!w)continue;if(now-(S.needsT2[k]||0)<240000)continue;S.needsT2[k]=now;const p=PPL[k];if(!p)continue;if(!needFixers(k,w,curDeco()).length)continue;say(p,pick(NSAY[w]),3500);return}}catch(e){}}
 setInterval(needTalk,30000);
 /* ---- показать: полоски потребностей + навыки (карточка человека) ---- */
@@ -7193,7 +7193,7 @@ function resumeMeal(L,deco){try{const now=Date.now();for(const w of Object.keys(
   runPerson(p,async tok=>{say(p,w==='her'?pick(['Так, на чём я остановилась… 🍳','Ох, чуть не забыла про готовку! 🍲']):pick(['Так, на чём я остановился… 🍳','Ох, чуть не забыл про готовку! 🍲']),2600);await hold(1500,tok);await mealRun(p,r.id,L,deco,tok,D,r)});return true}}catch(e){}return false}
 function drawDrops(c,room){for(const d of DROPS){if(d.room!==room)continue;c.save();if(!d.hi){c.fillStyle='rgba(0,0,0,.16)';ell(c,d.x,d.y+2,12,4);c.fill()}c.font='22px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(d.e,d.x,d.y-(d.hi?0:10));c.restore()}}
 for(const id in MDISH)if(LIFE[id])LIFE[id].run=mealRun;
-setInterval(()=>{try{if(ACT.cur&&ACT.cur.long&&ACT.q.length){ACT.tok++;ACT.cur=null;setTimeout(runQ,350)}}catch(e){}},300);
+setInterval(()=>{try{if(ACT.cur&&ACT.cur.long&&ACT.q.some(q=>!q.auto)){ACT.tok++;ACT.cur=null;setTimeout(runQ,350)}}catch(e){}},300);
 /* ---------- ванна, переодевание и отход ко сну: настоящие предметы и шаги ---------- */
 var SLP=window.SLP||{in:true,night:null,pend:false,run:false,t:0};window.SLP=SLP;
 STK.tub=['ванна',XS(['x_bathtub'],10)];
@@ -7234,6 +7234,20 @@ function careTick(dt){try{const h=wNow().getHours(),night=h<6,deco=curDeco(),bed
  if(SLP.pend){if(roomId()!=='bedroom'||PPL.away){SLP.pend=false;SLP.in=true;return}
   if(!ACT.cur&&!SER.busy&&!SLP.run&&!APP.leaving){SLP.run=true;SLP.pend=false;Promise.resolve(runPerson(PPL.her,tok=>bedtimeRun(tok))).catch(()=>{})}}
  else if(!SLP.in&&!SLP.run&&Date.now()-SLP.t>45000)SLP.in=true}catch(e){}}
+/* ---- вечер у телевизора: выбрать фильм → включить ТВ → смотреть вдвоём → выключить ---- */
+async function movieRun(p,id,L,deco,tok,D){
+ const H=PPL.her,M=PPL.him,tv=stnFind('tv',deco,L);if(ACT.cur)ACT.cur.long=1;let rx=null;
+ try{
+  D.run=null;try{await lifeAct(p,id,L,deco,tok)}finally{D.run=movieRun}
+  if(tv&&tv.sp[0]){const s=tv.sp[0],w=M;await pStand(w,tok);await pTo(w,clamp(s.x+(w.x<s.x?-70:70),30,370),clamp(s.y+30,L.fl+40,L.VH-70),tok);w.face=s.x>w.x?1:-1;w.pose='stand';
+   say(w,pick(['Включаю! 📺','Сейчас найду канал… 📺']),2200);await hold(1200,tok);RS.tv=80000;try{osc(700,.06,'square',.04);SFX.tap&&SFX.tap()}catch(e){}await hold(900,tok)}
+  rx=setInterval(()=>{try{if(Math.random()<.8)say(pick([H,M]),pick(['Ха-ха, смотри! 😂','Ого, не ожидала! 😮','Обожаю этот момент 🥰','Тсс, самое интересное! 🤫','Ну и сюжет! 🤯']),2400)}catch(e){}},5200);
+  D.run=null;const C=LIFE.cuddle,cr=C.run,cm=C.ms;C.run=null;C.ms=6400;try{await lifeAct(H,'cuddle',L,deco,tok)}finally{C.run=cr;C.ms=cm;D.run=movieRun}
+ }finally{if(rx)clearInterval(rx);D.run=movieRun}
+ clearInterval(rx);RS.tv=0;
+ if(tv&&tv.sp[0]){const s=tv.sp[0],w=M;await pTo(w,clamp(s.x+(w.x<s.x?-70:70),30,370),clamp(s.y+30,L.fl+40,L.VH-70),tok);w.face=s.x>w.x?1:-1;say(w,pick(['Ну что, на сегодня хватит? 🌙','Выключаю, а то уснём 😴']),2400);await hold(1400,tok);RS.tv=0}
+ await Promise.all([H,M].map(x=>pHome(x,tok)));return true}
+LIFE.movie.run=movieRun;Object.assign(LIFE.movie,{ms:2600});
 /* ===== «Сериал»: серии с сюжетом, разговоры, живые собаки ===== */
 const SER={claim:false,busy:false,hint:null,t0:performance.now(),roomKey:'',roomT:performance.now(),claimT:0};
 function serS(){S.ser=S.ser||{n:0,idx:0,cur:null,lastEnd:0,done:[],f:{},last:null};return S.ser}
@@ -7897,7 +7911,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 16:13';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='03.12 16:42';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
