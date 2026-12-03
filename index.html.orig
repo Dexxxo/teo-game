@@ -6678,7 +6678,7 @@ function sprintTick(dt){const L=G.lv;if(!L||!L.time||!G.timeOn||G.over)return;if
  if(G.time<=0){G.time=0;G.timeOn=false;if(G.busy)G.timeUp=true;else{G.busy=true;wait(250).then(()=>outOfMoves())}}}
 function genLevel(n){const k=specialKind(n);return k?genSpecial(n,k):genLevelBase(n)}
 /* ---------- потребности (5) + навыки ---------- */
-const NK=[['f','🍽️','Сытость','#F0A33A'],['e','⚡','Бодрость','#5AB8F2'],['h','🚿','Свежесть','#4FC7C0'],['u','🎮','Веселье','#9B7BE8'],['s','💞','Близость','#F26B8A']];
+const NKL=[['f','🍽️','Сытость','#F0A33A'],['e','⚡','Бодрость','#5AB8F2'],['h','🚿','Свежесть','#4FC7C0'],['u','🎮','Веселье','#9B7BE8'],['s','💞','Близость','#F26B8A']];
 const NDEF={f:75,e:75,h:70,u:70,s:70},NDEC={f:5,e:4,h:5,u:6,s:4};
 function needsOf(k){S.needs=S.needs||{};let n=S.needs[k];if(!n)n=S.needs[k]={};for(const x in NDEF)if(typeof n[x]!=='number')n[x]=NDEF[x];return n}
 function needsTick(){S.needs=S.needs||{};const now=Date.now(),last=S.needsT||now;let h=(now-last)/3600000;if(h>0.01){h=Math.min(h,8);for(const k of['her','him']){const n=needsOf(k);let low=0;for(const x in NDEC){n[x]=Math.max(10,n[x]-h*NDEC[x]*trMul(k,'dec',x));if(n[x]<25)low+=(x==='f'||x==='e')?1:.4}if(low){S.mood=S.mood||{};moodOf(k);S.mood[k]=Math.max(25,S.mood[k]-h*2*low)}}S.needsT=now}if(!S.needsT)S.needsT=now}
@@ -6717,7 +6717,7 @@ function needGo(L,deco){try{const now=Date.now(),order=Math.random()<.5?['her','
 function needTalk(){try{if(APP.scr!=='menu'||document.hidden||FULLOV()||(APP.mods&&APP.mods.querySelector('.modal'))||(typeof ACT!=='undefined'&&ACT.cur))return;S.needsT2=S.needsT2||{};const now=Date.now();for(const k of['her','him']){const w=needLow(k);if(!w)continue;if(now-(S.needsT2[k]||0)<240000)continue;S.needsT2[k]=now;const p=PPL[k];if(!p)continue;say(p,pick(NSAY[w]),3500);return}}catch(e){}}
 setInterval(needTalk,30000);
 /* ---- показать: полоски потребностей + навыки (карточка человека) ---- */
-function needsMiniHtml(k){const n=needsOf(k);const bars=NK.map(([x,ic,nm,col])=>`<div class="nm${n[x]<35?' low':''}" title="${nm}"><span>${ic}</span><i><b style="width:${Math.round(n[x])}%;background:${col}"></b></i></div>`).join('');const sk=Object.keys(SKD).map(s=>{const xp=skOf(k)[s]||0;return xp?`<span class="skc">${SKD[s][0]} ${SKD[s][1]} <b>${skLvl(k,s)}</b></span>`:''}).join('');return`${coupleBondHtml()}<div class="shneeds">${bars}</div>${traitChips(k)}${sk?`<div class="shsk">${sk}</div>`:''}`}
+function needsMiniHtml(k){const n=needsOf(k);const bars=NKL.map(([x,ic,nm,col])=>`<div class="nm${n[x]<35?' low':''}" title="${nm}"><span>${ic}</span><i><b style="width:${Math.round(n[x])}%;background:${col}"></b></i></div>`).join('');const sk=Object.keys(SKD).map(s=>{const xp=skOf(k)[s]||0;return xp?`<span class="skc">${SKD[s][0]} ${SKD[s][1]} <b>${skLvl(k,s)}</b></span>`:''}).join('');return`${coupleBondHtml()}<div class="shneeds">${bars}</div>${traitChips(k)}${sk?`<div class="shsk">${sk}</div>`:''}`}
 /* ---------- близость пары и привязанность собак ---------- */
 const BT=[0,15,45,90,150,230,330],BN=['Влюблённые','Нежные','Неразлучные','Родные души','Одно целое','Навсегда','Легенда любви'];
 function bondS(){S.bond=S.bond||{p:0};return S.bond}
@@ -6805,7 +6805,7 @@ function ckTake(r){const f=ckF();for(const[k,n]of r.ing){let need=n;if(k==='@fis
 /* ---------- кухня: экран ---------- */
 const CKSTAR=['','⭐','⭐⭐','⭐⭐⭐'];
 function ckBar(l,v,c){return`<div class="nb"><span>${l}</span><div class="nbar"><i style="width:${Math.round(v)}%;background:${c}"></i></div><b>${Math.round(v)}</b></div>`}
-function ckNeedsHtml(){return['her','him'].map(k=>{const n=needsOf(k),m=Math.round(moodOf(k));return`<div class="ncard"><b>${k==='her'?S.her:S.him}</b>${NK.map(([x,ic,nm,col])=>ckBar(ic,n[x],col)).join('')}${ckBar('💛',m,'#F26B8A')}</div>`}).join('')}
+function ckNeedsHtml(){return['her','him'].map(k=>{const n=needsOf(k),m=Math.round(moodOf(k));return`<div class="ncard"><b>${k==='her'?S.her:S.him}</b>${NKL.map(([x,ic,nm,col])=>ckBar(ic,n[x],col)).join('')}${ckBar('💛',m,'#F26B8A')}</div>`}).join('')}
 function ckShelfHtml(){const D=S.dishes||[];if(!D.length)return'<p class="soft small center">Полка пуста. Приготовь что-нибудь вкусное 👇</p>';return`<div class="dshelf">${D.map((d,i)=>{const r=CK.find(x=>x.id===d.id);return r?`<button class="dsh${ckSel===i?' on':''}" data-eat="${i}"><span>${r.ic}</span><small>${r.n}</small><i>${CKSTAR[d.q]}</i></button>`:''}).join('')}</div>${ckSel!=null&&D[ckSel]?`<div class="eatrow"><button class="btn green" data-who="her">${S.her}</button><button class="btn green" data-who="him">${S.him}</button><button class="btn" data-who="both">Вместе 💞</button></div>`:'<p class="soft small center">Выбери блюдо, потом кого накормить</p>'}`}
 function ckRecipesHtml(){const best=S.cooked||{};const grp=[['fry','Сковорода'],['boil','Кастрюля'],['bake','Духовка'],['mix','Миска']];return grp.map(([k,t])=>`<h4>${CKK[k][0]} ${t}</h4><div class="rgrid">${CK.filter(r=>r.k===k).map(r=>{const ms=ckMiss(r),ok=ms.miss.length===0,b=best[r.id]||0;return`<button class="rcard${ok?' ok':''}" data-cook="${r.id}"><span class="ri">${r.ic}</span><b>${r.n}</b><small>${r.ing.map(([x,n])=>`<em class="${ckHave(x)>=n?'y':'n'}">${ckNm(x)[0]}${ckHave(x)}/${n}</em>`).join(' ')}</small><i>${b?CKSTAR[b]:'не готовил'}</i>${ok?'':`<u>докупить ${ms.cost} 🦴</u>`}</button>`}).join('')}</div>`).join('')}
 let ckSel=null;
@@ -7742,7 +7742,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 11:20';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='03.12 11:22';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
