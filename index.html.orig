@@ -2430,7 +2430,7 @@ function lifeKey(L,rid,deco){return[rid,Math.round(L.VH),homeDogs().join(','),de
 function ensureLife(L,rid,deco){if(!L||!deco)return;const key=lifeKey(L,rid,deco);if(ACT.key===key)return;ACT.key=key;ACT.tok++;ACT.cur=null;ACT.q=[];ACT.lab=[];BALLS.length=0;
  const H=computeHomes(L,deco);ACT.H=H;
  const old=WK.list;WK.list=homeDogs().map(i=>{const o=old.find(w=>w.i===i)||{i,ph:0,jump:0};const h=H['d'+i];return Object.assign(o,{key:'d'+i,x:h.x,y:h.y,z:h.z||0,hop:0,face:h.face||1,mode:'stay',pose:h.pose,ball:false,_res:null,micro:null,mt:null})});
- for(const w of['her','him']){const h=H[w];PPL[w]=Object.assign(PPL[w]||{},{who:w,key:w,x:h.x,y:h.y,face:w==='her'?1:-1,mode:'stay',pose:h.sit?'sit':'stand',sitH:h.sit,ph:0,blink:0,throwQ:0,carry:null,hand:null,_res:null})}
+ for(const w of['her','him']){const h=H[w];PPL[w]=Object.assign(PPL[w]||{},{who:w,key:w,x:h.x,y:h.y,face:w==='her'?1:-1,mode:'stay',pose:h.sit?'sit':'stand',sitH:h.sit,ph:0,blink:0,throwQ:0,carry:null,hand:null,hide:false,_res:null})}
  PPL.joint=H.her.sofa?{k:'sofa',on:true}:null;PPL.sleep=isSleepTime(deco);PPL.nap=false;PPL.away=schedAway(rid);RS.bathDog=null;WK.list.forEach(w=>w.hidden=PPL.sleep&&w.i===1);if(APP.walkIn){const d=APP.walkIn;APP.walkIn=null;try{walkInPeople(d,ACT.tok)}catch(e){}}}
 function ensureWalkers(L,rid){if(typeof curDeco==='function')ensureLife(L,rid,curDeco())}
 function ensurePeople(L,rid,deco){ensureLife(L,rid,deco)}
@@ -2551,7 +2551,7 @@ function peopleDrawList(L,t){if(!PPL.her||PPL.sleep||PPL.nap||PPL.away||APP.scr=
   drawHuman(c,'her',H.x,H.y,'sit',t,{sitH:sh,tilt:.18,happy:true,blink:H.blink});drawHuman(c,'him',M.x,M.y,'sit',t,{sitH:sh,tilt:-.12-k*.22,kx:-k*5,blink:M.blink,happy:k>.3});ell(c,H.x-13,H.y-sh-40,4,4);fs(c,'#F0C7A6',OL,1.3)}});return out}
  if(on&&J.k==='hug'){out.push({y:H.y,f:c=>{drawHuman(c,'him',M.x-4,M.y,'stand',t,{hug:true,tilt:-.18,happy:true});drawHuman(c,'her',H.x+6,H.y,'stand',t,{tilt:.28,happy:true});c.save();c.lineCap='round';c.beginPath();c.moveTo(H.x+20,H.y-118);c.quadraticCurveTo(H.x+32,H.y-110,M.x+8,M.y-104);c.strokeStyle=OL;c.lineWidth=10;c.stroke();c.strokeStyle=outfitOf('her').col;c.lineWidth=7;c.stroke();c.restore()}});return out}
  out.push({y:9999,f:c=>drawDrops(c,roomId())});
- for(const p of[H,M]){const pose=on&&J.k==='dance'?'dance':on&&J.k==='selfie'?(p===H?'selfie':'stand'):p.pose;if(p.act!==p._pa){if(p._pa&&!p.act){p._la=p._pa;p._fo=t}if(p.act){p._a0=t;p._fo=0}p._pa=p.act}let actN=p.mode==='walk'?null:p.act,actK=1;const sm=q=>q*q*(3-2*q);if(actN)actK=sm(Math.min(1,(t-(p._a0||0))/1100));else if(p._la&&p._fo&&p.mode!=='walk'&&t-p._fo<1000){actN=p._la;actK=1-sm((t-p._fo)/1000)}
+ for(const p of[H,M]){if(p.hide)continue;const pose=on&&J.k==='dance'?'dance':on&&J.k==='selfie'?(p===H?'selfie':'stand'):p.pose;if(p.act!==p._pa){if(p._pa&&!p.act){p._la=p._pa;p._fo=t}if(p.act){p._a0=t;p._fo=0}p._pa=p.act}let actN=p.mode==='walk'?null:p.act,actK=1;const sm=q=>q*q*(3-2*q);if(actN)actK=sm(Math.min(1,(t-(p._a0||0))/1100));else if(p._la&&p._fo&&p.mode!=='walk'&&t-p._fo<1000){actN=p._la;actK=1-sm((t-p._fo)/1000)}
   const o={emo:p.emoT>0?p.emo:null,act:actN,actK,hand:p.hand||null,face:p.face,ph:p.ph,sitH:p.sitH,blink:p.blink,back:pose==='back',look:p.mode==='walk'?p.face:0,throwQ:p.throwQ,happy:pose==='dance'||pose==='crouch'||pose==='carry'||(on&&J.k==='selfie'),tilt:on&&J.k==='selfie'?(p===H?.15:-.15):0};
   const fly=ROOM[roomId()]&&ROOM[roomId()].scene==='space'?-(14+Math.sin(t*.0016+(p===H?0:2))*8):0;if(p.act&&p.mode!=='walk'&&ACTF[p.act]){const q=p,oo=otherP(p);out.push({y:q.y-70,f:c=>ACTF[q.act](c,q.x,q.y,t*ACTSLOW,q,oo&&oo.act===q.act?oo:null)})}
   out.push({y:p.y,f:c=>{if(!p.sitH){c.fillStyle='rgba(0,0,0,.16)';ell(c,p.x,p.y+2,20,5);c.fill()}c.save();c.translate(0,fly);if(fly)c.rotate(Math.sin(t*.001+(p===H?1:0))*.03);if(p.face<0&&pose!=='back'&&pose!=='sit'){c.save();c.translate(p.x,0);c.scale(-1,1);drawHuman(c,p.who,0,p.y,pose,t,Object.assign({mir:1},o));c.restore()}else drawHuman(c,p.who,p.x,p.y,pose,t,o);c.restore()}})}
@@ -2676,7 +2676,7 @@ Object.assign(DRXA,{
  x_bigbed:(c,x,y,t)=>{if(!PPL.sleep&&!PPL.nap)return;bedSleepScene(c,x,y,t);
   rr(c,x-98,y-50,196,38,10);fs(c,'#F2A7C3',OL,2.2);c.fillStyle='rgba(255,255,255,.5)';for(let i=x-86;i<x+90;i+=18){heartPath(c,i,y-30,3.4);c.fill()}rr(c,x-98,y-52,196,8,4);fs(c,'#FFFFFF',OL,1.4);
   if(Math.random()<.02)RS.zz.push({x:x+rnd(-20,20),y:y-86,l:0})},
- x_bathtub:(c,x,y,t)=>{if(RS.bathDog!=null){c.save();c.translate(x-8,y-78+Math.sin(t*.01)*2);drawDog(c,RS.bathDog,0,0,40,{closed:Math.sin(t*.004)>.5,tongue:true});c.restore()}
+ x_bathtub:(c,x,y,t)=>{if(RS.tubP)drawTubPerson(c,x,y,t);if((RS.tubRun||0)>0){RS.tubRun-=16;c.strokeStyle='rgba(120,190,240,.85)';c.lineWidth=3.4;c.lineCap='round';c.beginPath();c.moveTo(x+62,y-104);c.lineTo(x+62+Math.sin(t*.02)*1.2,y-70);c.stroke()}if(RS.bathDog!=null){c.save();c.translate(x-8,y-78+Math.sin(t*.01)*2);drawDog(c,RS.bathDog,0,0,40,{closed:Math.sin(t*.004)>.5,tongue:true});c.restore()}
   for(let k=0;k<14;k++){const bx=x-72+k*11,by=y-70+Math.sin(t*.003+k)*2;ell(c,bx,by,8+(k%3)*2,7+(k%2)*2);fs(c,'rgba(255,255,255,.95)','rgba(150,190,220,.7)',1)}
   if(RS.bathDog==null){c.save();c.translate(x+30,y-80+Math.sin(t*.004)*2);ell(c,0,0,9,7);fs(c,'#FFD24A',OL,1.4);ell(c,7,-7,5.5,5.5);fs(c,'#FFD24A',OL,1.4);c.fillStyle='#FF8A3D';ell(c,12,-6,3,1.6);c.fill();c.fillStyle=OL;ell(c,8,-8,1,1);c.fill();c.restore()}
   if((RS.bath||0)>0)for(let k=0;k<2;k++){const q=((t*.001+k*.5)%1);ell(c,x-30+k*40+Math.sin(q*8)*6,y-84-q*60,4+q*3,4+q*3);c.strokeStyle=`rgba(150,200,240,${1-q})`;c.lineWidth=1.4;c.stroke()}},
@@ -2848,7 +2848,7 @@ function addSigs(rid){const r=ROOM[rid],d=S.deco[rid];if(!r||!d)return;S.sigs=S.
 function xpos(e,L){if(e.sp){const q=spPoint(e,L);if(q)return q}const d=EXI[e.id];const[x0,x1,y0,y1]=exLimits(d,L);return{x:clamp(e.x,x0,x1),y:L.fl+clamp(e.fy,y0,y1)}}
 function v2s(x,y){const v=APP.view,sc=APP.W/400;return{x:x*sc*v.s+v.x,y:y*sc*v.s+v.y}}
 function seatHomes(L,deco){for(const e of(deco.extra||[])){const d=EXI[e.id];if(!d||!d.pseat)continue;const p=xpos(e,L);const[a,b]=d.pseat;return{her:{x:p.x+a[0],y:p.y+3+(a[3]||0),sit:a[1],sofa:d.cuddle?1:0},him:{x:p.x+b[0],y:p.y+3+(b[3]||0),sit:b[1],sofa:d.cuddle?1:0}}}return null}
-function isSleepTime(deco){const h=wNow().getHours();return h<6&&(deco.extra||[]).some(e=>e.id==='x_bigbed')}
+function isSleepTime(deco){const h=wNow().getHours();return h<6&&(typeof SLP==='undefined'||SLP.in!==false)&&(deco.extra||[]).some(e=>e.id==='x_bigbed')}
 const tune=(ns,base=392,step=.2,type='triangle',v=.07)=>ns.forEach((s,i)=>{if(s!=null)osc(base*2**(s/12),step*1.3,type,v,0,i*step)});
 const dn=i=>DOGS[i].name;
 async function bothStand(tok){await Promise.all([pStand(PPL.her,tok),pStand(PPL.him,tok)])}
@@ -2896,7 +2896,7 @@ function extraHit(x,y){const d=curDeco(),L=APP.L;const list=(d.extra||[]).filter
 function tapObj(e,px,py){heartsAt(px,py-10,3);if(PPL.away&&S.sched!==false){callCouple();toast('Зову Сашу и Диму 📣');waitCouple().then(ok=>{if(ok&&!ACT.cur&&ACT.q.length<3){ACT.q.push({obj:e,key:'x:'+e.u});runQ()}});return}if(ACT.cur){if(ACT.q.length<3&&!ACT.q.some(q=>q.obj===e))ACT.q.push({obj:e,key:'x:'+e.u});return}ACT.q.push({obj:e,key:'x:'+e.u});runQ()}
 function waterPlant(px,py){const rid=S.rooms.cur;S.plantG=S.plantG||{};S.plantW=S.plantW||{};const tk=todayKey();burst(px,py-30,['#7FD6FF','#BFE8FF','#FFFFFF'],12,{type:'blob',v:1,g:.16,size:3.5,max:700});
  if(S.plantW[rid]===tk){toast('Цветок уже полит сегодня 💧 Завтра подрастёт ещё');return}S.plantW[rid]=tk;S.plantG[rid]=Math.min(6,(S.plantG[rid]||0)+1);save();APP.roomDirty=true;SFX.chime(3);toast(S.plantG[rid]>=6?'Цветок вырос во всю красу! 🌸':`Полито! Цветок подрос 🌱 (${S.plantG[rid]}/6)`)}
-function updHouse(dt){try{starterTick();starter2Tick();scheduleTick(dt);life2Tick(dt);peopleAutoTick(dt);hairTick(dt)}catch(e){}try{serialTick(dt);dogLifeTick(dt)}catch(e){}if(typeof roamTick==='function')roamTick(dt);try{wantsTick(dt)}catch(e){}if(typeof dogMicro==='function')dogMicro(dt);for(const k of['oven','cookies','dinner','bath','blown','tv','cuckoo','piano'])if(RS[k]>0)RS[k]-=dt;GST.anim+=dt;if(GST.run){GST.run.t+=dt;if(GST.run.t>1100)GST.run=null}}
+function updHouse(dt){try{starterTick();starter2Tick();scheduleTick(dt);life2Tick(dt);peopleAutoTick(dt);hairTick(dt)}catch(e){}try{serialTick(dt);dogLifeTick(dt);careTick(dt)}catch(e){}if(typeof roamTick==='function')roamTick(dt);try{wantsTick(dt)}catch(e){}if(typeof dogMicro==='function')dogMicro(dt);for(const k of['oven','cookies','dinner','bath','blown','tv','cuckoo','piano'])if(RS[k]>0)RS[k]-=dt;GST.anim+=dt;if(GST.run){GST.run.t+=dt;if(GST.run.t>1100)GST.run=null}}
 
 /* ---- scenes (dialogue between Sasha, Dima and the dogs) ---- */
 async function playScene(lines){let n=0;while((ACT.cur||ACT.q.length)&&n++<60)await wait(200);ACT.cur={a:'scene'};
@@ -6779,7 +6779,7 @@ function offNeeds(){if(S.sched===false||!schedAway())return;const rid=schedRoomN
 function goSay(r){return({kitchen:'Пойдём на кухню, перекусим 🍳',bedroom:'Пойдём отдохнём 😴',bath:'Хочу освежиться 🚿',living:'Пойдём в гостиную 🛋️',study:'Пойдём займёмся делами 📚',garden:'Пойдём на свежий воздух 🌿',terrace:'Пойдём на террасу ☀️',hall:'Пойдём пройдёмся 🚶'})[r]||'Пойдём в другую комнату 🚶'}
 function leaveRoom(nr){try{ACT.tok++;ACT.cur=null;ACT.q=[];APP.leaving=true;say(pick([PPL.her,PPL.him]),goSay(nr),2400);const tk=ACT.tok;setTimeout(async()=>{try{await walkOutPeople(tk)}finally{APP.leaving=false}},1700)}catch(e){APP.leaving=false}}
 /* ---------- распорядок дня ---------- */
-const TWD=[[6,10,'coffee breakfast mask hairbrush makeup shave tea pancakes yoga wash'],[11,14,'cook grill bake taste dinner2 coffee picnic'],[14,18,'paint knit fix flowers trim game sing scroll diary poem photos gym'],[18,23,'dinner2 movie board cards cuddle candle stars plaid massage future duet marsh pillow']];
+const TWD=[[6,10,'coffee breakfast mask hairbrush makeup shave tea pancakes yoga wash'],[11,14,'cook grill bake taste dinner2 coffee picnic'],[14,18,'paint knit fix flowers trim game sing scroll diary poem photos gym'],[18,23,'soak dinner2 movie board cards cuddle candle stars plaid massage future duet marsh pillow']];
 function timeW(id){try{const h=wNow().getHours();for(const[a,b,l]of TWD)if(h>=a&&h<b&&l.split(' ').includes(id))return 2.4}catch(e){}return 1}
 function lowMood(){try{return moodOf('her')<45||moodOf('him')<45}catch(e){return false}}
 /* ---------- пока тебя не было ---------- */
@@ -7194,6 +7194,46 @@ function resumeMeal(L,deco){try{const now=Date.now();for(const w of Object.keys(
 function drawDrops(c,room){for(const d of DROPS){if(d.room!==room)continue;c.save();if(!d.hi){c.fillStyle='rgba(0,0,0,.16)';ell(c,d.x,d.y+2,12,4);c.fill()}c.font='22px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(d.e,d.x,d.y-(d.hi?0:10));c.restore()}}
 for(const id in MDISH)if(LIFE[id])LIFE[id].run=mealRun;
 setInterval(()=>{try{if(ACT.cur&&ACT.cur.long&&ACT.q.length){ACT.tok++;ACT.cur=null;setTimeout(runQ,350)}}catch(e){}},300);
+/* ---------- ванна, переодевание и отход ко сну: настоящие предметы и шаги ---------- */
+var SLP=window.SLP||{in:true,night:null,pend:false,run:false,t:0};window.SLP=SLP;
+STK.tub=['ванна',XS(['x_bathtub'],10)];
+Object.assign(LIFE,{soak:{t:'принять ванну',ic:'🛁',w:'both1',need:['tub'],say:['Пойду приму ванну 🛁','Хочу полежать в пузырьках 🫧'],say2:['Как же хорошо! ✨','Чистая и счастливая 🧼'],ms:5000,pose:'stand'}});
+nfx('soak',{h:60,e:15,m:5,u:6});
+function drawTubPerson(c,x,y,t){const w=RS.tubP;if(!w)return;c.save();c.beginPath();c.rect(x-84,y-200,168,132);c.clip();drawHuman(c,w,x-6,y+TUBDY,'sit',t,{face:1});c.restore()}
+var TUBDY=-6;
+async function soakRun(p,id,L,deco,tok,D){
+ const tub=stnFind('tub',deco,L),o=p===PPL.her?PPL.him:PPL.her;if(ACT.cur)ACT.cur.long=1;const s=tub.sp[0];let inTub=false;
+ try{
+  await pStand(p,tok);
+  const side=p.x<s.x?-1:1,tx=clamp(s.x+side*104,30,370),ty=clamp(s.y+22,L.fl+40,L.VH-70);
+  await pTo(p,tx,ty,tok);p.face=s.x>p.x?1:-1;p.pose='stand';await hold(500,tok);
+  say(p,'Наберу водички 💧',2200);RS.tubRun=3200;SFX.tap&&SFX.tap();await hold(2600,tok);
+  say(p,pick(['Теперь — пузырьки! 🫧','Не слишком горячая? 🌡️']),2200);await hold(900,tok);
+  p.hide=true;inTub=true;RS.tubP=p.who;sparkV(s.x,s.y-110,14);SFX.chime&&SFX.chime(1);
+  say(p,pick(['Мммм… блаженство 🛁','Как хорошо… 😌','Пузырьки щекочут 🫧']),3200);
+  const oq=(async()=>{await hold(4500,tok);await pTo(o,clamp(s.x-side*100,30,370),ty,tok);o.face=s.x>o.x?1:-1;o.pose='stand';say(o,pick(['Не засни там 😄','Полотенце приготовил 🧖','Тебе хорошо? 💛']),2800)})();oq.catch(()=>{});
+  await hold(7000,tok);say(p,pick(D.say2),2600);heartsBurstV(s.x,s.y-120);await hold(3200,tok);
+ }finally{p.hide=false;RS.tubP=null;if(inTub){p.x=clamp(s.x+(p.x<s.x?-1:1)*104,30,370)}}
+ p.face=s.x>p.x?1:-1;await Promise.all([p,o].map(x=>pHome(x,tok)));return true}
+LIFE.soak.run=soakRun;
+/* ---- отход ко сну: переодеться → к кровати → лечь ---- */
+async function bedtimeRun(tok){
+ const L=APP.L,deco=curDeco(),H=PPL.her,M=PPL.him,e=(deco.extra||[]).find(x=>x.id==='x_bigbed');if(!e){SLP.in=true;return}
+ const bp=xpos(e,L),ward=stnFind('ward',deco,L);
+ try{
+  say(H,'Ох, уже поздно… пора спать 🥱',2600);await hold(1200,tok);say(M,'Да, пойдём ложиться 🌙',2400);await hold(1200,tok);
+  await Promise.all([H,M].map(x=>pStand(x,tok)));
+  if(ward&&ward.sp[0]){const w=ward.sp[0];await Promise.all([H,M].map((x,i)=>pTo(x,clamp(w.x+(i?34:-34),30,370),clamp(w.y+8,L.fl+40,L.VH-70),tok)));[H,M].forEach(x=>{x.face=w.x>x.x?1:-1;x.hand='👚'});say(H,'Переоденусь в пижаму 😴',2400);await hold(2600,tok);[H,M].forEach(x=>x.hand=null)}
+  await Promise.all([H,M].map((x,i)=>pTo(x,clamp(bp.x+(i?64:-64),30,370),clamp(bp.y+30,L.fl+40,L.VH-70),tok)));
+  H.face=1;M.face=-1;say(H,'Спокойной ночи 💤',2600);await hold(1800,tok);say(M,'Люблю тебя ❤️',2400);await hold(1800,tok);
+ }finally{[H,M].forEach(x=>x.hand=null);SLP.in=true;SLP.run=false}}
+function careTick(dt){try{const h=wNow().getHours(),night=h<6,deco=curDeco(),bed=(deco.extra||[]).some(e=>e.id==='x_bigbed');
+ if(SLP.night!==night){const was=SLP.night;SLP.night=night;
+  if(night&&was===false&&roomId()==='bedroom'&&bed&&!PPL.away&&!PPL.sleep&&APP.scr==='menu'){SLP.in=false;SLP.pend=true;SLP.t=Date.now()}else SLP.in=true}
+ if(!night)SLP.in=true;
+ if(SLP.pend){if(roomId()!=='bedroom'||PPL.away){SLP.pend=false;SLP.in=true;return}
+  if(!ACT.cur&&!SER.busy&&!SLP.run&&!APP.leaving){SLP.run=true;SLP.pend=false;Promise.resolve(runPerson(PPL.her,tok=>bedtimeRun(tok))).catch(()=>{})}}
+ else if(!SLP.in&&!SLP.run&&Date.now()-SLP.t>45000)SLP.in=true}catch(e){}}
 /* ===== «Сериал»: серии с сюжетом, разговоры, живые собаки ===== */
 const SER={claim:false,busy:false,hint:null,t0:performance.now(),roomKey:'',roomT:performance.now(),claimT:0};
 function serS(){S.ser=S.ser||{n:0,idx:0,cur:null,lastEnd:0,done:[],f:{},last:null};return S.ser}
@@ -7830,7 +7870,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 14:35';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='03.12 16:13';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
