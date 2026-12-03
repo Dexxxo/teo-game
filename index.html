@@ -3477,7 +3477,7 @@ async function trySwap(r1,c1,r2,c2){if(G.busy||G.over)return;const A=T(r1,c1),B=
  G.lastSwap=[K(r1,c1),K(r2,c2)];
  if(findGroups().length){G.moves--;updHUD();G.combo=0;await resolve();await endTurn();return}
  if((isSp(A)||isSp(B))&&A.k!=='treat'&&B.k!=='treat'){G.moves--;updHUD();G.combo=1;G.lastSwap=null;const at=isSp(A)?K(r2,c2):K(r1,c1);SFX.tap();addP({type:'flash',x:cx(KC(at)),y:cy(KR(at)),size:G.cs*1.4,max:260});await blast([at]);await gravity();await resolve();await endTurn();return}
- SFX.nope();{const nw=performance.now();for(const u of[A,B])if(u&&u.k==='dog'){u.emo='sad';u.emoT=nw+1400}}swapGrid(r1,c1,r2,c2);await Promise.all([tween(A,{x:c1,y:r1},170,E.inOut),tween(B,{x:c2,y:r2},170,E.inOut)]);G.lastSwap=null;G.busy=false}
+ SFX.nope();{const nw=performance.now();for(const u of[A,B])if(u&&u.k==='dog'){u.emo=persOf(u.d).fail;u.emoT=nw+1400}}swapGrid(r1,c1,r2,c2);await Promise.all([tween(A,{x:c1,y:r1},170,E.inOut),tween(B,{x:c2,y:r2},170,E.inOut)]);G.lastSwap=null;G.busy=false}
 function fixGoals(){const lv=G.lv;if(!lv)return;for(const g of G.goals){if(g.have>=g.need)continue;let n=0;if(g.type==='ice'){if(lv.muts&&lv.muts.includes('blizzard'))continue;for(let r=0;r<G.R;r++)for(let c=0;c<G.C;c++){const e=G.grid[r][c];if(e.on&&e.t&&e.t.ice)n++}}else if(g.type==='floor'){for(let r=0;r<G.R;r++)for(let c=0;c<G.C;c++){const e=G.grid[r][c];if(e.on&&e.fl)n+=e.fl}}else continue;if(n<g.need-g.have){g.have=g.need-n;updHUD()}}}
 async function endTurn(){if(G.over)return;G.movesUsed++;try{fixGoals()}catch(e){}updHUD();const lv=G.lv;
  if(!goalsDone()&&G.moves>0){
@@ -7629,7 +7629,7 @@ function selLook(t,now){if(G.selLookFor!==t){G.selLookFor=t;G.selLookList=null}
 function lookEv(r,c,rad=3,k=1,delay=0,emo='curious'){const L=G.looks||(G.looks=[]);const now=performance.now();while(L.length&&now-L[0].t>2600)L.shift();L.push({r,c,rad,k,emo,t:now+delay});if(L.length>10)L.shift()}
 function liveXf(c,t,now,cs){let sx=1,sy=1,ox=0,oy=0,rt=0;
  if(G.looks&&G.looks.length){let lfw=0;for(const e of G.looks){const dxc=e.c-t.x,dyc=e.r-t.y,dist=Math.hypot(dxc,dyc);if(dist<.6||dist>e.rad)continue;const age=now-e.t-dist*45;if(age<0||age>2300)continue;const hold=age<1500?1:1-(age-1500)/800;if(hold>0){const fw=hold*(1-dist/(e.rad+2)*.6)*Math.min(1.2,e.k+.4);if(fw>lfw){lfw=fw;t._lkEmo=e.emo;t._lkx=Math.abs(dxc/dist)>.38?Math.sign(dxc):0;t._lky=Math.abs(dyc/dist)>.38?Math.sign(dyc):0}}if(age>800)continue;const env=age<90?age/90:1-(age-90)/710;const w=Math.max(0,env)*(1-dist/(e.rad+.5))*e.k;if(w<=0)continue;ox+=dxc/dist*cs*.05*w;oy+=dyc/dist*cs*.04*w;rt+=dxc/dist*.17*w;sy+=.05*w;}t._lk=lfw}else t._lk=0;
- if(t.emoT>now&&(t.emo==='dizzy'||t.emo==='sad'))rt+=Math.sin(now*.03)*.14;
+ if(t.emoT>now&&(t.emo==='dizzy'||t.emo==='sad'||t.emo==='angry'))rt+=Math.sin(now*.03)*.14;
  if(G.over&&G.cheer>now)oy-=Math.abs(Math.sin(now*.011+t.x*.9+t.y*.5))*cs*.12;else if(G.over&&G.sadT>now)sy-=.03;else if(G.busy&&G.hypeT>now&&G.combo>=2)oy-=Math.abs(Math.sin(now*.016+t.x*.7+t.y*.3))*cs*.045*Math.min(G.combo,6)/3;
  const br=Math.sin(now*.0024+t.id*1.7)*.013;sx-=br*.6;sy+=br;
  const vy=t._py==null?0:t.y-t._py;t._py=t.y;if(vy>.05){const st=Math.min(.13,vy*.8);sy+=st;sx-=st*.6}
@@ -7662,23 +7662,25 @@ function breedPop(x,y,d){const few=!((performance.now()-(G.pfT||0)>260)||(G.pfN|
  case 5:for(let i=0;i<3;i++)addP({type:'bow',x,y,vx:rnd(-2,2),vy:rnd(-4,-2),g:.12,drag:.98,size:rnd(5,7),color:pick(['#F38BC4','#FFC4DE']),rot:rnd(-.6,.6),vr:rnd(-.1,.1),max:900});heartsAt(x,y,4);break}}
 
 /* ===== лица и эмоции собачек ===== */
-const PERS={0:{sel:'happy',match:'laugh'},1:{sel:'shy',match:'happy'},2:{sel:'angry',match:'sly'},3:{sel:'curious',match:'joy'},4:{sel:'sly',match:'happy'},5:{sel:'laugh',match:'joy'}};
+/* характеры: sel — когда выбрали, fail — неудачный ход, scare — рядом бомба, wow — рядом ракета/комбо, hype/hype4 — азарт каскада */
+const PERS={0:{sel:'eager',fail:'sad',scare:'scared',wow:'wow',hype:'eager',hype4:'joy'},1:{sel:'shy',fail:'sad',scare:'scared',wow:'shy',hype:'eager',hype4:'joy'},2:{sel:'sly',fail:'angry',scare:'angry',wow:'sly',hype:'sly',hype4:'sly'},3:{sel:'laugh',fail:'dizzy',scare:'scared',wow:'wow',hype:'laugh',hype4:'joy'},4:{sel:'curious',fail:'sad',scare:'curious',wow:'curious',hype:'eager',hype4:'joy'},5:{sel:'happy',fail:'sad',scare:'scared',wow:'scared',hype:'laugh',hype4:'joy'}};
+const persOf=d=>PERS[d]||PERS[0];
 function faceSpr(d,e,lx,ly){const key=d+'|'+e+'|'+lx+'|'+ly;if(SPR.fcS!==SPR.s||SPR.fcH!==SPR.hat||SPR.fcW!==SPR.wk||SPR.fcSea!==SPR.sea){SPR.fc={};SPR.fcS=SPR.s;SPR.fcH=SPR.hat;SPR.fcW=SPR.wk;SPR.fcSea=SPR.sea}
  if(SPR.fc[key])return SPR.fc[key];const s=SPR.s,cv=mkCanvas(s,s),c=cv.getContext('2d');drawBadge(c,s,d);{const g=c.createRadialGradient(s/2,s/2+s*.04,s*.04,s/2,s/2+s*.04,s*.36);g.addColorStop(0,'rgba(255,255,255,.28)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,s,s)}
  FACE={e,lx,ly};try{drawDog(c,d,s/2,s/2+s*.06,s*.66,{closed:false,tongue:true,hat:SPR.hat,sea:SPR.sea})}finally{FACE={e:'',lx:0,ly:0}}return SPR.fc[key]=cv}
 function dogFace(t,now){
- if(t.joy)return{e:G.combo>=2?'joy':'happy',lx:0,ly:0};
+ if(t.joy)return{e:G.combo>=2?'joy':(t.d===2?'sly':t.d===3?'laugh':'happy'),lx:0,ly:0};
  if(t.emoT>now)return{e:t.emo,lx:0,ly:0};
- if(G.sel===t){const L=selLook(t,now);return{e:'eager',lx:L?L.dx:0,ly:L?L.dy:0}}
+ if(G.sel===t){const L=selLook(t,now);return{e:persOf(t.d).sel,lx:L?L.dx:0,ly:L?L.dy:0}}
  if(G.sel&&G.selCell&&!G.busy){const dx=G.selCell[1]-Math.round(t.x),dy=G.selCell[0]-Math.round(t.y);if((dx||dy)&&Math.abs(dx)<=1&&Math.abs(dy)<=1)return{e:'idle',lx:Math.sign(dx),ly:Math.sign(dy)}}
  if(G.over&&G.cheer>now)return{e:'joy',lx:0,ly:0};
  if(G.over&&G.sadT>now)return{e:'sad',lx:0,ly:0};
- if(t._lk>.3)return{e:t._lkEmo||'curious',lx:t._lkx||0,ly:t._lky||0};
- if(G.busy&&G.hypeT>now&&G.combo>=2)return{e:G.combo>=4?'joy':'eager',lx:0,ly:0};
+ if(t._lk>.3){const le=t._lkEmo||'curious',P=persOf(t.d);return{e:le==='scared'?P.scare:le==='wow'?P.wow:le,lx:t._lkx||0,ly:t._lky||0}}
+ if(G.busy&&G.hypeT>now&&G.combo>=2)return{e:G.combo>=4?persOf(t.d).hype4:persOf(t.d).hype,lx:0,ly:0};
  if(G.hint&&!G.busy){const hi=G.hint.indexOf(t);if(hi>=0){const o=G.hint[1-hi];if(o)return{e:'eager',lx:Math.sign(Math.round(o.x)-Math.round(t.x)),ly:Math.sign(Math.round(o.y)-Math.round(t.y))}}}
  if(t.sleep)return{e:'sleepy',lx:0,ly:0};
  if(G.moves>0&&G.moves<=3&&!G.busy&&!G.over&&!(G.lv&&G.lv.time))return{e:'scared',lx:0,ly:0};
- if(G.idle>8000&&!G.busy){const yb=Math.floor(now/3200+t.id*.61),yh=Math.sin(yb*78.233+t.id*12.9898)*43758.5453,yf=yh-Math.floor(yh);if(yf<.1&&(now/3200+t.id*.61)%1<.55)return{e:'sleepy',lx:0,ly:0}}
+ if(G.idle>8000&&!G.busy){const yb=Math.floor(now/3200+t.id*.61),yh=Math.sin(yb*78.233+t.id*12.9898)*43758.5453,yf=yh-Math.floor(yh);if(yf<(t.d===4?.22:.1)&&(now/3200+t.id*.61)%1<.55)return{e:'sleepy',lx:0,ly:0}}
  const b=Math.floor(now/2600+t.id*.37),h=Math.sin(b*12.9898+t.id*78.233)*43758.5453,f=h-Math.floor(h);
  if(f<.62||G.busy)return{e:'idle',lx:0,ly:0};const dirs=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]],d=dirs[Math.floor(f*100)%8];return{e:'idle',lx:d[0],ly:d[1]}}
 function emoteMark(c,e,now,cs,t){if(t._emP!==e){t._emP=e;t._emS=now}const pk=Math.min(1,(now-t._emS)/260),pop=pk<1?1+Math.sin(pk*Math.PI)*.45:1,q=now*.001+t.id,bob=Math.sin(q*3)*cs*.02;c.save();c.lineJoin='round';c.translate(cs*.22,-cs*.3);c.scale(1.45*pop,1.45*pop);c.translate(-cs*.22,cs*.3);
@@ -8518,7 +8520,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 19:03';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='03.12 21:16';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
