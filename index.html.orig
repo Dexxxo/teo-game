@@ -2134,7 +2134,7 @@ function drawHuman(c,who,x,y,pose,t,o={}){const her=who==='her';const cl=o.cloth
  c.save();c.translate(x,y);c.scale(sc,sc);c.lineJoin='round';c.lineCap='round';
  if(pose==='dance')c.rotate(Math.sin(t*.006)*.1);
  const hipY=sit?-o.sitH/sc:crouch?-46:-80-(pose==='walk'?Math.abs(Math.sin(ph))*2:0),shY=hipY-46,hw=her?17:20,ww=her?14:17;
- let A=null;if(o.act&&typeof ACTA!=='undefined'&&ACTA[o.act]){try{A=ACTA[o.act](t,{hw,shY,hipY,her,sit,dir:sit?(o.face||1):1,sc})}catch(_e){A=null}if(A){if(A.bob)c.translate(0,A.bob);if(A.rot)c.rotate(A.rot);o=Object.assign({},o,{tilt:(o.tilt||0)+(A.tilt||0),kx:(o.kx||0)+(A.kx||0),happy:A.happy||o.happy,talk:A.talk||o.talk,back:A.back||o.back,look:A.look!=null?A.look:o.look})}}
+ let A=null;if(o.act&&typeof ACTA!=='undefined'&&ACTA[o.act]){try{A=ACTA[o.act](t*ACTSLOW,{hw,shY,hipY,her,sit,dir:sit?(o.face||1):1,sc})}catch(_e){A=null}if(A){const K=o.actK==null?1:o.actK;if(A.bob)c.translate(0,A.bob*K);if(A.rot)c.rotate(A.rot*K);o=Object.assign({},o,{tilt:(o.tilt||0)+(A.tilt||0)*K,kx:(o.kx||0)+(A.kx||0)*K,happy:A.happy||o.happy,talk:A.talk||o.talk,back:A.back||o.back,look:A.look!=null?A.look:o.look})}}
  const pants=cl.t==='pajama'?cl.col:(cl.pants||'#5A6E8C'),shoes=her?'#E9DCCB':'#2B2526';
  // long hair back
  if(her&&!o.back){c.save();c.translate(0,shY-24);c.rotate(o.tilt||0);c.scale(1.5,1.5);herBackHair(c,hair);c.restore()}
@@ -2175,7 +2175,7 @@ function drawHuman(c,who,x,y,pose,t,o={}){const her=who==='her';const cl=o.cloth
  if(pose==='carry'){lh=[-6,shY+16];rh=[8,shY+18]}
  if(pose==='selfie'){rh=[hw+2,shY-48]}
  if(pose==='tug'){rh=[hw+20,hipY+4];lh=[hw+8,hipY+6]}
- if(o.holdR)rh=[hw+12,hipY-2];if(o.holdL)lh=[-hw-12,hipY-2];if(A){if(A.lh)lh=A.lh;if(A.rh)rh=A.rh}
+ if(o.holdR)rh=[hw+12,hipY-2];if(o.holdL)lh=[-hw-12,hipY-2];if(A){const K=o.actK==null?1:o.actK,mx=(a,b)=>K>=1?b:[a[0]+(b[0]-a[0])*K,a[1]+(b[1]-a[1])*K];if(A.lh)lh=mx(lh,A.lh);if(A.rh)rh=mx(rh,A.rh)}
  if(!o.back){arm(c,L1[0],L1[1],lh[0],lh[1],sl,skin,shortS);arm(c,R1[0],R1[1],rh[0],rh[1],sl,skin,shortS)}else{arm(c,L1[0],L1[1],lh[0],lh[1],sl,skin,shortS);arm(c,R1[0],R1[1],rh[0],rh[1],sl,skin,shortS)}
  // props
  if(A&&A.post)A.post(c);
@@ -2390,7 +2390,7 @@ ACTA.o_lounge=(t,e)=>ACTA.scroll(t,e);
 const ACT={cur:null,q:[],tok:0,lab:[],idx:{},key:''};
 const ABORT={abort:1};
 function chk(tok){if(tok!==ACT.tok)throw ABORT}
-const hold=(ms,tok)=>wait(ms).then(()=>chk(tok));
+let HOLDK=1,ACTN=0;const ACTSLOW=.55;const hold=(ms,tok)=>wait(ms*HOLDK).then(()=>chk(tok));
 const twk=(o,p,ms,tok,e)=>tween(o,p,ms,e||E.inOut).then(()=>chk(tok));
 function emoOf(t){t=String(t);const T=(r)=>r.test(t);
  if(T(/[🥰😘💋😍💞♥]/u))return'love';if(T(/[😳🙈]/u))return'shy';if(T(/[😂🤣😆😄🤭]/u))return'laugh';if(T(/[😅]/u))return'sweat';if(T(/[😠😤😡]/u))return'angry';if(T(/[😒🙄]/u))return'flat';
@@ -2462,7 +2462,7 @@ async function runQ(){if(ACT.cur||!ACT.q.length)return;const a=ACT.q.shift();con
 function bigDogs(){return WK.list.filter(w=>[0,2,4].includes(w.i))}
 function smallDogs(){return WK.list.filter(w=>[1,3,5].includes(w.i))}
 function nearestDog(p,list){let b=null,bd=1e9;for(const w of list){const d=Math.hypot(w.x-p.x,w.y-p.y);if(d<bd){bd=d;b=w}}return b}
-async function doAct(a,id,L,deco,tok){a._act=id;let r=false;try{r=await doActRaw(a,id,L,deco,tok)}finally{a._act=null}if(r){try{wantDone(a,id)}catch(e){}try{bondAct(a,id)}catch(e){}}return r}
+async function doAct(a,id,L,deco,tok){a._act=id;let r=false;ACTN++;HOLDK=2.1;try{r=await doActRaw(a,id,L,deco,tok)}finally{a._act=null;ACTN=Math.max(0,ACTN-1);if(!ACTN)HOLDK=1}if(r){try{wantDone(a,id)}catch(e){}try{bondAct(a,id)}catch(e){}}return r}
 async function doActRaw(a,id,L,deco,tok){
  const H=PPL.her,M=PPL.him;const night=['night','evening'].includes(dayPhase());
  /* ===== dogs ===== */
@@ -2548,8 +2548,9 @@ function peopleDrawList(L,t){if(!PPL.her||PPL.sleep||PPL.nap||PPL.away||APP.scr=
  if(on&&J.k==='sofa'){const k=CP.kiss;out.push({y:H.y,f:c=>{const sh=47;c.save();c.lineCap='round';c.beginPath();c.moveTo(M.x-10,M.y-sh-40);c.quadraticCurveTo((H.x+M.x)/2,M.y-sh-52,H.x-12,H.y-sh-38);c.strokeStyle=OL;c.lineWidth=10.5;c.stroke();c.strokeStyle=outfitOf('him').col;c.lineWidth=7.5;c.stroke();c.restore();
   drawHuman(c,'her',H.x,H.y,'sit',t,{sitH:sh,tilt:.18,happy:true,blink:H.blink});drawHuman(c,'him',M.x,M.y,'sit',t,{sitH:sh,tilt:-.12-k*.22,kx:-k*5,blink:M.blink,happy:k>.3});ell(c,H.x-13,H.y-sh-40,4,4);fs(c,'#F0C7A6',OL,1.3)}});return out}
  if(on&&J.k==='hug'){out.push({y:H.y,f:c=>{drawHuman(c,'him',M.x-4,M.y,'stand',t,{hug:true,tilt:-.18,happy:true});drawHuman(c,'her',H.x+6,H.y,'stand',t,{tilt:.28,happy:true});c.save();c.lineCap='round';c.beginPath();c.moveTo(H.x+20,H.y-118);c.quadraticCurveTo(H.x+32,H.y-110,M.x+8,M.y-104);c.strokeStyle=OL;c.lineWidth=10;c.stroke();c.strokeStyle=outfitOf('her').col;c.lineWidth=7;c.stroke();c.restore()}});return out}
- for(const p of[H,M]){const pose=on&&J.k==='dance'?'dance':on&&J.k==='selfie'?(p===H?'selfie':'stand'):p.pose;const o={emo:p.emoT>0?p.emo:null,act:p.mode==='walk'?null:p.act,face:p.face,ph:p.ph,sitH:p.sitH,blink:p.blink,back:pose==='back',look:p.mode==='walk'?p.face:0,throwQ:p.throwQ,happy:pose==='dance'||pose==='crouch'||pose==='carry'||(on&&J.k==='selfie'),tilt:on&&J.k==='selfie'?(p===H?.15:-.15):0};
-  const fly=ROOM[roomId()]&&ROOM[roomId()].scene==='space'?-(14+Math.sin(t*.0016+(p===H?0:2))*8):0;if(p.act&&p.mode!=='walk'&&ACTF[p.act]){const q=p,oo=otherP(p);out.push({y:q.y-70,f:c=>ACTF[q.act](c,q.x,q.y,t,q,oo&&oo.act===q.act?oo:null)})}
+ for(const p of[H,M]){const pose=on&&J.k==='dance'?'dance':on&&J.k==='selfie'?(p===H?'selfie':'stand'):p.pose;if(p.act!==p._pa){if(p._pa&&!p.act){p._la=p._pa;p._fo=t}if(p.act){p._a0=t;p._fo=0}p._pa=p.act}let actN=p.mode==='walk'?null:p.act,actK=1;const sm=q=>q*q*(3-2*q);if(actN)actK=sm(Math.min(1,(t-(p._a0||0))/1100));else if(p._la&&p._fo&&p.mode!=='walk'&&t-p._fo<1000){actN=p._la;actK=1-sm((t-p._fo)/1000)}
+  const o={emo:p.emoT>0?p.emo:null,act:actN,actK,face:p.face,ph:p.ph,sitH:p.sitH,blink:p.blink,back:pose==='back',look:p.mode==='walk'?p.face:0,throwQ:p.throwQ,happy:pose==='dance'||pose==='crouch'||pose==='carry'||(on&&J.k==='selfie'),tilt:on&&J.k==='selfie'?(p===H?.15:-.15):0};
+  const fly=ROOM[roomId()]&&ROOM[roomId()].scene==='space'?-(14+Math.sin(t*.0016+(p===H?0:2))*8):0;if(p.act&&p.mode!=='walk'&&ACTF[p.act]){const q=p,oo=otherP(p);out.push({y:q.y-70,f:c=>ACTF[q.act](c,q.x,q.y,t*ACTSLOW,q,oo&&oo.act===q.act?oo:null)})}
   out.push({y:p.y,f:c=>{if(!p.sitH){c.fillStyle='rgba(0,0,0,.16)';ell(c,p.x,p.y+2,20,5);c.fill()}c.save();c.translate(0,fly);if(fly)c.rotate(Math.sin(t*.001+(p===H?1:0))*.03);if(p.face<0&&pose!=='back'&&pose!=='sit'){c.save();c.translate(p.x,0);c.scale(-1,1);drawHuman(c,p.who,0,p.y,pose,t,o);c.restore()}else drawHuman(c,p.who,p.x,p.y,pose,t,o);c.restore()}})}
  return out}
 function drawPeopleFx(c,L,t){for(const b of BALLS){const q=Math.min(1,b.l/700);const x=b.sx+(b.tx-b.sx)*q,y=b.sy+(b.ty-b.sy)*q-Math.sin(q*Math.PI)*80;if(q>=1){c.fillStyle='rgba(0,0,0,.18)';ell(c,x,y+1,6,2.5);c.fill()}ell(c,x,y-5,5.5,5.5);fs(c,'#D7F24A',OL,1.3)}
@@ -5066,7 +5067,7 @@ function autoPeopleAct(){const L=APP.L,deco=curDeco();if(!L||!deco)return;const 
  for(const e of(deco.extra||[]))if(typeof EXTAP!=='undefined'&&EXTAP[e.id])opts.push({w:e.id==='x_bigbed'?.6:2.5,run:()=>{ACT.q.push({obj:e,key:'x:'+e.u});runQ()}});
  for(const id of['pzwater','pzmusic','pzlook','pzlight']){const ok=id==='pzwater'?pzFind(deco,'f_tree').length+pzFind(deco,'c_plant').length+pzFind(deco,'t_cactus').length:id==='pzmusic'?pzFind(deco,'t_player').length:id==='pzlook'?pzList(deco).some(i=>PZ[i.id]&&['love','shine','fish','spin','flutter'].includes(PZ[i.id].act)):pzList(deco).some(i=>PZ[i.id]&&PZ[i.id].light&&PZ[i.id].s==='floor');if(ok)opts.push({w:1.2,run:()=>runPerson(p,tok=>doAct(p,id,L,deco,tok))})}
  opts.push({w:2,run:()=>{ACT.q.push(p);runQ()}});opts.push({w:2.2+(lowMood()?3:0),run:()=>runPerson(p,tok=>banterRun(tok))});
- try{const nt=isNight();for(const who of['her','him']){const pp=PPL[who];for(const id of lifePool(who,deco,nt)){const D=LIFE[id];opts.push({w:1.6*traitW(who,id)*timeW(id),run:()=>runPerson(pp,tok=>doAct(pp,id,L,deco,tok))})}}}catch(e){}
+ try{const nt=isNight();for(const who of['her','him']){const pp=PPL[who];for(const id of lifePool(who,deco,nt)){const D=LIFE[id];opts.push({w:1.6*traitW(who,id)*timeW(id)*(id==='picnic'?3:1),run:()=>runPerson(pp,tok=>doAct(pp,id,L,deco,tok))})}}}catch(e){}
  let tot=0;opts.forEach(o=>tot+=o.w);let q=Math.random()*tot;for(const o of opts){q-=o.w;if(q<=0){o.run();return}}}
 function peopleAutoTick(dt){if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||!PPL.her||PPL.away||PPL.sleep||PPL.nap||SER.claim||SER.busy||APP.leaving)return;if(PA.key!==ACT.key){PA.key=ACT.key;PA.t=0;PA.next=3500+Math.random()*2500}if(ACT.cur||ACT.q.length||$('.modal',APP.mods)){PA.t=0;return}PA.t+=dt;if(PA.t<PA.next)return;PA.t=0;PA.next=1500+Math.random()*2500;autoPeopleAct()}
 /* ===== endless levels: years/seasons counter, replaying any passed level, progress guard ===== */
@@ -5462,7 +5463,7 @@ function openSalon(who){const M=mgOpen(),{c,W,H,D,cv,m}=M;const dog=typeof who==
 
 /* ---------- the salon page ---------- */
 const FACEC={};
-function faceImg(w){const ex=typeof w==='number'?0:hairEx(w),r=hairRec(w),k=w+'|'+r.st+ex+(r.beard);if(FACEC[k])return FACEC[k];const cv=mkCanvas(96,96),c=cv.getContext('2d');
+function faceImg(w){const ex=hairEx(w),r=hairRec(w),k=w+'|'+r.st+ex+(r.beard);if(FACEC[k])return FACEC[k];const cv=mkCanvas(96,96),c=cv.getContext('2d');
  if(typeof w==='number'){drawBadge(c,96,w);drawDog(c,w,48,52,64,{closed:false});}else{c.fillStyle=w==='her'?'#FFE0F1':'#DDF1FF';rr(c,0,0,96,96,22);c.fill();c.translate(48,50);c.scale(2.3,2.3);c.lineJoin='round';c.lineCap='round';drawHeadH(c,w==='her',{})}
  return FACEC[k]=cv.toDataURL()}
 function showSalon(){const g=gtInfo(),rows=hairSubjects().map(w=>{const ex=hairEx(w);return`<div class="sl-row2"><img src="${faceImg(w)}" alt=""><div class="sl-i"><b>${esc(hairName(w))}</b><small>${HEXL[ex]}</small></div><div class="sl-b"><button class="btn green small" data-a="saloncut" data-w="${w}">✂️ Машинка</button><button class="btn small" data-a="salonlv" data-w="${w}">🎮 Уровень</button></div></div>`}).join('');
@@ -6775,7 +6776,7 @@ function offNeeds(){if(S.sched===false||!schedAway())return;const rid=schedRoomN
 function goSay(r){return({kitchen:'Пойдём на кухню, перекусим 🍳',bedroom:'Пойдём отдохнём 😴',bath:'Хочу освежиться 🚿',living:'Пойдём в гостиную 🛋️',study:'Пойдём займёмся делами 📚',garden:'Пойдём на свежий воздух 🌿',terrace:'Пойдём на террасу ☀️',hall:'Пойдём пройдёмся 🚶'})[r]||'Пойдём в другую комнату 🚶'}
 function leaveRoom(nr){try{ACT.tok++;ACT.cur=null;ACT.q=[];APP.leaving=true;say(pick([PPL.her,PPL.him]),goSay(nr),2400);const tk=ACT.tok;setTimeout(async()=>{try{await walkOutPeople(tk)}finally{APP.leaving=false}},1700)}catch(e){APP.leaving=false}}
 /* ---------- распорядок дня ---------- */
-const TWD=[[6,10,'coffee breakfast mask hairbrush makeup shave tea pancakes yoga wash'],[11,14,'cook grill bake taste dinner2 coffee'],[14,18,'paint knit fix flowers trim game sing scroll diary poem photos gym'],[18,23,'dinner2 movie board cards cuddle candle stars plaid massage future duet marsh pillow']];
+const TWD=[[6,10,'coffee breakfast mask hairbrush makeup shave tea pancakes yoga wash'],[11,14,'cook grill bake taste dinner2 coffee picnic'],[14,18,'paint knit fix flowers trim game sing scroll diary poem photos gym'],[18,23,'dinner2 movie board cards cuddle candle stars plaid massage future duet marsh pillow']];
 function timeW(id){try{const h=wNow().getHours();for(const[a,b,l]of TWD)if(h>=a&&h<b&&l.split(' ').includes(id))return 2.4}catch(e){}return 1}
 function lowMood(){try{return moodOf('her')<45||moodOf('him')<45}catch(e){return false}}
 /* ---------- пока тебя не было ---------- */
@@ -6930,6 +6931,7 @@ const STK={
  aq:['аквариум',both(XS(['x_aquarium'],30),PS(['t_aqua']))],
  fire:['камин или костровая чаша',(d,L)=>slotSp(d,L,'fire',40,50,100).concat(hps(d,['f_firepit']).map(i=>pzSp(i,d,L)))],
  rug:['ковёр',(d,L)=>slotSp(d,L,'rug',0,-4,200)],
+ lawn:['лужайка во дворе',(d,L)=>{try{const r=roomId();if(r==='garden'||r==='terrace')return[{x:200,y:L.fl+Math.round((L.VH-L.fl)*.42),w:220,slot:'lawn'}]}catch(e){}return[]}],
  win:['окно',(d,L)=>{try{const w=windowSpot(L,d);return[{x:w.x,y:w.y,w:100,slot:'win'}]}catch(e){return[]}}],
  flw:['цветы или растение',(d,L)=>slotSp(d,L,'plant',0,30,60).concat(hxs(d,['x_flowers','x_sunflowers','x_bonsai']).map(e=>sxSp(e,L)),hps(d,['f_tree','c_plant','t_cactus','t_vase']).map(i=>pzSp(i,d,L)))],
  bons:['бонсай',XS(['x_bonsai'])],
@@ -6955,10 +6957,10 @@ function actMiss(id,deco,L){const D=LIFE[id];if(!D)return'';const r=actPlan(D,de
 function actOK(id,deco,L){const D=LIFE[id];if(!D)return true;if(!APP.L)return false;return!!actPlan(D,deco||curDeco(),L||APP.L).plan}
 const isNight=()=>['night','evening'].includes(dayPhase());
 /* ---------- привязка существующих дел ---------- */
-const NEEDS={nap:['sofa'],cook:['kit'],tea:['tbl|sofa'],bake:['kit'],mom:['win'],yoga:['rug'],diary:['sofa'],mask:['mir|bath'],dreamtrip:['win'],flowers:['flw'],nails:['sofa'],sing:['mus|piano|guitar'],knit:['sofa'],grill:['kit'],coffee:['cof'],gym:['rug'],game:['sofa','tv'],fix:['lamp'],surprise:['gift'],poem:['sofa'],dinner2:['kit'],picnic:['rug'],board:['rug'],duet:['mus|piano|guitar'],future:['win'],photos:['sofa'],massage:['sofa'],stars:['win'],movie:['sofa','tv'],pancakes:['kit']};
+const NEEDS={nap:['sofa'],cook:['kit'],tea:['tbl|sofa'],bake:['kit'],mom:['win'],yoga:['rug'],diary:['sofa'],mask:['mir|bath'],dreamtrip:['win'],flowers:['flw'],nails:['sofa'],sing:['mus|piano|guitar'],knit:['sofa'],grill:['kit'],coffee:['cof'],gym:['rug'],game:['sofa','tv'],fix:['lamp'],surprise:['gift'],poem:['sofa'],dinner2:['kit'],picnic:['lawn'],board:['rug'],duet:['mus|piano|guitar'],future:['win'],photos:['sofa'],massage:['sofa'],stars:['win'],movie:['sofa','tv'],pancakes:['kit']};
 const SITA=new Set(['nap','diary','nails','knit','poem','photos','massage','game','movie','tea','cuddle','scroll','plaid','bookpick2']);
 for(const k in NEEDS){LIFE[k].need=NEEDS[k];if(SITA.has(k))LIFE[k].sit=1}
-Object.assign(LIFE.picnic,{sitF:15,gap:46});Object.assign(LIFE.board,{sitF:15,gap:46});Object.assign(LIFE.fix,{pose:'crouch'});Object.assign(LIFE.duet,{gap:26});Object.assign(LIFE.yoga,{gap:20});Object.assign(LIFE.sing,{gap:20});Object.assign(LIFE.gym,{gap:20});
+Object.assign(LIFE.picnic,{sitF:15,gap:46,ms:5200});Object.assign(LIFE.movie,{ms:6000});Object.assign(LIFE.board,{ms:5500});Object.assign(LIFE.dinner2,{ms:5200});Object.assign(LIFE.yoga,{ms:4800});Object.assign(LIFE.stars,{ms:5200});Object.assign(LIFE.massage,{ms:5000});Object.assign(LIFE.board,{sitF:15,gap:46});Object.assign(LIFE.fix,{pose:'crouch'});Object.assign(LIFE.duet,{gap:26});Object.assign(LIFE.yoga,{gap:20});Object.assign(LIFE.sing,{gap:20});Object.assign(LIFE.gym,{gap:20});
 LIFE.tea.sitIf=1;
 /* ---------- новые дела ---------- */
 const NL={
@@ -7021,8 +7023,8 @@ async function lifeAct(p,id,L,deco,tok,hn){const D=LIFE[id];if(!D)return false;i
    ps.forEach((x,i)=>{x.face=n>1?(i?-1:1):(sp.x>x.x?1:-1);x.pose=D.pose||'stand';if(D.sitF){x.sitH=D.sitF;x.pose='sit'}})}
   ps.forEach(x=>{x.act=id});
   lifeFx(fxn,D.ms,sp,true);
-  sparkV(ps[0].x,ps[0].y-130,16);SFX.chime&&SFX.chime(1);await hold(D.ms*.5,tok);
-  say(ps[ps.length-1],pick(D.say2),2600);heartsBurstV(ps[0].x,ps[0].y-150);await hold(D.ms*.5,tok);
+  sparkV(ps[0].x,ps[0].y-130,16);SFX.chime&&SFX.chime(1);const ams=D.ms*2*(.9+Math.random()*.25);await hold(ams*.5,tok);
+  say(ps[ps.length-1],pick(D.say2),2600);heartsBurstV(ps[0].x,ps[0].y-150);await hold(ams*.5,tok);
   lifeFx(fxn,D.ms,sp,false);
  }finally{ps.forEach(x=>{x.act=null});if(sp&&sp.it&&sp.it.open)sp.it.open=false}
  await Promise.all(ps.map(x=>pHome(x,tok)));return true}
@@ -7075,7 +7077,7 @@ for(const id in OBJX){if(EXTAP[id])continue;const D=OBJX[id];
    const n=P.length,gap=clamp(sp.w*.2,22,44);
    await Promise.all(P.map((x,i)=>{const tx=n>1?sp.x+(i?gap:-gap):sp.x+(x.x<sp.x?-1:1)*clamp(sp.w*.28,18,40);return pTo(x,clamp(tx,30,370),clamp(sp.y+(n>1&&i?4:0),L.fl+40,L.VH-70),tok)}));
    P.forEach((x,i)=>{x.face=n>1?(i?-1:1):(sp.x>x.x?1:-1);x.pose='stand';if(D.sitF){x.sitH=D.sitF;x.pose='sit'}x.act=D.an});
-   sparkV(sp.x,sp.y-90,10);SFX.chime&&SFX.chime(2);await hold(3000,tok);say(P[P.length-1],pick(D.say2),2400);heartsBurstV(P[0].x,P[0].y-150);await hold(2000,tok)}
+   sparkV(sp.x,sp.y-90,10);SFX.chime&&SFX.chime(2);await hold(8000,tok);say(P[P.length-1],pick(D.say2),2400);heartsBurstV(P[0].x,P[0].y-150);await hold(5000,tok)}
   finally{P.forEach(x=>{x.act=null})}
   await Promise.all(P.map(x=>pHome(x,tok)))}}
 Object.assign(XL,{x_pouf:['Посидеть на пуфике','🛋'],x_beanbag:['Посидеть в кресле-мешке','🛋'],x_flowers:['Понюхать цветы','🌸'],x_sunflowers:['Понюхать подсолнухи','🌻'],x_bonsai:['Подстричь бонсай','✂️'],x_books:['Выбрать книгу','📚'],x_bookcase:['Выбрать книгу','📚'],x_shelf:['Посмотреть на полке','🔎'],x_candles:['Зажечь свечи','🕯️'],x_clock:['Посмотреть на часы','⏰'],x_photo:['Вспомнить фото','📷'],x_bigphoto:['Вспомнить фото','📸'],x_table:['Выпить чаю','🍵'],x_blankets:['Укрыться пледом','🧣'],x_moonlamp:['Включить ночник','🌙'],x_tablelamp:['Включить лампу','💡'],x_sconce:['Включить бра','💡'],x_neon:['Включить неон','💗'],x_jarlights:['Посмотреть на светлячков','✨'],x_sled:['Натереть полозья','🛷'],x_surf:['Натереть доску','🏄'],x_skis:['Смазать лыжи','⛷️'],x_rocker:['Покачаться в кресле','🪑'],x_lantern:['Зажечь фонарик','🏮'],x_easel:['Порисовать','🎨'],x_planet:['Полюбоваться планетой','🪐'],x_xtree:['Нарядить ёлку','🎄'],x_stocking:['Заглянуть в носок','🧦'],x_wreath:['Полюбоваться венком','🎄'],x_candycane:['Полюбоваться тростью','🍭'],x_reindeer:['Обнять оленя','🦌'],x_nutcracker:['Поздороваться со Щелкунчиком','💂'],x_gingerbread:['Понюхать пряники','🏠'],x_xstars:['Полюбоваться гирляндой','⭐'],x_snowman:['Поправить снеговика','⛄'],x_gifts:['Разобрать подарки','🎁'],x_vanity:['Привести себя в порядок','💄'],x_bear:['Обнять мишку','🧸']});
@@ -7782,7 +7784,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 14:12';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='03.12 14:19';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
