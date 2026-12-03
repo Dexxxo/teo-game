@@ -2176,7 +2176,9 @@ function drawHuman(c,who,x,y,pose,t,o={}){const her=who==='her';const cl=o.cloth
  if(pose==='selfie'){rh=[hw+2,shY-48]}
  if(pose==='tug'){rh=[hw+20,hipY+4];lh=[hw+8,hipY+6]}
  if(o.holdR)rh=[hw+12,hipY-2];if(o.holdL)lh=[-hw-12,hipY-2];if(A){const K=o.actK==null?1:o.actK,mx=(a,b)=>K>=1?b:[a[0]+(b[0]-a[0])*K,a[1]+(b[1]-a[1])*K];if(A.lh)lh=mx(lh,A.lh);if(A.rh)rh=mx(rh,A.rh)}
+ if(o.hand){lh=[-9,shY+28];rh=[9,shY+28]}
  if(!o.back){arm(c,L1[0],L1[1],lh[0],lh[1],sl,skin,shortS);arm(c,R1[0],R1[1],rh[0],rh[1],sl,skin,shortS)}else{arm(c,L1[0],L1[1],lh[0],lh[1],sl,skin,shortS);arm(c,R1[0],R1[1],rh[0],rh[1],sl,skin,shortS)}
+ if(o.hand){c.save();c.translate(0,shY+22);if(o.mir)c.scale(-1,1);c.font='20px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(o.hand,0,0);c.restore()}
  // props
  if(A&&A.post)A.post(c);
  if(pose==='read'){rr(c,-12,shY+10,24,16,2);fs(c,her?'#E0565B':'#4F7F5A',OL,1.5);c.fillStyle='#FFFDF5';c.fillRect(-10,shY+12,20,12);c.strokeStyle=OL;c.lineWidth=1;c.beginPath();c.moveTo(0,shY+12);c.lineTo(0,shY+24);c.stroke()}
@@ -2428,7 +2430,7 @@ function lifeKey(L,rid,deco){return[rid,Math.round(L.VH),homeDogs().join(','),de
 function ensureLife(L,rid,deco){if(!L||!deco)return;const key=lifeKey(L,rid,deco);if(ACT.key===key)return;ACT.key=key;ACT.tok++;ACT.cur=null;ACT.q=[];ACT.lab=[];BALLS.length=0;
  const H=computeHomes(L,deco);ACT.H=H;
  const old=WK.list;WK.list=homeDogs().map(i=>{const o=old.find(w=>w.i===i)||{i,ph:0,jump:0};const h=H['d'+i];return Object.assign(o,{key:'d'+i,x:h.x,y:h.y,z:h.z||0,hop:0,face:h.face||1,mode:'stay',pose:h.pose,ball:false,_res:null,micro:null,mt:null})});
- for(const w of['her','him']){const h=H[w];PPL[w]=Object.assign(PPL[w]||{},{who:w,key:w,x:h.x,y:h.y,face:w==='her'?1:-1,mode:'stay',pose:h.sit?'sit':'stand',sitH:h.sit,ph:0,blink:0,throwQ:0,carry:null,_res:null})}
+ for(const w of['her','him']){const h=H[w];PPL[w]=Object.assign(PPL[w]||{},{who:w,key:w,x:h.x,y:h.y,face:w==='her'?1:-1,mode:'stay',pose:h.sit?'sit':'stand',sitH:h.sit,ph:0,blink:0,throwQ:0,carry:null,hand:null,_res:null})}
  PPL.joint=H.her.sofa?{k:'sofa',on:true}:null;PPL.sleep=isSleepTime(deco);PPL.nap=false;PPL.away=schedAway(rid);RS.bathDog=null;WK.list.forEach(w=>w.hidden=PPL.sleep&&w.i===1);if(APP.walkIn){const d=APP.walkIn;APP.walkIn=null;try{walkInPeople(d,ACT.tok)}catch(e){}}}
 function ensureWalkers(L,rid){if(typeof curDeco==='function')ensureLife(L,rid,curDeco())}
 function ensurePeople(L,rid,deco){ensureLife(L,rid,deco)}
@@ -2549,9 +2551,9 @@ function peopleDrawList(L,t){if(!PPL.her||PPL.sleep||PPL.nap||PPL.away||APP.scr=
   drawHuman(c,'her',H.x,H.y,'sit',t,{sitH:sh,tilt:.18,happy:true,blink:H.blink});drawHuman(c,'him',M.x,M.y,'sit',t,{sitH:sh,tilt:-.12-k*.22,kx:-k*5,blink:M.blink,happy:k>.3});ell(c,H.x-13,H.y-sh-40,4,4);fs(c,'#F0C7A6',OL,1.3)}});return out}
  if(on&&J.k==='hug'){out.push({y:H.y,f:c=>{drawHuman(c,'him',M.x-4,M.y,'stand',t,{hug:true,tilt:-.18,happy:true});drawHuman(c,'her',H.x+6,H.y,'stand',t,{tilt:.28,happy:true});c.save();c.lineCap='round';c.beginPath();c.moveTo(H.x+20,H.y-118);c.quadraticCurveTo(H.x+32,H.y-110,M.x+8,M.y-104);c.strokeStyle=OL;c.lineWidth=10;c.stroke();c.strokeStyle=outfitOf('her').col;c.lineWidth=7;c.stroke();c.restore()}});return out}
  for(const p of[H,M]){const pose=on&&J.k==='dance'?'dance':on&&J.k==='selfie'?(p===H?'selfie':'stand'):p.pose;if(p.act!==p._pa){if(p._pa&&!p.act){p._la=p._pa;p._fo=t}if(p.act){p._a0=t;p._fo=0}p._pa=p.act}let actN=p.mode==='walk'?null:p.act,actK=1;const sm=q=>q*q*(3-2*q);if(actN)actK=sm(Math.min(1,(t-(p._a0||0))/1100));else if(p._la&&p._fo&&p.mode!=='walk'&&t-p._fo<1000){actN=p._la;actK=1-sm((t-p._fo)/1000)}
-  const o={emo:p.emoT>0?p.emo:null,act:actN,actK,face:p.face,ph:p.ph,sitH:p.sitH,blink:p.blink,back:pose==='back',look:p.mode==='walk'?p.face:0,throwQ:p.throwQ,happy:pose==='dance'||pose==='crouch'||pose==='carry'||(on&&J.k==='selfie'),tilt:on&&J.k==='selfie'?(p===H?.15:-.15):0};
+  const o={emo:p.emoT>0?p.emo:null,act:actN,actK,hand:p.hand||null,face:p.face,ph:p.ph,sitH:p.sitH,blink:p.blink,back:pose==='back',look:p.mode==='walk'?p.face:0,throwQ:p.throwQ,happy:pose==='dance'||pose==='crouch'||pose==='carry'||(on&&J.k==='selfie'),tilt:on&&J.k==='selfie'?(p===H?.15:-.15):0};
   const fly=ROOM[roomId()]&&ROOM[roomId()].scene==='space'?-(14+Math.sin(t*.0016+(p===H?0:2))*8):0;if(p.act&&p.mode!=='walk'&&ACTF[p.act]){const q=p,oo=otherP(p);out.push({y:q.y-70,f:c=>ACTF[q.act](c,q.x,q.y,t*ACTSLOW,q,oo&&oo.act===q.act?oo:null)})}
-  out.push({y:p.y,f:c=>{if(!p.sitH){c.fillStyle='rgba(0,0,0,.16)';ell(c,p.x,p.y+2,20,5);c.fill()}c.save();c.translate(0,fly);if(fly)c.rotate(Math.sin(t*.001+(p===H?1:0))*.03);if(p.face<0&&pose!=='back'&&pose!=='sit'){c.save();c.translate(p.x,0);c.scale(-1,1);drawHuman(c,p.who,0,p.y,pose,t,o);c.restore()}else drawHuman(c,p.who,p.x,p.y,pose,t,o);c.restore()}})}
+  out.push({y:p.y,f:c=>{if(!p.sitH){c.fillStyle='rgba(0,0,0,.16)';ell(c,p.x,p.y+2,20,5);c.fill()}c.save();c.translate(0,fly);if(fly)c.rotate(Math.sin(t*.001+(p===H?1:0))*.03);if(p.face<0&&pose!=='back'&&pose!=='sit'){c.save();c.translate(p.x,0);c.scale(-1,1);drawHuman(c,p.who,0,p.y,pose,t,Object.assign({mir:1},o));c.restore()}else drawHuman(c,p.who,p.x,p.y,pose,t,o);c.restore()}})}
  return out}
 function drawPeopleFx(c,L,t){for(const b of BALLS){const q=Math.min(1,b.l/700);const x=b.sx+(b.tx-b.sx)*q,y=b.sy+(b.ty-b.sy)*q-Math.sin(q*Math.PI)*80;if(q>=1){c.fillStyle='rgba(0,0,0,.18)';ell(c,x,y+1,6,2.5);c.fill()}ell(c,x,y-5,5.5,5.5);fs(c,'#D7F24A',OL,1.3)}
  for(const h of VH_H){const q=h.l/1400;c.globalAlpha=1-q;heartPath(c,h.x+Math.sin(q*8)*5,h.y-q*40,6+q*4);fs(c,'#FF5C8A','rgba(80,20,30,.5)',1);c.globalAlpha=1}
@@ -7015,6 +7017,7 @@ async function lifeAct(p,id,L,deco,tok,hn){const D=LIFE[id];if(!D)return false;i
  const fxn=D.fx||(OVENACTS.has(id)?'oven':(id==='movie'||id==='game')?'tv':id==='dinner2'?'dine':'');
  if(D.w==='both')needFx(null,id);else needFx(p,id);
  say(p,pick(D.say),2800);
+ if(D.run)return await D.run(p,id,L,deco,tok,D);
  try{
   if(sit){await Promise.all(ps.map(async x=>{if(id==='massage'&&x===H){await pStand(x,tok);x.face=1;x.pose='stand';return}if(!(x.mode==='stay'&&x.sitH>0))await pHome(x,tok)}));splitSofa()}
   else{await Promise.all(ps.map(x=>pStand(x,tok)));
@@ -7148,6 +7151,30 @@ async function tipNew1(){document.querySelectorAll('.finger').forEach(f=>f.remov
  <div class="mut"><span>🧹</span><div><b>Лапа-линия</b><small>Убирает ряд. Нажми на кнопку ещё раз — выберешь столбец.</small></div></div>
  <p class="soft small">Новые бустеры стоят в нижнем ряду, а шкала — под ними.</p></div>`,[{t:'Понятно!',c:'green',v:1}]);
  setTimeout(()=>{try{const bs=document.querySelectorAll('.boost');fingerAtEl(bs[4],2400);setTimeout(()=>fingerAtEl(bs[5],2200),2500);setTimeout(()=>fingerAtEl(document.getElementById('pack'),2600),4800)}catch(e){}},450)}
+/* ---------- кухня по-настоящему: холодильник → плита → стол, продукты в руках ---------- */
+const MDISH={cook:'🍲',grill:'🥩',bake:'🍪',pancakes:'🥞',dinner2:'🍝'};
+const MFOOD=['🥕','🥬','🧀','🥚','🍅'];
+async function mealRun(p,id,L,deco,tok,D){
+ const o=p===PPL.her?PPL.him:PPL.her,ps=[p,o];
+ const fr=stnFind('fridge',deco,L),kit=stnFind('kit',deco,L),tb=stnFind('tbl',deco,L);
+ const dish=MDISH[id]||'🍲',near=(s,side)=>({x:clamp(s.x+side,30,370),y:clamp(s.y+6,L.fl+40,L.VH-70)});
+ const fxn=OVENACTS.has(id)?'oven':id==='dinner2'?'dine':'';let fit=null,sp=null;
+ try{
+  await Promise.all(ps.map(x=>pStand(x,tok)));
+  if(fr&&fr.sp[0]){const f=fr.sp[0],t=near(f,p.x<f.x?-34:34);await pTo(p,t.x,t.y,tok);p.face=f.x>p.x?1:-1;p.pose='stand';if(f.it){f.it.open=true;fit=f.it}p.act='fridge';await hold(1800,tok);p.act=null;p.hand=pick(MFOOD);if(fit){fit.open=false;fit=null}await hold(500,tok)}
+  const k=kit.sp[0];sp=k;const kt=near(k,p.x<k.x?-30:30);await pTo(p,kt.x,kt.y,tok);p.face=k.x>p.x?1:-1;p.pose=D.pose||'stand';p.hand=null;await hold(400,tok);
+  const ot=(tb&&tb.sp[0])||k;
+  const op=(async()=>{await hold(2500,tok);const t=near(ot,-34);await pTo(o,t.x,t.y,tok);o.face=1;o.pose='stand';say(o,pick(['Как вкусно пахнет! 😋','Уже бегу к столу 🍽️','Что у нас сегодня? 🤤']),2600)})();
+  p.act=id;lifeFx(fxn,D.ms,k,true);sparkV(p.x,p.y-130,10);await hold(4600,tok);
+  say(p,pick(D.say2),2400);await hold(1800,tok);lifeFx(fxn,D.ms,k,false);
+  p.act=null;p.hand=dish;p.pose='stand';
+  const pt=near(ot,34);await Promise.all([pTo(p,pt.x,pt.y,tok),op]);
+  p.face=-1;o.face=1;p.hand=null;heartsBurstV((p.x+o.x)/2,p.y-150);SFX.chime&&SFX.chime(1);
+  ps.forEach(x=>{x.pose='stand';x.act='breakfast'});say(o,pick(['Мммм, объедение! 😍','Ты лучший повар 💛','За наш ужин! 🥂']),2800);await hold(3800,tok);
+  say(p,pick(['Приятного аппетита 💛','Вдвоём вкуснее 😊']),2400);await hold(2200,tok);
+ }finally{ps.forEach(x=>{x.act=null;x.hand=null});if(fit)fit.open=false;try{lifeFx(fxn,D.ms,sp,false)}catch(e){}}
+ await Promise.all(ps.map(x=>pHome(x,tok)));return true}
+for(const id in MDISH)if(LIFE[id])LIFE[id].run=mealRun;
 /* ===== «Сериал»: серии с сюжетом, разговоры, живые собаки ===== */
 const SER={claim:false,busy:false,hint:null,t0:performance.now(),roomKey:'',roomT:performance.now(),claimT:0};
 function serS(){S.ser=S.ser||{n:0,idx:0,cur:null,lastEnd:0,done:[],f:{},last:null};return S.ser}
@@ -7784,7 +7811,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 14:19';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='03.12 14:26';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
