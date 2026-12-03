@@ -3645,7 +3645,7 @@ function drawTile(c,t,now){const cs=G.cs;const x=G.ox+t.x*cs+cs/2,y=G.oy+t.y*cs+
  if(G.sel&&G.sel===t)s*=1.1+Math.sin(now*.012)*.03;
  c.save();c.translate(x,y+(t.dead?(t.jy||0)*cs:0));if(rot)c.rotate(rot);c.scale(s,s);c.globalAlpha=t.a;if(t.k==='dog'&&!t.dead)liveXf(c,t,now,cs);
  if(isSp(t))drawAura(c,t,now,cs);
- let img;if(t.k==='ball'){c.rotate(now*.002);img=SPR.ball}else if(t.k==='wool')img=SPR.wool[t.hp>1?1:0];else if(t.k==='mud')img=mudSpr();else if(t.k==='comb'||t.k==='shell'||t.k==='lantern')img=blockSpr(t.k,t.hp);else if(t.k==='cage')img=cageSpr(t.d,t.hp);else if(t.k==='sleepy')img=sleepySpr(t.d,t.hp);else if(t.k==='feed')img=feedSpr(t.hp);else if(t.k==='box')img=SPR.box[Math.min(3,t.hp)-1];else if(t.k==='treat'){c.translate(0,Math.sin(now*.004+t.id)*cs*.03);img=SPR.treat}else{const fo=faceOf(t,now);t._em=fo.e;img=(fo.e==='idle'&&!fo.lx&&!fo.ly)?((t.blink>now||t.sleep)?SPR.dogC[t.d]:SPR.dog[t.d]):faceSpr(t.d,fo.e,fo.lx,fo.ly)}
+ let img;if(t.k==='ball'){c.rotate(now*.002);img=SPR.ball}else if(t.k==='wool')img=SPR.wool[t.hp>1?1:0];else if(t.k==='mud')img=mudSpr();else if(t.k==='comb'||t.k==='shell'||t.k==='lantern')img=blockSpr(t.k,t.hp);else if(t.k==='cage')img=cageSpr(t.d,t.hp);else if(t.k==='sleepy')img=sleepySpr(t.d,t.hp);else if(t.k==='feed')img=feedSpr(t.hp);else if(t.k==='box')img=SPR.box[Math.min(3,t.hp)-1];else if(t.k==='treat'){c.translate(0,Math.sin(now*.004+t.id)*cs*.03);img=SPR.treat}else{const fo=dogFace(t,now);t._em=fo.e;img=(fo.e==='idle'&&!fo.lx&&!fo.ly)?((t.blink>now||t.sleep)?SPR.dogC[t.d]:SPR.dog[t.d]):faceSpr(t.d,fo.e,fo.lx,fo.ly)}
  if(img){if(t.a>.5&&!t.dead){c.fillStyle='rgba(0,0,0,.2)';ell(c,0,cs*.4,cs*.34,cs*.07);c.fill()}c.drawImage(img,-cs/2,-cs/2,cs,cs);if(t._em&&t._em!=='idle'&&t.k==='dog')emoteMark(c,t._em,now,cs,t)}
  if(t.k==='ball')c.rotate(-now*.002);if(t.sp)drawSpecialMark(c,t,now,cs);if(t.ice)c.drawImage(t.k==='dog'&&t.d>=0?iceSpr(t.d,t.ice>1?2:1):SPR.ice[t.ice>1?1:0],-cs/2,-cs/2,cs,cs);if(t.ice>1)floorBadge(c,-cs/2,-cs/2,cs,2,1);
  if(t.gold&&!t.dead){c.save();const pu=.5+.5*Math.sin(now*.006+t.id);c.lineJoin='round';c.strokeStyle='rgba(255,210,63,'+(.35+.3*pu)+')';c.lineWidth=cs*.14;rr(c,-cs*.46,-cs*.46,cs*.92,cs*.92,cs*.26);c.stroke();c.strokeStyle='#FFD23F';c.lineWidth=cs*.06;c.stroke();c.fillStyle='#FFD23F';c.strokeStyle='#8a5a00';c.lineWidth=cs*.03;c.font='900 '+Math.round(cs*.28)+'px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.strokeText('+1',cs*.28,-cs*.32);c.fillText('+1',cs*.28,-cs*.32);c.restore()}
@@ -7665,7 +7665,7 @@ const PERS={0:{sel:'happy',match:'laugh'},1:{sel:'shy',match:'happy'},2:{sel:'an
 function faceSpr(d,e,lx,ly){const key=d+'|'+e+'|'+lx+'|'+ly;if(SPR.fcS!==SPR.s||SPR.fcH!==SPR.hat||SPR.fcW!==SPR.wk||SPR.fcSea!==SPR.sea){SPR.fc={};SPR.fcS=SPR.s;SPR.fcH=SPR.hat;SPR.fcW=SPR.wk;SPR.fcSea=SPR.sea}
  if(SPR.fc[key])return SPR.fc[key];const s=SPR.s,cv=mkCanvas(s,s),c=cv.getContext('2d');drawBadge(c,s,d);{const g=c.createRadialGradient(s/2,s/2+s*.04,s*.04,s/2,s/2+s*.04,s*.36);g.addColorStop(0,'rgba(255,255,255,.28)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,s,s)}
  FACE={e,lx,ly};try{drawDog(c,d,s/2,s/2+s*.06,s*.66,{closed:false,tongue:true,hat:SPR.hat,sea:SPR.sea})}finally{FACE={e:'',lx:0,ly:0}}return SPR.fc[key]=cv}
-function faceOf(t,now){
+function dogFace(t,now){
  if(t.joy)return{e:PERS[t.d]?PERS[t.d].match:'happy',lx:0,ly:0};
  if(t.emoT>now)return{e:t.emo,lx:0,ly:0};
  if(G.sel===t){const L=selLook(t,now);return{e:PERS[t.d]?PERS[t.d].sel:'happy',lx:L?L.dx:0,ly:L?L.dy:0}}
@@ -7684,7 +7684,6 @@ function emoteMark(c,e,now,cs,t){if(t._emP!==e){t._emP=e;t._emS=now}const pk=Mat
  else if(e==='joy'){c.globalCompositeOperation='lighter';c.fillStyle='#FFF3B0';for(const[x,y,s]of[[-.32,-.34,.07],[.34,-.3,.09]]){star4(c,cs*x,cs*y+bob,cs*s*(.7+.3*Math.sin(q*9+x*9)));c.fill()}}
  else if(e==='sleepy'){c.fillStyle='#fff';c.strokeStyle='rgba(60,60,120,.6)';c.lineWidth=2;c.font='900 '+Math.round(cs*.26)+'px Nunito,sans-serif';c.textAlign='center';const k=(now*.0006+t.id)%1;c.globalAlpha=1-k;c.strokeText('z',cs*.3+k*cs*.1,-cs*.28-k*cs*.2);c.fillText('z',cs*.3+k*cs*.1,-cs*.28-k*cs*.2)}
  else if(e==='dizzy'){c.fillStyle='#FFD23F';for(let i=0;i<3;i++){const a=now*.012+i*2.09;star4(c,Math.cos(a)*cs*.3,-cs*.34+Math.sin(a)*cs*.07,cs*.07);c.fill()}}
- else if(e==='curious'){c.fillStyle='#fff';c.strokeStyle='#5b3519';c.lineWidth=2.2;c.font='900 '+Math.round(cs*.3)+'px Nunito,sans-serif';c.textAlign='center';c.translate(cs*.3,-cs*.3+bob);c.rotate(.2);c.strokeText('?',0,0);c.fillText('?',0,0)}
  else if(e==='wow'){c.fillStyle='#FF5A5A';c.strokeStyle='#fff';c.lineWidth=2.2;c.font='900 '+Math.round(cs*.3)+'px Nunito,sans-serif';c.textAlign='center';c.translate(cs*.3,-cs*.3+bob);c.strokeText('!',0,0);c.fillText('!',0,0)}
  else if(e==='angry'){c.strokeStyle='#E8453C';c.lineWidth=cs*.04;c.lineCap='round';c.translate(cs*.3,-cs*.32);const pu=1+.12*Math.sin(q*14);c.scale(pu,pu);for(const s of[-1,1]){c.beginPath();c.moveTo(s*cs*.02,-cs*.06);c.quadraticCurveTo(s*cs*.07,-cs*.02,s*cs*.04,cs*.04);c.stroke()}}
  c.restore()}
@@ -8513,7 +8512,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 18:32';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='03.12 18:43';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
