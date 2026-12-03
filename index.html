@@ -845,6 +845,8 @@ body.wide #app{max-width:none;left:0;transform:none}
 .shsk .trch{background:#EAF6FF;border:1px solid #B7DAF3;color:#3A6A8A;display:inline-block;padding:2px 7px;border-radius:9px;font:800 11px Nunito,sans-serif}
 .rdot.cp{background:#FF8FA8;box-shadow:0 0 0 2px rgba(255,143,168,.55)}
 .rdot.cp.on{background:#FF6F91}
+.replist{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-direction:column;gap:7px}
+.replist li{background:#FFF4D8;border:1px solid #EAD3A0;border-radius:12px;padding:9px 11px;font:700 13.5px/1.3 Nunito,sans-serif;color:#5A3A1A}
 </style></head><body>
 <div id="splash"><b>Тео и друзья</b><small>Саша, это для тебя 💛</small><div class="paws"><i></i><i></i><i></i></div></div>
 <div id="app"><canvas id="cv"></canvas><div id="ui"><div id="scr"></div><div id="mods"></div></div><canvas id="fx"></canvas></div>
@@ -5063,8 +5065,8 @@ function autoPeopleAct(){const L=APP.L,deco=curDeco();if(!L||!deco)return;const 
  const bed=(deco.extra||[]).find(e=>e.id==='x_bigbed');if(bed&&!PPL.sleep){opts.push({w:2.5,run:()=>runPerson(p,tok=>bedRun(p,bed,L,tok,'tidy'))});opts.push({w:2.5,run:()=>runPerson(p,tok=>bedRun(p,bed,L,tok,'read'))})}
  for(const e of(deco.extra||[]))if(typeof EXTAP!=='undefined'&&EXTAP[e.id])opts.push({w:e.id==='x_bigbed'?.6:2.5,run:()=>{ACT.q.push({obj:e,key:'x:'+e.u});runQ()}});
  for(const id of['pzwater','pzmusic','pzlook','pzlight']){const ok=id==='pzwater'?pzFind(deco,'f_tree').length+pzFind(deco,'c_plant').length+pzFind(deco,'t_cactus').length:id==='pzmusic'?pzFind(deco,'t_player').length:id==='pzlook'?pzList(deco).some(i=>PZ[i.id]&&['love','shine','fish','spin','flutter'].includes(PZ[i.id].act)):pzList(deco).some(i=>PZ[i.id]&&PZ[i.id].light&&PZ[i.id].s==='floor');if(ok)opts.push({w:1.2,run:()=>runPerson(p,tok=>doAct(p,id,L,deco,tok))})}
- opts.push({w:2,run:()=>{ACT.q.push(p);runQ()}});opts.push({w:2.2,run:()=>runPerson(p,tok=>banterRun(tok))});
- try{const nt=isNight();for(const who of['her','him']){const pp=PPL[who];for(const id of lifePool(who,deco,nt)){const D=LIFE[id];opts.push({w:1.6*traitW(who,id),run:()=>runPerson(pp,tok=>doAct(pp,id,L,deco,tok))})}}}catch(e){}
+ opts.push({w:2,run:()=>{ACT.q.push(p);runQ()}});opts.push({w:2.2+(lowMood()?3:0),run:()=>runPerson(p,tok=>banterRun(tok))});
+ try{const nt=isNight();for(const who of['her','him']){const pp=PPL[who];for(const id of lifePool(who,deco,nt)){const D=LIFE[id];opts.push({w:1.6*traitW(who,id)*timeW(id),run:()=>runPerson(pp,tok=>doAct(pp,id,L,deco,tok))})}}}catch(e){}
  let tot=0;opts.forEach(o=>tot+=o.w);let q=Math.random()*tot;for(const o of opts){q-=o.w;if(q<=0){o.run();return}}}
 function peopleAutoTick(dt){if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||!PPL.her||PPL.away||PPL.sleep||PPL.nap||SER.claim||SER.busy||APP.leaving)return;if(PA.key!==ACT.key){PA.key=ACT.key;PA.t=0;PA.next=3500+Math.random()*2500}if(ACT.cur||ACT.q.length||$('.modal',APP.mods)){PA.t=0;return}PA.t+=dt;if(PA.t<PA.next)return;PA.t=0;PA.next=1500+Math.random()*2500;autoPeopleAct()}
 /* ===== endless levels: years/seasons counter, replaying any passed level, progress guard ===== */
@@ -6684,7 +6686,7 @@ function genLevel(n){const k=specialKind(n);return k?genSpecial(n,k):genLevelBas
 const NKL=[['f','🍽️','Сытость','#F0A33A'],['e','⚡','Бодрость','#5AB8F2'],['h','🚿','Свежесть','#4FC7C0'],['u','🎮','Веселье','#9B7BE8'],['s','💞','Близость','#F26B8A']];
 const NDEF={f:75,e:75,h:70,u:70,s:70},NDEC={f:5,e:4,h:5,u:6,s:4};
 function needsOf(k){S.needs=S.needs||{};let n=S.needs[k];if(!n)n=S.needs[k]={};for(const x in NDEF)if(typeof n[x]!=='number')n[x]=NDEF[x];return n}
-function needsTick(){S.needs=S.needs||{};const now=Date.now(),last=S.needsT||now;let h=(now-last)/3600000;if(h>0.01){h=Math.min(h,8);for(const k of['her','him']){const n=needsOf(k);let low=0;for(const x in NDEC){n[x]=Math.max(10,n[x]-h*NDEC[x]*trMul(k,'dec',x));if(n[x]<25)low+=(x==='f'||x==='e')?1:.4}if(low){S.mood=S.mood||{};moodOf(k);S.mood[k]=Math.max(25,S.mood[k]-h*2*low)}}S.needsT=now}if(!S.needsT)S.needsT=now}
+function needsTick(){S.needs=S.needs||{};const now=Date.now(),last=S.needsT||now;let h=(now-last)/3600000;if(h>=0.5&&S.welcomed&&(S.lvl||0)>=2&&!S.report){offlineLife(last,now,h);S.needsT=now;return}if(h>0.01){h=Math.min(h,8);for(const k of['her','him']){const n=needsOf(k);let low=0;for(const x in NDEC){n[x]=Math.max(10,n[x]-h*NDEC[x]*trMul(k,'dec',x));if(n[x]<25)low+=(x==='f'||x==='e')?1:.4}if(low){S.mood=S.mood||{};moodOf(k);S.mood[k]=Math.max(25,S.mood[k]-h*2*low)}}S.needsT=now}if(!S.needsT)S.needsT=now}
 const NEEDFX={};
 function nfx(ids,fx){for(const id of ids.split(' ')){const o=NEEDFX[id]||(NEEDFX[id]={});for(const k in fx)o[k]=Math.max(o[k]||0,fx[k])}}
 function nfxMerge(o){for(const id in o)nfx(id,o[id])}
@@ -6772,6 +6774,28 @@ const OFFFX={kitchen:{f:1.6,u:.2},bedroom:{e:.8,s:.4},bath:{h:2.2,e:.2},living:{
 function offNeeds(){if(S.sched===false||!schedAway())return;const rid=schedRoomNow();const fx=Object.assign({},OFFFX[rid]||{});if(rid==='bedroom'&&wNow().getHours()<6)fx.e=2.4;for(const k of['her','him']){const n=needsOf(k);for(const x in fx)n[x]=Math.min(100,n[x]+fx[x]*trMul(k,'rest',x))}save()}
 function goSay(r){return({kitchen:'Пойдём на кухню, перекусим 🍳',bedroom:'Пойдём отдохнём 😴',bath:'Хочу освежиться 🚿',living:'Пойдём в гостиную 🛋️',study:'Пойдём займёмся делами 📚',garden:'Пойдём на свежий воздух 🌿',terrace:'Пойдём на террасу ☀️',hall:'Пойдём пройдёмся 🚶'})[r]||'Пойдём в другую комнату 🚶'}
 function leaveRoom(nr){try{ACT.tok++;ACT.cur=null;ACT.q=[];APP.leaving=true;say(pick([PPL.her,PPL.him]),goSay(nr),2400);const tk=ACT.tok;setTimeout(async()=>{try{await walkOutPeople(tk)}finally{APP.leaving=false}},1700)}catch(e){APP.leaving=false}}
+/* ---------- распорядок дня ---------- */
+const TWD=[[6,10,'coffee breakfast mask hairbrush makeup shave tea pancakes yoga wash'],[11,14,'cook grill bake taste dinner2 coffee'],[14,18,'paint knit fix flowers trim game sing scroll diary poem photos gym'],[18,23,'dinner2 movie board cards cuddle candle stars plaid massage future duet marsh pillow']];
+function timeW(id){try{const h=wNow().getHours();for(const[a,b,l]of TWD)if(h>=a&&h<b&&l.split(' ').includes(id))return 2.4}catch(e){}return 1}
+function lowMood(){try{return moodOf('her')<45||moodOf('him')<45}catch(e){return false}}
+/* ---------- пока тебя не было ---------- */
+function offlineLife(t0,t1,h){try{const her=S.her,him=S.him;const d=new Date(t0).getHours();const BL=[
+ {a:6,k:[[`${him} приготовил завтрак, а ${her} накрыла на стол 🍳`,'him','cook'],[`${her} сварила кофе, и они выпили его вместе ☕`,'her','cook'],[`${her} и ${him} размялись и сделали зарядку 💪`,'her','fit']]},
+ {a:12,k:[[`${him} приготовил обед, а ${her} помогла с салатом 🥗`,'him','cook'],[`${her} испекла печенье, пахло на весь дом 🍪`,'her','cook'],[`Заказали пиццу и съели её на диване 🍕`,null,null]]},
+ {a:15,k:[[`${her} порисовала, пока ${him} возился по хозяйству 🎨`,'her','art'],[`${him} поиграл на гитаре, а ${her} подпевала 🎸`,'him','music'],[`${her} вязала, ${him} что-то чинил 🧶`,'her','craft'],[`Они долго гуляли с собаками 🐾`,null,null]]},
+ {a:19,k:[[`${him} приготовил ужин при свечах 🕯️`,'him','cook'],[`Смотрели фильм, укрывшись пледом 🎬`,null,null],[`Играли в настолки, ${her} снова выиграла 🎲`,null,null],[`Болтали обо всём на свете 💞`,null,null]]},
+ {a:23,k:[[`${her} и ${him} крепко спали, собаки сопели рядом 😴`,null,null]]}];
+ let bi=BL.findIndex((b,i)=>d>=b.a&&(i===BL.length-1||d<BL[i+1].a));if(bi<0)bi=BL.length-1;
+ const n=Math.max(1,Math.min(4,Math.round(h*1.4))),lines=[];let slept=false,ate=false;
+ for(let i=0;i<n;i++){const B=BL[(bi+1+i)%BL.length],k=pick(B.k);lines.push(k[0]);if(k[1]&&k[2]){const o=skOf(k[1]);o[k[2]]=(o[k[2]]||0)+1}if(B.a===23)slept=true;if(B.a===6||B.a===12||B.a===19)ate=true}
+ for(const k of['her','him']){const nd=needsOf(k),tgt=62+rnd(-8,8),q=Math.min(1,h/3);for(const x in NDEF)nd[x]=Math.round(nd[x]+(tgt-nd[x])*q);if(slept)nd.e=Math.max(nd.e,85);if(ate)nd.f=Math.max(nd.f,68)}
+ bondAdd(Math.max(1,Math.floor(n/2)));
+ S.report={t:t1,h:Math.round(h*10)/10,lines};save()}catch(e){}}
+function reportShow(){try{const r=S.report;if(!r||!r.lines||!r.lines.length)return;if(!S.welcomed||(S.lvl||0)<2||APP.scr!=='menu'||document.hidden||FULLOV()||(APP.mods&&APP.mods.querySelector('.modal'))||PPL.away&&false)return;if(performance.now()<6000)return;if(!S.trAsk)return;
+ S.report=null;save();const m=el('div','modal');APP.mods.appendChild(m);const hh=r.h>=1?Math.round(r.h)+' ч':Math.round(r.h*60)+' мин';
+ m.innerHTML=`<div class="panel"><h2 class="lob center">📖 Пока тебя не было</h2><p class="soft small center">Прошло около ${hh}. Вот как жили ${esc(S.her)} и ${esc(S.him)}:</p><ul class="replist">${r.lines.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="mbtns"><button class="btn green" data-x="ok">Здорово 💛</button></div></div>`;
+ m.addEventListener('click',e=>{if(e.target.closest('[data-x]'))m.remove()})}catch(e){}}
+setInterval(reportShow,5000);
 /* ===== готовка на плите + потребности (сытость, энергия) ===== */
 const CKFISH=['fish','roach','perch','bream','carp','pike','trout','catfish','gold','sturgeon'];
 /* t: heat=жарить/варить/печь с контролем жара, stir=смешать; h: сытость; m: настроение; e: энергия; v: цена блюда */
@@ -7154,6 +7178,11 @@ function dogLifeTick(dt){if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||PP
   if(!dogFree(w))continue;w.lt=(w.lt==null?rnd(1500,6000):w.lt)-dt;if(w.lt>0)continue;w.lt=rnd(4000,9500);if(ACT.cur&&ACT.cur.a!=='roam'&&Math.random()<.35)continue;if(w.z>0&&Math.random()<.6){w.lt=rnd(7000,14000);continue}dogWander(w)}}
 /* ---------- разговоры ---------- */
 const BANT=[
+ {k:1,c:()=>moodOf('her')<45,fx:{m:12,s:10},l:[['m','{h}, ты как? Вижу, что невесёлая… иди обниму 🤗'],['h','Уже лучше, когда ты рядом 💛']]},
+ {k:1,c:()=>moodOf('him')<45,fx:{m:12,s:10},l:[['h','{m}, ты сегодня грустный. Что случилось?'],['m','Просто день такой. Но с тобой легче 💛']]},
+ {k:1,c:()=>needLow('him')==='f',fx:{f:16,m:3},l:[['h','{m}, ты голодный? Давай я тебя покормлю 🍳'],['m','Ты меня спасаешь 😍']]},
+ {k:1,c:()=>needLow('her')==='f',fx:{f:16,m:3},l:[['m','{h}, ты не обедала? Держи, я принёс перекус 🥪'],['h','Ты самый заботливый 💕']]},
+ {k:1,c:()=>needLow('her')==='e'||needLow('him')==='e',fx:{e:10,m:3},l:[['m','Ты совсем вымоталась. Давай устроим тихий вечер?'],['h','Давай. Только рядом с тобой 🛋️']]},
  {l:[['h','Дима, а ты счастлив?'],['m','С тобой каждый день как выходной 💛']]},
  {l:[['m','{h}, ты смеёшься как колокольчик'],['h','А ты храпишь как медведь 😏'],['m','Это не храп, это мурлыканье!']]},
  {l:[['h','Давай заведём ещё одну собачку?'],['m','У нас и так целая стая…'],['h','Стая — это семья! 🐾']]},
@@ -7179,9 +7208,9 @@ const BANT=[
  {l:[['m','Давай никуда не пойдём'],['h','Вообще никуда?'],['m','Вообще. Только мы и собаки 🐾']]},
  {l:[['h','{d4} сегодня такой серьёзный…'],['m','Охраняет нас. Очень ответственный 🛡️']]},
  {l:[['m','{h}, ты у меня самая лучшая'],['h','Ты это каждый день говоришь'],['m','И буду каждый день 💛']]}];
-async function banterRun(tok){try{needApply(['her','him'],{s:7,u:2});bondAdd(1)}catch(e){}const H=PPL.her,M=PPL.him;const here=roomId();const pool=BANT.filter(b=>(!b.c||b.c())&&(!b.r||b.r.includes(here)));const b=pick(pool);
+async function banterRun(tok){try{needApply(['her','him'],{s:7,u:2});bondAdd(1)}catch(e){}const H=PPL.her,M=PPL.him;const here=roomId();const pool=BANT.filter(b=>(!b.c||b.c())&&(!b.r||b.r.includes(here)));const cf=pool.filter(x=>x.k),b=cf.length&&Math.random()<.65?pick(cf):pick(pool.filter(x=>!x.k));
  H.face=M.x>H.x?1:-1;M.face=H.x>M.x?1:-1;for(const[w,t0]of b.l){chk(tok);const p=w==='h'?H:M,t=fmtT(t0),ms=Math.max(2000,t.length*55);say(p,t,ms);await hold(ms+300,tok)}
- if(b.a){await serAct('her',b.a,tok)}}
+ if(b.fx){try{needApply(['her','him'],b.fx);bondAdd(1);heartsBurstV(H.x,H.y-170);heartsBurstV(M.x,M.y-170)}catch(e){}}if(b.a){await serAct('her',b.a,tok)}}
 /* ---------- серии ---------- */
 async function serAct(who,id,tok){const L=APP.L,deco=curDeco();let p=PPL[who];try{if(LIFE[id]){const D=LIFE[id];if(!actOK(id,deco,L))return false;if(D.w==='her')p=PPL.her;else if(D.w==='him')p=PPL.him;return await lifeAct(p,id,L,deco,tok,p.who==='her'?S.her:S.him)}
  if((id==='dance'||id==='selfie')&&!baseActOK(id,deco,L))return false;return await doAct(p,id,L,deco,tok)}catch(e){if(e===ABORT)throw e;return false}}
@@ -7780,7 +7809,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 11:36';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='03.12 14:12';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
