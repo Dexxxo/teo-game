@@ -3507,10 +3507,10 @@ async function bonusMoves(){const left=G.moves;if(left<=0)return 0;bigText('Бо
 
 /* ===== seasons & levels (fixed, Gardenscapes-style) ===== */
 const SEASONS=[
- {id:'winter',n:'Зима',ic:'❄️',frame:['#BFE0FA','#5E8FC6','#2C4E7A'],inner:['rgba(28,52,92,.86)','rgba(12,24,48,.93)'],cell:'225,240,255',fall:'snow',floorN:'Снег',boxN:'Подарок',boxCol:'#E0565B',floorFx:['#FFFFFF','#DDEEFF','#BFE0FA']},
- {id:'spring',n:'Весна',ic:'🌸',frame:['#C9EDB0','#6FAE52','#3E6E2C'],inner:['rgba(40,72,40,.84)','rgba(18,40,22,.92)'],cell:'225,255,220',fall:'petal',floorN:'Травка',boxN:'Горшочек',boxCol:'#D9774A',floorFx:['#9BE07A','#5FAE45','#FFB3D9']},
- {id:'summer',n:'Лето',ic:'☀️',frame:['#FFE79A','#E7A83A','#9A6418'],inner:['rgba(22,86,104,.84)','rgba(10,48,64,.92)'],cell:'230,255,255',fall:'sun',floorN:'Песок',boxN:'Замок из песка',boxCol:'#E9C27A',floorFx:['#F6DFA4','#E2B866','#FFFFFF']},
- {id:'autumn',n:'Осень',ic:'🍂',frame:['#F6C27E','#C8702E','#7A3A14'],inner:['rgba(78,42,22,.86)','rgba(40,20,10,.93)'],cell:'255,235,210',fall:'leaf',floorN:'Листья',boxN:'Тыква',boxCol:'#F08A2C',floorFx:['#F2A65A','#D9622A','#F6D06A']}];
+ {id:'winter',n:'Зима',ic:'❄️',frame:['#BFE0FA','#5E8FC6','#2C4E7A'],inner:['rgba(64,112,190,.80)','rgba(34,70,140,.90)'],cell:'225,240,255',fall:'snow',floorN:'Снег',boxN:'Подарок',boxCol:'#E0565B',floorFx:['#FFFFFF','#DDEEFF','#BFE0FA']},
+ {id:'spring',n:'Весна',ic:'🌸',frame:['#C9EDB0','#6FAE52','#3E6E2C'],inner:['rgba(70,130,76,.78)','rgba(38,88,52,.90)'],cell:'225,255,220',fall:'petal',floorN:'Травка',boxN:'Горшочек',boxCol:'#D9774A',floorFx:['#9BE07A','#5FAE45','#FFB3D9']},
+ {id:'summer',n:'Лето',ic:'☀️',frame:['#FFE79A','#E7A83A','#9A6418'],inner:['rgba(30,142,170,.78)','rgba(14,96,128,.90)'],cell:'230,255,255',fall:'sun',floorN:'Песок',boxN:'Замок из песка',boxCol:'#E9C27A',floorFx:['#F6DFA4','#E2B866','#FFFFFF']},
+ {id:'autumn',n:'Осень',ic:'🍂',frame:['#F6C27E','#C8702E','#7A3A14'],inner:['rgba(150,92,52,.80)','rgba(98,52,28,.90)'],cell:'255,235,210',fall:'leaf',floorN:'Листья',boxN:'Тыква',boxCol:'#F08A2C',floorFx:['#F2A65A','#D9622A','#F6D06A']}];
 const SEASON_LEN=15;
 function seasonOf(n){return SEASONS[Math.floor((n-1)/SEASON_LEN)%4]}
 const SHW=w=>w.map(n=>'.'.repeat((8-n)/2)+'#'.repeat(n)+'.'.repeat((8-n)/2));
@@ -3708,7 +3708,7 @@ function applyPreBoosts(list){if(!list||!list.length)return;const picks=shuffleA
  SFX.chime(4);bigText('Бонусы на старте!',undefined,undefined,34,{c1:'#FFFFFF',c2:'#FF8A3D'});tipSpecialOnce()}
 
 /* prettier board: dimmed seasonal backdrop, cached glassy cells, light sweep */
-const BACKDROP={winter:['rgba(18,36,78,.62)','rgba(110,160,215,.28)',['#BFE3FF','#FFFFFF','#8FC7FF']],spring:['rgba(28,64,36,.58)','rgba(255,190,220,.24)',['#FFB3D9','#C9F2A8','#FFFFFF']],summer:['rgba(8,74,104,.58)','rgba(255,214,130,.26)',['#FFE27A','#8FE3FF','#FFFFFF']],autumn:['rgba(74,34,10,.6)','rgba(240,150,60,.26)',['#F2A65A','#FFD24A','#E2652A']]};
+const BACKDROP={winter:['rgba(40,78,150,.34)','rgba(150,200,255,.22)',['#BFE3FF','#FFFFFF','#8FC7FF']],spring:['rgba(52,120,70,.30)','rgba(255,205,230,.22)',['#FFB3D9','#C9F2A8','#FFFFFF']],summer:['rgba(20,130,170,.30)','rgba(255,224,150,.24)',['#FFE27A','#8FE3FF','#FFFFFF']],autumn:['rgba(150,76,24,.32)','rgba(255,170,80,.24)',['#F2A65A','#FFD24A','#E2652A']]};
 function drawBackdrop(c,now){const se=G.se||SEASONS[0];const B=BACKDROP[se.id]||BACKDROP.winter;const W=APP.W,H=APP.H;c.save();c.fillStyle=lingrad(c,0,H,B[0],B[1]);c.fillRect(0,0,W,H);
  const g=c.createRadialGradient(W/2,G.oy+G.cs*G.R/2,G.cs*2,W/2,G.oy+G.cs*G.R/2,W*.9);g.addColorStop(0,'rgba(255,240,200,.16)');g.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
  c.globalCompositeOperation='lighter';for(let i=0;i<12;i++){const x=((i*97.3+now*.006*(i%2?1:-1))%(W+80)+W+80)%(W+80)-40,y=((i*151.7)%H)+Math.sin(now*.0007+i)*20,r=18+(i%4)*12;const col=B[2][i%3];const bg=c.createRadialGradient(x,y,0,x,y,r);bg.addColorStop(0,rgba(col,.16));bg.addColorStop(1,rgba(col,0));c.fillStyle=bg;c.fillRect(x-r,y-r,r*2,r*2)}
@@ -4081,7 +4081,7 @@ function boardBody(se){const cs=G.cs,D=APP.DPR,M=26,bw=cs*G.C,bh=cs*G.R;const ke
  unionPath(c,0,0,cs,2.5,8);const f=c.createRadialGradient(bw/2,bh/2,20,bw/2,bh/2,Math.max(bw,bh)*.75);f.addColorStop(0,se.inner[0]);f.addColorStop(1,se.inner[1]);c.fillStyle=f;c.fill();
  c.save();unionPath(c,0,0,cs,2.5,8);c.clip();c.globalAlpha=.1;c.fillStyle='#fff';for(let i=0;i<30;i++){const x=R()*bw,y=R()*bh,s=3+R()*5;if(se.id==='winter')star4(c,x,y,s);else{ell(c,x,y,s*.6,s*.6)}c.fill()}c.globalAlpha=1;c.restore();
  for(let r=0;r<G.R;r++)for(let k=0;k<G.C;k++){if(!onCell(r,k))continue;const x=k*cs,y=r*cs,p=2,rad=cs*.22;
-  rr(c,x+p,y+p,cs-2*p,cs-2*p,rad);c.fillStyle=`rgba(${se.cell},${(r+k)%2?.1:.2})`;c.fill();
+  rr(c,x+p,y+p,cs-2*p,cs-2*p,rad);c.fillStyle=`rgba(${se.cell},${(r+k)%2?.16:.3})`;c.fill();
   c.save();rr(c,x+p,y+p,cs-2*p,cs-2*p,rad);c.clip();const hg=c.createLinearGradient(0,y,0,y+cs);hg.addColorStop(0,'rgba(255,255,255,.18)');hg.addColorStop(.5,'rgba(255,255,255,0)');hg.addColorStop(1,'rgba(0,0,0,.12)');c.fillStyle=hg;c.fillRect(x,y,cs,cs);
   if(!onCell(r-1,k)){const sg=c.createLinearGradient(0,y,0,y+cs*.3);sg.addColorStop(0,'rgba(0,0,0,.3)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;c.fillRect(x,y,cs,cs*.3)}c.restore()}
  if(!FI)for(let r=0;r<G.R;r++)for(let k=0;k<G.C;k++){if(!onCell(r,k)||onCell(r-1,k))continue;const x=k*cs,y=r*cs-9,L=onCell(r,k-1)&&!onCell(r-1,k-1),Rr=onCell(r,k+1)&&!onCell(r-1,k+1);const x0=x-(L?0:9),x1=x+cs+(Rr?0:9);
@@ -8493,7 +8493,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='03.12 21:16';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='04.12 19:24';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
