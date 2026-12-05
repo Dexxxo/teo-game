@@ -4041,7 +4041,7 @@ function badgePath(c,i){c.beginPath();
  else if(i===3){const R=48,rad=10;const pts=[];for(let k=0;k<6;k++){const a=k/6*Math.PI*2-Math.PI/2;pts.push([Math.cos(a)*R,Math.sin(a)*R])}c.moveTo((pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2);for(let k=1;k<=6;k++){const p=pts[k%6],q=pts[(k+1)%6];c.arcTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2,rad)}c.closePath()}
  else if(i===4){const R=50,rad=14;const pts=[[0,-R],[R,0],[0,R],[-R,0]];c.moveTo(R/2,-R/2);for(let k=1;k<=4;k++){const p=pts[k%4],q=pts[(k+1)%4];c.arcTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2,rad)}c.closePath()}
  else{for(let k=0;k<5;k++){const a=k/5*Math.PI*2-Math.PI/2,x=Math.cos(a)*25,y=Math.sin(a)*25;c.moveTo(x+21,y);c.arc(x,y,21,0,Math.PI*2)}c.moveTo(30,0);c.arc(0,0,30,0,Math.PI*2)}}
-const BADGE=[['#FFF3B0','#FFC21F','#E0960A'],['#F2FAFF','#8CCBFF','#4C93E0'],['#FFC2BC','#F2575A','#C02E3C'],['#DDF7C9','#6CC94A','#3E9A2C'],['#EADFFF','#A784F0','#7553C9'],['#FFE0F1','#F77DBE','#D04A95']];
+const BADGE=[['#FFF6B8','#FFC400','#F08A00'],['#F0FAFF','#6DBBFF','#2F7FEA'],['#FFC0B8','#FF4A52','#D01E3A'],['#D8F8BC','#5CD23C','#2E9E24'],['#EADCFF','#9A6CFF','#6A3FD6'],['#FFDDF0','#FF6BB8','#E03A9E']];
 function drawBadge(c,s,i){const B=BADGE[i];c.save();c.translate(s/2,s/2);c.scale(s/100,s/100);c.lineJoin='round';
  /* мягкая тень под плиткой */
  c.save();c.translate(0,5);badgePath(c,i);c.fillStyle='rgba(25,12,4,.34)';c.shadowColor='rgba(25,12,4,.35)';c.shadowBlur=7;c.fill('nonzero');c.restore();
@@ -8493,7 +8493,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='04.12 19:24';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='05.12 12:27';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
