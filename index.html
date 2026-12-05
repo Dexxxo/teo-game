@@ -2167,11 +2167,11 @@ function drawHeadH(c,her,o){const skin=her?'#F8D8C3':'#F0C7A6',hair=hairCol(her)
  if(!back){c.save();ell(c,0,0,13.5,14.5);c.clip();let g=c.createRadialGradient(-4,-6,1,0,1,18);g.addColorStop(0,'rgba(255,255,255,.34)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(170,85,55,.2)');c.fillStyle=g;c.fillRect(-16,-17,32,34);g=c.createLinearGradient(0,5,0,15);g.addColorStop(0,'rgba(150,75,55,0)');g.addColorStop(1,'rgba(150,75,55,.26)');c.fillStyle=g;c.fillRect(-16,5,32,11);c.restore()}
  if(back){if(her)cloud(c,0,2,[[0,-4,14],[-9,6,9],[9,6,9],[0,10,10]],hair,OL,1.4);else{ell(c,0,-3,14,12);fs(c,hair,OL,1.4)}return}
  if(hcd){
- if(her){c.beginPath();c.moveTo(-13.5,2);c.quadraticCurveTo(-15,-16,-2,-15.5);c.quadraticCurveTo(10,-17,14,-6);c.quadraticCurveTo(8,-12,1,-9);c.quadraticCurveTo(-6,-7,-9,-2);c.quadraticCurveTo(-11,4,-13.5,2);c.closePath();fs(c,hair,OL,1.5);
+ if(her){c.beginPath();c.moveTo(-13.5,2);c.quadraticCurveTo(-15,-16,-2,-15.5);c.quadraticCurveTo(10,-17,14,-6);c.quadraticCurveTo(8,-12,1,-9);c.quadraticCurveTo(-6,-7,-9,-2);c.quadraticCurveTo(-11,4,-13.5,2);c.closePath();fs(c,hair,OL,1.5);c.save();c.clip();c.lineCap='round';for(let k=0;k<6;k++){const x=-9+k*3.6;c.strokeStyle=k%2?'rgba(255,255,255,.2)':'rgba(0,0,0,.14)';c.lineWidth=.9;c.beginPath();c.moveTo(x*.5,-15.5);c.quadraticCurveTo(x*.9,-11,x+(k<3?-3:3),-3);c.stroke()}c.restore();
   for(const s of[-1,1]){c.beginPath();c.moveTo(s*12.5,-4);c.quadraticCurveTo(s*17,6,s*13,14);c.quadraticCurveTo(s*18,22,s*13,28);c.quadraticCurveTo(s*10,18,s*11,8);c.closePath();fs(c,hair,OL,1.3)}
   c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1.5;c.beginPath();c.moveTo(-6,-12);c.quadraticCurveTo(2,-14,8,-11);c.stroke()}
  else{c.beginPath();c.moveTo(-14,-1);c.quadraticCurveTo(-16,-17,-2,-17.5);c.quadraticCurveTo(13,-18,14.5,-3);c.quadraticCurveTo(10,-11,2,-10);c.quadraticCurveTo(-6,-12,-10,-7);c.quadraticCurveTo(-12,-4,-14,-1);c.closePath();fs(c,hair,OL,1.5);
-  c.beginPath();c.moveTo(-13.5,0);c.quadraticCurveTo(-13,14,0,16.5);c.quadraticCurveTo(13,14,13.5,0);c.quadraticCurveTo(11,6,6,6.5);c.quadraticCurveTo(0,4.5,-6,6.5);c.quadraticCurveTo(-11,6,-13.5,0);c.closePath();fs(c,hair,OL,1.3);mouthHimEmo(c,o)}
+  c.beginPath();c.moveTo(-13.5,0);c.quadraticCurveTo(-13,14,0,16.5);c.quadraticCurveTo(13,14,13.5,0);c.quadraticCurveTo(11,6,6,6.5);c.quadraticCurveTo(0,4.5,-6,6.5);c.quadraticCurveTo(-11,6,-13.5,0);c.closePath();fs(c,hair,OL,1.3);c.save();c.clip();c.lineCap='round';for(let k=0;k<9;k++){const x=-10+k*2.5,yy=7+Math.abs(k-4)*.9;c.strokeStyle=k%2?'rgba(255,255,255,.16)':'rgba(0,0,0,.2)';c.lineWidth=.9;c.beginPath();c.moveTo(x,yy);c.quadraticCurveTo(x+(k-4)*.4,yy+4,x+(k-4)*.7,yy+8.5);c.stroke()}c.fillStyle='rgba(255,255,255,.1)';ell(c,-8,7,3.2,1.6);c.fill();ell(c,8,7,3.2,1.6);c.fill();c.restore();mouthHimEmo(c,o)}
  }else hairFrontX(c,her,hc,hair);
  const fx=(o.look||0)*2;c.strokeStyle=OL;c.lineWidth=1.7;const em=o.emo;
  for(const s of[-1,1]){const ex=s*5+fx,ey=her?1:-1;const clsd=o.blink||o.happy||em==='happy'||em==='laugh'||em==='shy'||em==='sweat'||em==='sleepy'||(em==='wink'&&s===1);
@@ -5719,10 +5719,11 @@ function hairFrontX(c,her,hc,hair){const ex=hc.ex,st=hc.st,stub=hexA(hair,.3);if
  else if(st==='curls'){cap();for(const s of[-1,1])cloud(c,0,0,[[s*14.5,2,4.4],[s*16.2,8,4.6],[s*14.5,14,4.6],[s*16.2,20+ex*1.5,4.4],[s*14,25+ex*2,4]],hair,OL,1.3)}
  else{cap(.94);if(ex>0)herLocks(c,5+ex*3,hair)}
  shine()}
+function hairSheen(c,pts,oy){c.save();c.lineCap='round';for(const[x,y,r]of pts){c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=Math.max(1,r*.17);c.beginPath();c.arc(x,y+oy,r*.6,Math.PI*1.05,Math.PI*1.45);c.stroke();c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=Math.max(1,r*.15);c.beginPath();c.arc(x,y+oy,r*.68,Math.PI*.1,Math.PI*.5);c.stroke()}c.restore()}
 function herBackHair(c,hair){const h=curHair(true),e=h.ex;
- if(h.st==='long'||h.st==='bangs'){const p=[[-13,-2,11],[13,-2,11],[-15,10,9],[15,10,9],[-13,20,8],[13,20,8],[0,-8,14],[-9,26,6],[9,26,6]];if(e>0)p.push([-9,28+e*3,6+e*.4],[9,28+e*3,6+e*.4],[0,30+e*3,6+e*.4],[-13,22+e*2,8],[13,22+e*2,8]);cloud(c,0,8,p,hair,OL,1.4)}
- else if(h.st==='bob'||h.st==='curls'||h.st==='bobbang')cloud(c,0,8,[[-13,-2,11],[13,-2,11],[-15,8+e,8],[15,8+e,8],[0,-8,14]],hair,OL,1.4)
- else cloud(c,0,8,[[-12,-2,10],[12,-2,10],[0,-8,13]],hair,OL,1.4)}
+ if(h.st==='long'||h.st==='bangs'){const p=[[-13,-2,11],[13,-2,11],[-15,10,9],[15,10,9],[-13,20,8],[13,20,8],[0,-8,14],[-9,26,6],[9,26,6]];if(e>0)p.push([-9,28+e*3,6+e*.4],[9,28+e*3,6+e*.4],[0,30+e*3,6+e*.4],[-13,22+e*2,8],[13,22+e*2,8]);cloud(c,0,8,p,hair,OL,1.4);hairSheen(c,p,8)}
+ else if(h.st==='bob'||h.st==='curls'||h.st==='bobbang'){const p=[[-13,-2,11],[13,-2,11],[-15,8+e,8],[15,8+e,8],[0,-8,14]];cloud(c,0,8,p,hair,OL,1.4);hairSheen(c,p,8)}
+ else{const p=[[-12,-2,10],[12,-2,10],[0,-8,13]];cloud(c,0,8,p,hair,OL,1.4);hairSheen(c,p,8)}}
 
 /* ---------- dogs ---------- */
 function drawFur(c,i,fr){const col=FURC[i]||'#EEE',ex=fr.ex,st=fr.st,P=(pts)=>cloud(c,0,0,pts,col,OL,1.6);
@@ -8534,7 +8535,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='05.12 21:02';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='05.12 21:04';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
