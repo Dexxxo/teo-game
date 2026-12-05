@@ -1781,7 +1781,7 @@ function chestRoll(ch){let tot=0;for(const k in ch.o)tot+=ch.o[k];let x=Math.ran
 function rewardName(rw){return rw.k==='f'?ITEMS[rw.id].n:rw.k==='x'?EXI[rw.id].n:'Косточки'}
 function grantReward(rw){if(rw.k==='f')S.owned[rw.id]={s:1};else if(rw.k==='x'){S.inv=S.inv||{};S.inv[rw.id]=(S.inv[rw.id]||0)+1}else if(rw.k==='b')S.bones+=rw.n||200;save()}
 function rewardPreview(cv,rw){if(rw.k==='f'){renderPreview(cv,rw.id)}else if(rw.k==='x')exPreview(cv,rw.id)}
-function openChestUI(ch,rw){return new Promise(res=>{const R=XRAR[rw.r]||XRAR.c;const m=el('div','modal pack');
+function openChestUI(ch,rw){return new Promise(res=>{const R=XRAR[rw.r]||XRAR.c;const m=el('div','modal packm');
  m.innerHTML=`<div class="packwrap"><div class="ptitle lob">${esc(ch.n)}</div><div class="chest r-${rw.r}"><div class="clid"></div><div class="cbody"></div><div class="clock">🔒</div></div><div class="phint">Нажми на сундук</div><div class="gin hide panel center reveal" style="--rc:${R.col}"><canvas class="gprev"></canvas><b class="lob big2">${esc(rewardName(rw))}</b><p class="rarlab">${R.n}${rw.k==='f'?' · '+SLOT[ITEMS[rw.id].slot].n:rw.k==='x'?' · вещь в запас':''}</p><div class="mbtns">${rw.k!=='b'?'<button class="btn green" data-x="place">Поставить сейчас</button>':''}<button class="btn ${rw.k==='b'?'green':'ghost'}" data-x="ok">${rw.k==='b'?'Ура!':'Потом'}</button></div></div></div>`;
  APP.mods.appendChild(m);let st=0;
  m.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){m.remove();res(x.dataset.x);return}if(st===0&&e.target.closest('.chest')){st=1;const cb=$('.chest',m);cb.classList.add('shake2');SFX.card();setTimeout(()=>{cb.classList.add('open');SFX.chime(rw.r==='l'?7:rw.r==='e'?4:1);if(rw.r==='l'){SFX.legend();confetti(90);vib(60)}else confetti(rw.r==='e'?45:20)},650);setTimeout(()=>{cb.classList.add('gone');const ph=$('.phint',m);if(ph)ph.remove();$('.gin',m).classList.remove('hide');rewardPreview($('.gprev',m),rw)},1300)}})})}
@@ -3306,7 +3306,7 @@ for(const p of PT){if(p.life<0)continue;const q=p.life/p.max;c.save();if(fxParti
  c.restore()}}
 function burst(x,y,col,n=8,o={}){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=rnd(1.5,4.5)*(o.v||1);addP({type:o.type||'spark',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(o.up||0),g:o.g||0,size:o.size||rnd(2,4.5),color:Array.isArray(col)?pick(col):col,max:o.max||rnd(400,750),rot:Math.random()*6,vr:rnd(-.2,.2)})}}
 function bigText(text,x,y,size=46,o={}){if(x==null)for(const p of PT)if(p.type==='text'&&p.life>0&&p.life<p.max*.8)p.life=p.max*.8;addP(Object.assign({type:'text',text,x:x??APP.W/2,y:y??(G.oy+G.cs*G.R*.45),size,max:1300,rise:40},o))}
-function confetti(n=60){const cols=['#FF5A5A','#FFD24A','#5BE37A','#4FB8FF','#C77BFF','#FF8FC0'];for(let i=0;i<n;i++)addP({type:'conf',x:rnd(0,APP.W),y:rnd(-60,-10),vx:rnd(-1.5,1.5),vy:rnd(1,4),g:.06,drag:.99,size:rnd(8,13),color:pick(cols),rot:rnd(0,6),vr:rnd(-.2,.2),max:rnd(2200,3400)})}
+function confetti(n=60){const cols=['#FF5A5A','#FFD24A','#5BE37A','#4FB8FF','#C77BFF','#FF8FC0'];for(let i=0;i<n;i++)addP({type:'conf',x:rnd(0,APP.W),y:rnd(-60,-10),vx:rnd(-1.5,1.5),vy:rnd(2.5,5.5),g:.12,drag:.99,size:rnd(8,13),color:pick(cols),rot:rnd(0,6),vr:rnd(-.2,.2),max:rnd(1300,1900)})}
 function heartsAt(x,y,n=6){burst(x,y,['#FF6F9E','#FF4D6D','#FFB3C8'],n,{type:'heart',size:rnd(6,9),v:.8,up:2,g:-.02,max:1100})}
 
 
@@ -8262,7 +8262,7 @@ function drawCoupon(){S.sinceLeg++;const w={c:52,r:28,e:14,l:6};const luck=(S.ru
  if(S.sinceLeg>=12&&S.pool.some(p=>p.r==='l'))r='l';else{let tot=0;for(const k in w)tot+=w[k];let x=Math.random()*tot;for(const k of['c','r','e','l']){x-=w[k];if(x<0){r=k;break}}}
  const order=['l','e','r','c'];let i=order.indexOf(r),cand=S.pool.filter(p=>p.r===r);while(!cand.length&&i<3){i++;cand=S.pool.filter(p=>p.r===order[i])}if(!cand.length)cand=S.pool;S.cpRecent=S.cpRecent||[];let c2=cand.filter(p=>!S.cpRecent.includes(p.t));if(!c2.length)c2=cand;const tp=pick(c2);S.cpRecent=S.cpRecent.concat(tp.t).slice(-12);if(tp.r==='l')S.sinceLeg=0;
  const cp={id:'c'+Date.now().toString(36)+ri(100,999),ic:tp.ic,t:tp.t,d:tp.d,r:tp.r,st:'w',got:Date.now(),nw:true};S.coupons.push(cp);save();return cp}
-function openPack(cp){return new Promise(res=>{const R=RAR[cp.r];const m=el('div','modal pack');
+function openPack(cp){return new Promise(res=>{const R=RAR[cp.r];const m=el('div','modal packm');
  m.innerHTML=`<div class="packwrap"><div class="ptitle lob">Тео принёс конверт!</div><img class="pteo" src="${dogImg(0,70)}" alt=""><div class="env"><div class="ebody"></div><div class="eflap"></div><div class="seal">🐾</div></div><div class="flip hide r-${cp.r}" style="--rc:${R.col}"><div class="in"><div class="face back"><div class="cb"><span>🐾</span><b class="lob">Тео и друзья</b></div></div><div class="face front">${cardHtml(cp)}</div></div></div><div class="phint">Нажми на конверт</div><div class="pbtns hide"><button class="btn green" data-x="ok">В коллекцию ✨</button></div></div>`;
  APP.mods.appendChild(m);let stage=0;const env=$('.env',m),fl=$('.flip',m),hint=$('.phint',m);
  m.addEventListener('click',async e=>{if(e.target.closest('[data-x=ok]')){SFX.tap();m.remove();res();return}
@@ -8501,7 +8501,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='05.12 20:32';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='05.12 20:35';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
