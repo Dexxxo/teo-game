@@ -914,6 +914,15 @@ body.lnd .rwrap{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 84p
 body.lnd .rwrap .rwhere{font-size:12px;padding:5px 12px}
 body.lnd #decor .sheet{left:auto;right:0;top:0;bottom:0;height:auto;width:50%;border-radius:22px 0 0 22px;padding-top:calc(env(safe-area-inset-top) + 8px);padding-right:calc(env(safe-area-inset-right) + 8px)}
 body.lnd #decor .dtop{right:51%}
+/* ферма лёжа: поле слева, управление справа */
+body.lnd .farm .fbar{left:56%;right:0;background:none;padding-left:8px;padding-right:calc(env(safe-area-inset-right,0px) + 8px)}
+body.lnd .farm .fseeds{justify-content:flex-start;flex-wrap:wrap;overflow:visible;gap:5px;margin-bottom:8px}
+body.lnd .farm .fs{flex:0 0 46px}
+body.lnd .farm .fgoal{left:56%;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 118px)}
+body.lnd .farm .fside{left:56%;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 62px)}
+body.lnd .farm .fhint{left:56%;right:0;width:auto;transform:none;top:calc(env(safe-area-inset-top,0px) + 170px);bottom:auto}
+body.lnd .farm{background:linear-gradient(90deg,#6CBF47 56%,#4f8f35 56%)}
+body.lnd .farm .fhint{display:none}
 </style></head><body>
 <div id="splash"><b>Тео и друзья</b><small>Саша, это для тебя 💛</small><div class="paws"><i></i><i></i><i></i></div></div>
 <div id="app"><canvas id="cv"></canvas><div id="ui"><div id="scr"></div><div id="mods"></div></div><canvas id="fx"></canvas></div>
@@ -6117,9 +6126,9 @@ function farmTint(h){if(h>=21||h<5)return['#0B1A4A',.42];if(h>=19)return['#0B1A4
 let FST=1;
 function farmFrame(d){if(!d.isConnected)return;requestAnimationFrame(()=>farmFrame(d));if(document.hidden)return;{const n=performance.now(),w0=d._w;if(n-(d._ft||0)<((w0&&w0.drag)?13:28))return;FST=Math.min(3,(n-(d._ft||n-16.7))/16.7);d._ft=n}const cv=$('#fcv',d);if(!cv)return;
  const W=d.clientWidth,H=d.clientHeight,k=Math.min(window.devicePixelRatio||1,1.5);if(cv.width!==Math.round(W*k)||cv.height!==Math.round(H*k)){cv.width=Math.round(W*k);cv.height=Math.round(H*k);d._bg=null}
- const sc=Math.min(W/FW,(H-205)/FH),ox=(W-FW*sc)/2;d._sc=sc;d._ox=ox;
+ let sc=Math.min(W/FW,(H-205)/FH),ox=(W-FW*sc)/2,oy=0;if(APP.lnd){const lw=W*.56;sc=Math.min(lw/FW,H/(FH*.8));ox=Math.max(6,(lw-FW*sc)/2);oy=clamp(H/2-392*sc,H-FH*sc,0)}d._sc=sc;d._ox=ox;d._oy=oy;
  if(!d._bg)d._bg=fBg();const c=cv.getContext('2d'),w=farmWorld(d),now=Date.now(),t=(now-w.t0)/1000,f=farmS(),gi=gtInfo(),hh=gi.h+gi.m/60,[tc,ta]=farmTint(hh);
- c.setTransform(k,0,0,k,0,0);c.fillStyle='#6CBF47';c.fillRect(0,0,W,H);c.save();c.translate(ox,0);c.scale(sc,sc);c.drawImage(d._bg,0,0,FW,FH);
+ c.setTransform(k,0,0,k,0,0);c.fillStyle='#6CBF47';c.fillRect(0,0,W,H);c.save();c.translate(ox,oy);c.scale(sc,sc);c.drawImage(d._bg,0,0,FW,FH);
  for(let i=0;i<2;i++){const cx=((t*(9+i*5)+i*220)%(FW+260))-130;fEll(c,cx,200+i*260,90,34,'#00000010')}
  const pw=Math.sin(t*.7)*2;c.strokeStyle='#ffffff55';c.lineWidth=1.5;c.beginPath();c.ellipse(300,640,34+pw,14+pw/2,0,0,7);c.stroke();
  for(let i=0;i<9;i++)fDrawPlot(c,i,f,t);farmGuideDraw(c,w,f,t);farmDecorDraw(c,t,f,ta,now);farmEvDraw(c,t,f,w,now);
@@ -6404,7 +6413,7 @@ function farmGuideDraw(c,w,f,t){
  if(w.drag){for(let i=0;i<9;i++)if(farmOkFor(w.drag.tool,f,i)){const[x,y]=fPlotXY(i);c.save();c.globalAlpha=.55+.35*Math.sin(t*6+i);c.strokeStyle='#FFFFFF';c.lineWidth=3;c.setLineDash([9,7]);fRR(c,x+3,y+3,FPS-6,FPS-6,14);c.stroke();c.restore()}}
  if(w.hl&&w.hl.i>=0){const[x,y]=fPlotXY(w.hl.i),ok=farmOkFor(w.hl.tool,f,w.hl.i);c.save();c.strokeStyle=ok?'#FFE27A':'#FFFFFF88';c.lineWidth=ok?5:3;fRR(c,x+2,y+2,FPS-4,FPS-4,15);c.stroke();if(ok){c.globalAlpha=.18;c.fillStyle='#FFE27A';c.fill()}c.restore()}
  if(w.tutI!=null&&w.tutI>=0){const[x,y]=fPlotXY(w.tutI);c.save();c.globalAlpha=.6+.4*Math.sin(t*5);c.strokeStyle='#FFD23F';c.lineWidth=5;fRR(c,x+1,y+1,FPS-2,FPS-2,16);c.stroke();c.restore()}}
-function farmPt(d,e,dy){const r=$('#fcv',d).getBoundingClientRect(),sc=d._sc||1;return{x:(e.clientX-r.left-(d._ox||0))/sc,y:(e.clientY+(dy||0)-r.top)/sc}}
+function farmPt(d,e,dy){const r=$('#fcv',d).getBoundingClientRect(),sc=d._sc||1;return{x:(e.clientX-r.left-(d._ox||0))/sc,y:(e.clientY+(dy||0)-r.top-(d._oy||0))/sc}}
 function farmDragInit(d){let dg=null;
  d.addEventListener('pointerdown',e=>{if(d.classList.contains('fintro'))return;const b=e.target.closest('.fs,.ft[data-f="water"],.ft[data-f="reap"]');if(!b)return;const f=farmS();let tool,k=null;if(b.classList.contains('fs')){tool='seed';k=b.dataset.i;if(!farmOpenK(f,k))return}else tool=b.dataset.f==='water'?'can':'bask';dg={b,tool,k,x0:e.clientX,y0:e.clientY,on:0,last:-1,pid:e.pointerId}});
  d.addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.pid)return;
@@ -6443,7 +6452,7 @@ function farmTut(d){const f=farmS(),w=farmWorld(d);if(f.tut>=3){if(d._tutKey){fa
  const key=f.tut+':'+ti+':'+srcSel;if(d._tutKey===key)return;d._tutKey=key;
  d.querySelectorAll('.fglow').forEach(b=>b.classList.remove('fglow'));const sb=$(srcSel,d);if(sb)sb.classList.add('fglow');
  let h=$('.fhand',d);if(!h){h=document.createElement('div');h.className='fhand';h.textContent='👆';d.appendChild(h)}try{h._an&&h._an.cancel()}catch(e){}
- if(sb){const r=sb.getBoundingClientRect(),cr=$('#fcv',d).getBoundingClientRect(),sc=d._sc||1,[px,py]=fPlotXY(ti);const sx=r.left+r.width/2-8,sy=r.top+r.height/2-6,tx=cr.left+(d._ox||0)+(px+FPS/2)*sc-8,ty=cr.top+(py+FPS/2)*sc+8;
+ if(sb){const r=sb.getBoundingClientRect(),cr=$('#fcv',d).getBoundingClientRect(),sc=d._sc||1,[px,py]=fPlotXY(ti);const sx=r.left+r.width/2-8,sy=r.top+r.height/2-6,tx=cr.left+(d._ox||0)+(px+FPS/2)*sc-8,ty=cr.top+(d._oy||0)+(py+FPS/2)*sc+8;
   h._an=h.animate([{transform:`translate(${sx}px,${sy}px) scale(1)`,opacity:0},{transform:`translate(${sx}px,${sy}px) scale(.85)`,opacity:1,offset:.12},{transform:`translate(${tx}px,${ty}px) scale(.85)`,opacity:1,offset:.7},{transform:`translate(${tx}px,${ty}px) scale(1)`,opacity:1,offset:.85},{transform:`translate(${tx}px,${ty}px) scale(1)`,opacity:0}],{duration:2400,iterations:Infinity,easing:'ease-in-out'})}}
 /* ===== Кофейня «Тео»: горизонтальный бариста-режим ===== */
 const BW=900,BH=390,CW=BW,CH=BH,CO='#7A4A38';
@@ -8207,7 +8216,7 @@ function landNbCache(id){const D=APP.DPR,sc=RSC(),w=Math.round(RW()*sc*D),h=Math
  const cv=(e&&e.cv)||mkCanvas(1,1);cv.width=w;cv.height=h;const c=cv.getContext('2d');c.setTransform(D*sc,0,0,D*sc,0,0);const r=ROOM[id],open=r&&roomOpen(r);
  try{if(open&&S.deco[id]){drawRoomStatic(c,LAND.vh,r,S.deco[id]);const ph=APP.ph||dayPhase();c.fillStyle=ph==='night'?'rgba(14,18,46,.42)':ph==='evening'?'rgba(24,20,50,.3)':ph==='sunset'?'rgba(70,30,20,.14)':'rgba(20,10,5,.1)';c.fillRect(0,0,RW(),LAND.vh)}else{const g=c.createLinearGradient(0,0,0,LAND.vh);g.addColorStop(0,'#3a271b');g.addColorStop(1,'#20140d');c.fillStyle=g;c.fillRect(0,0,RW(),LAND.vh);c.fillStyle='rgba(255,231,163,.55)';c.font='900 34px Nunito,sans-serif';c.textAlign='center';c.fillText(open?'🚪':'🔒',RW()/2,LAND.vh*.46);c.font='800 22px Nunito,sans-serif';c.fillText(r?r.n:'',RW()/2,LAND.vh*.46+40)}}catch(err){console.error(err)}
  LNB.c[id]={key,cv};return cv}
-function drawLandHouse(c){if(!APP.lnd)return;const sc=RSC(),g=LAND.gap;for(const[id,k]of landNeighbors()){const cv=landNbCache(id),x=k*(RW()+g);c.drawImage(cv,x,0,RW(),LAND.vh)}
+function drawLandHouse(c){if(!APP.lnd)return;const sc=RSC(),g=LAND.gap;for(const[id,k]of landNeighbors()){const cv=landNbCache(id),x=k*(RW()+g);c.drawImage(cv,x,0,RW(),LAND.vh)}try{drawLandLife(c)}catch(e){}
  for(const k of[-2,-1,0,1]){const x=k*(RW()+g)+RW();const gr=c.createLinearGradient(x,0,x+g,0);gr.addColorStop(0,'#2a170c');gr.addColorStop(.5,'#6b4426');gr.addColorStop(1,'#2a170c');c.fillStyle=gr;c.fillRect(x,0,g,LAND.vh)}
  c.fillStyle='#5a3920';c.fillRect(-2*(RW()+g)-g,LAND.vh-6,5*(RW()+g)+g,6)}
 function landTapSide(px){if(!APP.lnd)return 0;const v=APP.view,x=(px-v.x)/v.s/RSC();if(x<-2)return -1;if(x>RW()+2)return 1;return 0}
@@ -8226,6 +8235,21 @@ function landStretch(L){const k=XK();if(k===1||!L||L._st)return L;for(const n of
 const _roomLayout0=roomLayout;roomLayout=function(VH,deco){return landStretch(_roomLayout0(VH,deco))};
 const _archLayout0=archLayout;archLayout=function(L,room){const w0=L.win&&{...L.win};const r=_archLayout0(L,room);if(L._st&&L.win&&(!w0||L.win.x!==w0.x||L.win.w!==w0.w))landStretchWin(L.win);return r};
 function landSync(){const want=APP.lnd&&APP.scr!=='decor'?LAND.wide:400;if(want!==LAND.rw){LAND.rw=want;LNB.c={};APP.roomDirty=true;ACT.key='';const tv=APP.scr==='menu'?homeView():APP.scr==='game'?gameView():null;if(tv){for(const w of TW)if(w.o===APP.view){w.p=Object.assign({},tv);if(w.f)w.f.x=tv.x}Object.assign(APP.view,tv)}}}
+
+/* жизнь в соседних комнатах: собаки, которые там гуляют, и Саша с Димой, если они там */
+LNB.life={};
+function landLifeOf(id,side){const vis=Math.max(120,Math.min(RW()*.45,((APP.W-RW()*RSC())/2)/RSC()-30)),rx0=side>0?40:RW()-vis,rx1=side>0?vis:RW()-40;const fl=LAND.vh-270,band=[fl+95,LAND.vh-70];let L=LNB.life[id];const dogs=[0,1,...[2,3,4,5].filter(i=>(S.home||[]).includes(i))].filter(i=>S.dogAt&&S.dogAt[i]===id);
+ const ppl=(typeof schedRoomNow==='function'&&schedRoomNow()===id&&S.rooms.cur!==id&&!(PPL&&(PPL.away||PPL.sleep)))?['her','him']:[];const key=dogs.join(',')+'|'+ppl.join(',')+'|'+RW()+'|'+side+'|'+Math.round(vis);
+ if(L&&L.key===key)return L;const mk=(k,n)=>{const x=rx0+(rx1-rx0)*(n>1?k/(n-1):.5),y=band[0]+((k*37)%Math.max(1,band[1]-band[0]));return{x,y,tx:x,ty:y,rx0,rx1,face:k%2?-1:1,ph:0,hop:0,jump:0,z:0,mode:'stay',pose:'sit',wait:2000+k*900}};
+ L={key,band,dogs:dogs.map((i,k)=>Object.assign(mk(k,dogs.length),{i,key:'nd'+i})),ppl:ppl.map((w,k)=>Object.assign(mk(k,2),{who:w,y:fl+150,face:k?-1:1,pose:'stand'}))};LNB.life[id]=L;return L}
+function landLifeStep(o,dt,band,spd){if(o.mode==='walk'){const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<2){o.mode='stay';o.pose=o.who?'stand':(Math.random()<.5?'sit':'sniff');o.wait=2500+Math.random()*5000}else{const m=Math.min(d,spd*dt);o.x+=dx/d*m;o.y+=dy/d*m;if(Math.abs(dx)>.5)o.face=dx>0?1:-1;o.ph+=dt*.018}}else{o.wait-=dt;if(o.wait<=0){o.tx=clamp(o.x+(Math.random()-.5)*160,o.rx0,o.rx1);o.ty=clamp(o.y+(Math.random()-.5)*60,band[0],band[1]);o.mode='walk';o.pose='walk'}}}
+function drawLandLife(c){const now=performance.now(),dt=Math.min(60,now-(LNB.lt||now));LNB.lt=now;const g=LAND.gap;
+ for(const[id,k]of landNeighbors()){if(Math.abs(k)!==1)continue;const r=ROOM[id];if(!r||!roomOpen(r))continue;const L=landLifeOf(id,k);if(!L.dogs.length&&!L.ppl.length)continue;const ox=k*(RW()+g);
+  c.save();c.beginPath();c.rect(ox,0,RW(),LAND.vh);c.clip();c.translate(ox,0);
+  const list=[];for(const w of L.dogs){landLifeStep(w,dt,L.band,.05);list.push({y:w.y,f:()=>drawWalker(c,w,now,false)})}
+  for(const p of L.ppl){landLifeStep(p,dt,L.band,.05);list.push({y:p.y,f:()=>{c.fillStyle='rgba(0,0,0,.16)';ell(c,p.x,p.y+2,20,5);c.fill();if(p.face<0){c.save();c.translate(p.x,0);c.scale(-1,1);c.translate(-p.x,0)}drawHuman(c,p.who,p.x,p.y,p.mode==='walk'?'walk':'stand',now,{blink:(now+(p.who==='her'?0:2200))%5200<150,ph:p.ph});if(p.face<0)c.restore()}})}
+  list.sort((a,b)=>a.y-b.y).forEach(o=>{try{o.f()}catch(e){}});
+  c.fillStyle='rgba(14,18,46,'+((APP.ph==='night')?.3:(APP.ph==='evening')?.18:0)+')';c.fillRect(0,0,RW(),LAND.vh);c.restore()}}
 /* ===== app ===== */
 const APP={move:{on:false,sel:null},W:0,H:0,DPR:1,scr:'menu',view:{x:0,y:0,s:1},rc:null,roomDirty:true,L:null,last:0,giftBusy:false};
 const DS={slot:'sofa',room:'living'};
@@ -8598,7 +8622,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='07.12 16:21';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='07.12 16:26';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
