@@ -890,6 +890,81 @@ body:has(.actsheet,.pupPlay) #menu{opacity:.08}
 .goal.gl{animation:goalGl .6s ease-out}
 @keyframes goalGl{0%{filter:brightness(1)}30%{filter:brightness(1.5) drop-shadow(0 0 8px #FFE27A)}100%{filter:none}}
 .maprow{flex-wrap:wrap;padding:0 6px}.maprow .maprp{flex:1 1 auto;padding:7px 8px;font-size:13px;white-space:nowrap}
+/* Уют */
+.studioZoom{position:absolute;bottom:calc(min(40%,278px) + 5px);left:50%;transform:translateX(-50%);display:flex;padding:3px;border-radius:18px;background:#39202ee8;border:1px solid #fce2a799}
+.studioZoom button{border:0;color:white;font:800 12px Nunito,sans-serif;background:none;padding:7px 13px;white-space:nowrap;border-radius:15px}
+.studioZoom .on{background:#ffe4a9;color:#4c271d}
+#decor .pzbar{height:min(40%,278px)}
+#decor .pzrow{padding:2px 2px 6px}
+#decor .pzbar .pztool small{font-size:11px}
+#decor .pzbar.drag{opacity:.14}
+#decor .pzbar.drag+.studioZoom{visibility:hidden}
+
+#decor,.studioPop{--ink:#46302c;--honey:#ffc466;--cream:#fff8e8;--sea:#09665f;color:var(--ink)}
+#decor .dtop{top:calc(7px + env(safe-area-inset-top));z-index:3;gap:5px;flex-wrap:nowrap}
+#decor:before{content:"";position:absolute;inset:0 0 auto;height:100px;background:linear-gradient(#30193990,transparent);pointer-events:none}
+.cab,#decor .wallet,.studioGrid button,.studioStyles button,.switchFit button,.studio .tab,.sfilters button,.gridMenu{font:900 13px Nunito,sans-serif;white-space:nowrap;border:0;color:var(--ink);cursor:pointer}
+.cab,#decor .dtop .btn{display:flex;align-items:center;justify-content:center;padding:0 12px;min-height:39px;border-radius:15px;background:linear-gradient(#fffdf4,#ffe6b7);box-shadow:inset 0 2px #fff9,0 3px #b27d49,0 5px 12px #39191d26;color:#523128;text-shadow:none}
+.cab.mint,#decor .dtop .green,.studio .icard .green{background:linear-gradient(#30bda4,#098377);box-shadow:inset 0 2px #ffffff70,0 3px #095e57,0 5px 12px #08332a20;color:white}
+.cab:active{transform:translateY(2px)}
+.cab:disabled{opacity:.52}
+#decor .wallet,.pzuy{display:flex;align-items:center;gap:3px;padding:6px 8px;border-radius:20px;background:#34202bdf;color:white;border:1px solid #ffdc9d99}
+#decor .wallet img{width:17px;height:17px}
+.studio .sheet,#decor .pzbar,.studioPop .panel{border:1px solid #f3ce96;background:linear-gradient(170deg,#fffdf3,#ffefd6 60%,#f7e0be);box-shadow:0 -5px 26px #351a3840,inset 0 3px #fff9;color:var(--ink)}
+.studio .sheet{height:58%;border-radius:26px 26px 0 0;animation:none;padding:12px 12px calc(4px + env(safe-area-inset-bottom));overflow:hidden}
+.studioHead,.setline,.rail,.sfilters,.fitBtns,.switchFit{display:flex;align-items:center;gap:8px;flex:none}
+.studioHead{justify-content:space-between;padding:0 3px}
+.studioHead>div{min-width:0}
+.studioHead b{font-size:25px;display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;line-height:1.15}
+.studioHead span,.setline{font-weight:800;font-size:12px;color:#7c5242}
+.setline{margin:5px 3px 9px;gap:12px}
+.setline i{border-radius:10px;background:#eedac1;flex:1;height:7px;box-shadow:inset 0 1px 2px #542b2233}
+.setline em{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#f39b42,#ffc85b)}
+.rail{border-block:1px solid #e6c99c;padding:6px 0;gap:4px}
+.studio .tabs{padding:1px;min-width:0;touch-action:pan-x;overscroll-behavior:contain}
+.studio .tab,.gridMenu,#decor .pztab{border-radius:12px;min-width:0;background:#ffffff85;padding:8px 11px;color:#6b4432;display:block;flex:none;font-size:13px;white-space:nowrap}
+.gridMenu{padding:8px 10px;display:grid;place-items:center;background:#f5dfbe;color:#70442f}
+.studio .tab.on,#decor .pztab.on,.switchFit button.on{background:#106e68;color:#fff;box-shadow:inset 0 1px 3px #03463c42}
+.sfilters{gap:14px;padding:0 4px}
+.sfilters button{background:none;padding:9px 0 5px;color:#936d56;font-size:12px;border-bottom:2px solid transparent}
+.sfilters .on{color:var(--sea);border-color:var(--sea)}
+.studio .ilist{min-height:0;padding:9px 2px 20px;gap:10px;touch-action:pan-y;overscroll-behavior:contain;grid-template-columns:repeat(auto-fit,minmax(min(43%,154px),1fr));scrollbar-width:thin}
+.studio .icard,.studioStyles button,.studioGrid button,.pzcard{background:#fffdf7;border:1px solid #e4c7a1;border-radius:17px;box-shadow:0 3px 0 #c8a77655,0 5px 12px #8644150c;color:var(--ink);min-width:0}
+.studio .icard{padding:6px 6px 9px;gap:2px}
+.studio .icard.eq{outline:2px solid #20a68d;background:#effdf5}
+.studio .icard.eq:after{content:"✓";position:absolute;top:11px;left:11px;background:#087465;color:white;border:2px solid #fff;width:22px;height:22px;border-radius:50%;font-weight:900}
+.studio .iprev,.studioStyles canvas{aspect-ratio:1.65;object-fit:cover;border-radius:12px}
+.tryRoom{position:relative;display:block;width:100%;padding:0;background:none;border:0;cursor:pointer}
+.tryRoom:after{content:"Примерить";position:absolute;bottom:4px;right:4px;font:800 10px Nunito,sans-serif;background:#331b24cc;border-radius:10px;padding:3px 7px;color:#fff}
+.eq .tryRoom:after{content:"В комнате"}
+.studio .iname{margin-top:5px}
+.studio .iu{color:#0b7464;margin-bottom:auto;padding-bottom:5px}
+.studio .icard .btn,#decor .pztool .btn{min-height:33px;border-radius:11px;padding:5px 9px;font-size:13px}
+.studio .icard>.btn{width:97%}
+.studio .irow,#decor .pztool .irow{flex-wrap:wrap}
+.studioPop .panel{width:min(94%,480px);max-height:90%;border-radius:24px;padding:16px;overflow:auto;text-align:center;touch-action:pan-y}
+.studioPop .panel h2{font-size:26px}
+.studioPop .cab{margin:8px auto;width:100%}
+.studioGrid,.studioStyles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:6px 0 10px}
+.studioGrid button,.studioStyles button{white-space:normal;padding:7px 3px;font-size:12px}
+.studioGrid span{display:block;font-size:21px}
+.studioStyles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.studioStyles canvas{width:100%;display:block;margin-bottom:4px}
+.studioStyles small{display:block;color:var(--sea)}
+.fitting canvas{display:block;width:100%;height:min(42vh,390px);border-radius:17px;background:#f0d8b1}
+.switchFit{background:#edd9bc;border-radius:14px;padding:3px;margin-top:9px}
+.switchFit button{flex:1;background:none;padding:9px;border-radius:12px}
+.fitBtns .cab{flex:1}
+#decor .pzbar{left:0;right:0;bottom:0;border-radius:22px 22px 0 0;padding:8px 10px calc(9px + env(safe-area-inset-bottom));max-height:40%;overflow-y:auto;touch-action:pan-x pan-y}
+#decor .pztabs,#decor .pzrow{overflow-x:auto;scrollbar-width:none;flex:none;touch-action:pan-x}
+#decor .pzrow[hidden]{display:none}
+#decor .pztool,#decor .pzhint{font-size:13px;color:#613c2e;opacity:1;flex:none}
+#decor .pzcard{width:90px;flex:none;border-radius:12px}
+#decor .pzcard small{font-size:11px}
+#decor .pzuy{font-size:12px;white-space:nowrap}
+#decor .dtop .btn{font-size:12px;padding:0 9px}
+@media(max-width:365px){#decor .cab{font-size:12px;padding:0 8px}#decor .wallet{padding:6px 4px;font-size:11px}.studioHead b{font-size:22px}.studio .sheet{padding-inline:8px}}
+@media(max-height:690px){.studio .sheet{height:61%;padding-top:7px}.studioHead b{font-size:21px}.setline{margin:2px 3px 4px}.rail{padding:3px 0}.studio .iprev{aspect-ratio:2.15}.studio .icard{padding:4px 4px 8px}.studio .ilist{gap:8px}.studio .iname{margin-top:2px}}
 </style></head><body>
 <div id="splash"><b>Тео и друзья</b><small>Саша, это для тебя 💛</small><div class="paws"><i></i><i></i><i></i></div></div>
 <div id="app"><canvas id="cv"></canvas><div id="ui"><div id="scr"></div><div id="mods"></div></div><canvas id="fx"></canvas></div>
@@ -1245,6 +1320,28 @@ const FOCUS={wall:L=>({cx:200,cy:L.VH/2,h:L.VH}),floor:L=>({cx:200,cy:L.VH/2,h:L
 
 /* ===== static room ===== */
 let FIRE_NOPOT=false;
+// Common material artwork for the room, shop thumbnails, house map and editor.
+const cabinArt=new Image();
+cabinArt.onload=()=>{APP.roomDirty=true;
+ if(APP.scr==='decor')for(const cv of $$('#ilist canvas[data-prev]'))renderPreview(cv,cv.dataset.prev)
+};
+cabinArt.src='interior.webp';
+const cabinPieces={
+ sofa:[82,0,1079,422,184,99,2],
+ fire:[62,424,615,514,148,149,6],
+ lamp:[822,404,238,533,76,201,6],
+ bed:[17,943,481,311,130,60,9],
+ rug:[504,944,750,310,308,98,49]
+};
+function cabinPiece(c,key,x,y){
+ const [sx,sy,sw,sh,w,h,base]=cabinPieces[key];
+ c.save();
+ if(!GLASSMASK){
+  c.shadowColor='rgba(46,16,13,.35)';c.shadowBlur=9;c.shadowOffsetY=5;
+ }
+ c.drawImage(cabinArt,sx,sy,sw,sh,x-w/2,y-h+base,w,h);
+ c.restore()
+}
 function drawRoomStatic(c,VH,room,deco){const L=roomLayout(VH,deco);if(typeof archLayout==='function')archLayout(L,room);c.lineJoin='round';c.lineCap='round';
  drawWall(c,L,room,deco.wall);drawWindow(c,L,room);
  if(deco.pic)glowWrap(c,deco.pic,()=>drawPic(c,L.pic.x,L.pic.y,stOf(deco.pic),colOf(deco.pic,'#E46F6F')));
@@ -1330,7 +1427,7 @@ function drawScene0(c,x,y,w,h,sc){if(typeof SCENE2!=='undefined'&&SCENE2[sc]){c.
  }
  c.restore()}
 
-function drawFireBody(c,X,Y,st,e){if(NWS.has(st))return NW.fire(c,X,Y,st,colOf(e,'#E46F6F'));const w=124,h=140,x=X-w/2,y=Y-h;
+function drawFireBody(c,X,Y,st,e){if(st==='basic'&&cabinArt.naturalWidth){cabinPiece(c,'fire',X,Y);return}if(NWS.has(st))return NW.fire(c,X,Y,st,colOf(e,'#E46F6F'));const w=124,h=140,x=X-w/2,y=Y-h;
  const defs={basic:'#B5553C',rustic:'#8E8E8E',scandi:'#F2EEE8',fairy:'#F7B6CF',night:'#3B3F55',legend:'#F5F1EA'};let bc=defs[st];
  if(e&&e.c!=null&&e.c>=0&&st!=='basic'){const k=COLORS[e.c];bc=st==='scandi'?shade(k,.78):st==='night'?shade(k,-.5):st==='fairy'?shade(k,.45):st==='legend'?shade(k,.85):shade(k,-.05)}
  c.fillStyle='rgba(0,0,0,.25)';ell(c,X,Y+2,w*.62,8);c.fill();
@@ -1359,7 +1456,7 @@ function drawFlames(c,X,Y,t,blue,boost){const base=Y-14,ox=X-38,oy=Y-84;c.save()
  for(let layer=0;layer<3;layer++){const sc=1-layer*.27;for(let i=-2;i<=2;i++){const fx=X+i*10*sc;const hh=(36+Math.sin(t*.008+i*1.7+layer)*8+Math.sin(t*.013+i*3)*5)*sc*(1+boost*.7)*(1-Math.abs(i)*.14);c.fillStyle=cols[layer];c.globalAlpha=.9;c.beginPath();c.moveTo(fx-10*sc,base);c.quadraticCurveTo(fx-11*sc,base-hh*.5,fx+Math.sin(t*.01+i)*4,base-hh);c.quadraticCurveTo(fx+11*sc,base-hh*.5,fx+10*sc,base);c.closePath();c.fill()}}
  c.restore()}
 
-function drawLamp(c,X,Y,st,k){if(NWS.has(st))return NW.lamp(c,X,Y,st,k);const pole=st==='rustic'?'#5A3A22':st==='legend'?'#E8B84A':st==='night'?'#2A2D40':st==='fairy'?'#F4EFE6':'#3B3B3B';
+function drawLamp(c,X,Y,st,k){if(st==='basic'&&cabinArt.naturalWidth){cabinPiece(c,'lamp',X,Y);return {x:X,y:Y-145}}if(NWS.has(st))return NW.lamp(c,X,Y,st,k);const pole=st==='rustic'?'#5A3A22':st==='legend'?'#E8B84A':st==='night'?'#2A2D40':st==='fairy'?'#F4EFE6':'#3B3B3B';
  c.fillStyle='rgba(0,0,0,.25)';ell(c,X,Y+1,24,6);c.fill();ell(c,X,Y-3,20,6);fs(c,pole,OL,2);
  if(st==='scandi'){c.strokeStyle=OL;c.lineWidth=8;c.beginPath();c.moveTo(X,Y-6);c.quadraticCurveTo(X,Y-190,X-70,Y-150);c.stroke();c.strokeStyle=pole;c.lineWidth=5;c.stroke();c.beginPath();c.arc(X-70,Y-138,22,Math.PI,0);c.closePath();fs(c,k,OL,2.5);return{x:X-70,y:Y-132}}
  const top=Y-150;c.fillStyle=pole;c.fillRect(X-3,top,6,Y-top-4);c.strokeStyle=OL;c.lineWidth=1.5;c.strokeRect(X-3,top,6,Y-top-4);
@@ -1369,7 +1466,7 @@ function drawLamp(c,X,Y,st,k){if(NWS.has(st))return NW.lamp(c,X,Y,st,k);const po
  if(st==='legend'){c.beginPath();c.arc(X,top-18,28,0,Math.PI*2);c.arc(X+12,top-26,24,0,Math.PI*2,true);fs(c,'#FFE18A','#B8862B',2.5);c.fillStyle='#fff';star4(c,X-14,top-30,5);c.fill();return{x:X-8,y:top-14}}
  c.beginPath();c.moveTo(X-16,top-42);c.lineTo(X+16,top-42);c.lineTo(X+30,top+4);c.lineTo(X-30,top+4);c.closePath();fs(c,st==='basic'?'#F3D9A6':k,OL,2.5);c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=2;c.beginPath();c.moveTo(X-23,top-14);c.lineTo(X+23,top-14);c.stroke();return{x:X,y:top+6}}
 
-function drawSofa(c,X,Y,st,k){if(NWS.has(st))return NW.sofa(c,X,Y,st,k);const w=178,h=94,x=X-w/2,y=Y-h;if(st==='basic')k='#B5764B';const dk=shade(k,-.22),lt=shade(k,.18);
+function drawSofa(c,X,Y,st,k){if(st==='basic'&&cabinArt.naturalWidth){cabinPiece(c,'sofa',X,Y);return}if(NWS.has(st))return NW.sofa(c,X,Y,st,k);const w=178,h=94,x=X-w/2,y=Y-h;if(st==='basic')k='#B5764B';const dk=shade(k,-.22),lt=shade(k,.18);
  c.fillStyle='rgba(0,0,0,.25)';ell(c,X,Y+2,w*.52,8);c.fill();
  c.fillStyle=st==='scandi'?'#C89B66':st==='legend'?'#E8B84A':'#4A2B16';for(const xx of[x+16,x+w-24]){rr(c,xx,Y-10,8,12,2);c.fill()}
  if(st==='fairy')cloud(c,X,y+30,[[-62,4,24],[-26,-8,28],[14,-10,28],[54,0,24],[0,16,30]],lt);
@@ -1404,7 +1501,7 @@ function drawPic(c,X,Y,st,k){if(NWS.has(st))return NW.pic(c,X,Y,st,k);const w=84
  else if(st==='legend'){c.fillStyle=lingrad(c,y,y+h,'#FFE0EA','#FFB8CF');c.fillRect(x,y,w,h);heartPath(c,X,Y+4,26);fs(c,'#E0565B',OL,2);c.fillStyle='#fff';c.font='22px Lobster, Georgia, serif';c.textAlign='center';c.textBaseline='middle';c.fillText((S.him[0]||'Д')+'+'+(S.her[0]||'Л'),X,Y+1)}
  c.restore();c.strokeStyle=OL;c.lineWidth=2;c.strokeRect(x,y,w,h)}
 
-function drawRug(c,X,Y,st,k){if(NWS.has(st))return NW.rug(c,X,Y,st,k);c.save();
+function drawRug(c,X,Y,st,k){if(st==='basic'&&cabinArt.naturalWidth){cabinPiece(c,'rug',X,Y);return}if(NWS.has(st))return NW.rug(c,X,Y,st,k);c.save();
  if(st==='legend'){c.translate(X,Y);c.scale(1.7,.6);heartPath(c,0,10,62);fs(c,'#E0565B','#E8B84A',5);heartPath(c,0,8,46);c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=3;c.stroke()}
  else if(st==='fairy'){c.translate(X,Y);c.scale(1,.38);const cs=[[0,0,90]];for(let i=0;i<12;i++){const a=i/12*Math.PI*2;cs.push([Math.cos(a)*112,Math.sin(a)*90,36])}cloud(c,0,0,cs,shade(k,.55),OL,3)}
  else{ell(c,X,Y,150,42);fs(c,st==='night'?'#26305A':st==='scandi'?shade(k,.6):k,OL,2.5);
@@ -1413,7 +1510,7 @@ function drawRug(c,X,Y,st,k){if(NWS.has(st))return NW.rug(c,X,Y,st,k);c.save();
   if(st==='night'){c.fillStyle='#FFF4C9';ell(c,X-30,Y,16,10);c.fill();c.fillStyle='#26305A';ell(c,X-22,Y-3,14,9);c.fill();c.fillStyle='#FFE27A';for(const[a,b]of[[30,-10],[60,8],[-80,6],[90,-14],[10,16]]){star4(c,X+a,Y+b,4);c.fill()}}}
  c.restore()}
 
-function drawBed(c,X,Y,st,k){if(NWS.has(st))return NW.bed(c,X,Y,st,k);if(st==='basic')k='#9C6B4A';c.fillStyle='rgba(0,0,0,.22)';ell(c,X,Y+3,64,12);c.fill();
+function drawBed(c,X,Y,st,k){if(st==='basic'&&cabinArt.naturalWidth){cabinPiece(c,'bed',X,Y);return}if(NWS.has(st))return NW.bed(c,X,Y,st,k);if(st==='basic')k='#9C6B4A';c.fillStyle='rgba(0,0,0,.22)';ell(c,X,Y+3,64,12);c.fill();
  if(st==='night'){c.beginPath();c.arc(X,Y-30,62,.12*Math.PI,.88*Math.PI);c.arc(X,Y-48,62,.82*Math.PI,.18*Math.PI,true);c.closePath();fs(c,'#3A4A8A',OL,2.5);ell(c,X,Y-16,48,12);fs(c,'#6F80C8',OL,2);c.fillStyle='#FFE27A';star4(c,X+50,Y-56,6);c.fill();return}
  if(st==='fairy'){const cs=[];for(let i=0;i<9;i++){const a=Math.PI*.05+i/8*Math.PI*.9;cs.push([Math.cos(a)*58,Math.sin(a)*14-12,14])}cs.push([-56,-20,13],[56,-20,13]);cloud(c,X,Y-6,cs,'#FFFFFF',OL,2.5);ell(c,X,Y-18,46,12);fs(c,shade(k,.55),OL,2);return}
  ell(c,X,Y-14,62,22);fs(c,st==='legend'?'#B22D3A':shade(k,-.1),st==='legend'?'#E8B84A':OL,st==='legend'?4:2.5);
@@ -3663,7 +3760,7 @@ const RECIPES=[
 const MUTS=[{id:'blizzard',ic:'❄️',n:'Метель',d:'Каждые 4 хода замерзают 2 собачки'},{id:'yarn',ic:'🧶',n:'Клубочный дождь',d:'Иногда вместо собачек падают клубки'},{id:'belt',ic:'➡️',n:'Конвейер',d:'После каждого хода золотой ряд сдвигается на клетку'},{id:'portal',ic:'🌀',n:'Портал',d:'Нажми на одну воронку, потом на другую: собачки поменяются местами, даже далеко'}];
 const MUT={};MUTS.forEach(m=>MUT[m.id]=m);
 const PERKS=[];
-function setInfo(rid){const d=S.deco[rid]||{};const cnt={};for(const sl of SLOTS){const st=stOf(d[sl.id]);if(st&&st!=='basic')cnt[st]=(cnt[st]||0)+1}let best=null,bn=0;for(const k in cnt)if(cnt[k]>bn){bn=cnt[k];best=k}return{st:best,n:bn,moves:bn>=10?2:bn>=5?1:0}}
+function setInfo(rid,d=S.deco[rid]||{}){const cnt={};for(const sl of SLOTS){const st=stOf(d[sl.id]);if(st&&st!=='basic')cnt[st]=(cnt[st]||0)+1}let best=null,bn=0;for(const k in cnt)if(cnt[k]>bn){bn=cnt[k];best=k}return{st:best,n:bn,moves:bn>=10?2:bn>=5?1:0}}
 function sShuffle(a,R){for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function genLevelBase(n,rcO){const R=srand(n*7919+13);const se=seasonOf(n);const idx=(n-1)%SEASON_LEN;let rc=rcO||RECIPES[idx];if(n<=15&&rc.g.some(x=>x==='feed'||x==='sleepy'))rc=Object.assign({},rc,idx===10?{g:['mud','dog'],pat:'bottom'}:{g:rc.g.filter(x=>x!=='feed')});const cyc=Math.floor((n-1)/(SEASON_LEN*4));const tier=cyc+Math.floor(idx/5)*.5;
  const L={n,se,season:se.id,idx,boss:!!rc.boss,hard:!!rc.hard,fin:!!rc.fin,muts:[],goals:[]};
@@ -4775,13 +4872,19 @@ function pzFixAll(){const d=curDeco(),sc=APP.W/400,L=roomLayout(APP.H/sc,d);let 
  if(d.plant&&d.pos&&d.pos.plant){const rs=solidFoot(L,d,null,'plant'),p=L.plant,hit=rs.some(r=>p.x+20>r.x0&&p.x-20<r.x1&&p.y+8>r.y0&&p.y-14<r.y1);if(hit){delete d.pos.plant;n++}}
  for(const it of pzList(d)){const dd=PZ[it.id];if(!dd||dd.s!=='wall'||it.p)continue;const xf=wallFreeX(it.x,it.y,dd.w,dd.h,L,d);if(xf!=null&&xf!==it.x){it.x=Math.round(xf);n++}}
  if(n){save();APP.roomDirty=true;toast('Расставил вещи так, чтобы не мешали друг другу ✨')}}
-function showPlace(){APP.scr='decor';APP.move.on=false;APP.pz={on:true,sel:null,fsel:null,cat:APP.pz&&APP.pz.cat||'wall'};DS.room=S.rooms.cur;ensureDeco(DS.room);const pzs=Math.min(1,(APP.H-250)/APP.H);tween(APP.view,{x:APP.W*(1-pzs)/2,y:8,s:pzs},450,E.inOut);APP.roomDirty=true;try{pzFixAll()}catch(e){}
- APP.scrEl.innerHTML=`<div class="layer" id="decor"><div class="dtop"><button class="btn small green" data-a="pzoff">Готово ✓</button><button class="btn small ghost" data-a="mvreset">↺ Мебель как было</button><span class="sp"></span><span class="pzuy">🏡 уют +${placedUyut(DS.room)}</span></div><div class="pzbar" id="pzbar"></div></div>`;pzBar()}
+function showPlace(){APP.scr='decor';APP.move.on=false;APP.pz={on:true,history:[],sel:null,fsel:null,cat:APP.pz&&APP.pz.cat||'wall'};DS.room=S.rooms.cur;ensureDeco(DS.room);tween(APP.view,placeView(),450,E.inOut);APP.roomDirty=true;try{pzFixAll()}catch(e){}
+ APP.scrEl.innerHTML=`<div class="layer" id="decor"><div class="dtop"><button class="btn small green" data-a="pzoff">‹ Уют</button><button class="btn small" data-a="layoutUndo" disabled>↶ Отмена</button><button class="btn small ghost" data-a="mvreset">Сброс</button><span class="sp"></span><span class="pzuy">🦴 ${S.bones}</span></div><div class="pzbar" id="pzbar"></div>
+ <div class="studioZoom"><button class="on" data-a="lens" data-id="all">Вся комната</button><button data-a="lens" data-id="wall">Стена</button><button data-a="lens" data-id="floor">Пол</button></div></div>`;pzBar()}
 function pzBar(){const b=$('#pzbar');if(!b)return;const deco=curDeco(),sel=APP.pz.sel&&pzList(deco).find(i=>i.u===APP.pz.sel);
- const xs=APP.pz.sel&&APP.pz.sel.startsWith('x:')&&(deco.extra||[]).find(e=>'x:'+e.u===APP.pz.sel);const tool=APP.pz.fsel?`<div class="pztool"><b>${esc(MOVN[APP.pz.fsel]||'Мебель')}</b><small>Тащи пальцем. Другая мебель — в разделе «Уют»</small>${['sofa','lamp','bed','plant'].includes(APP.pz.fsel)?'<div class="irow"><button class="btn small blue" data-a="pzsflip">↔ Отразить</button></div>':''}</div>`:xs?`<div class="pztool"><b>${esc(EXI[xs.id].n)}</b><div class="irow"><button class="btn small pink" data-a="pzxcol">🎨 Цвет</button>${EXI[xs.id].wall?'':'<button class="btn small blue" data-a="pzxflip">↔ Отразить</button>'}<button class="btn small ghost2" data-a="pzxdel">📦 Убрать в запас</button></div></div>`:sel?`<div class="pztool"><b>${esc(PZ[sel.id].n)}</b><div class="irow"><button class="btn small blue" data-a="pzflip">↔ Отразить</button><button class="btn small pink" data-a="pzcol">🎨 Цвет</button><button class="btn small ghost2" data-a="pzdel">📦 Убрать</button></div></div>`:`<div class="pzhint"><button class="btn small ${APP.pz.grid?'green':'ghost2'}" data-a="pzgrid" style="float:right;margin:0 0 4px 8px">▦ Сетка</button>Любую вещь и мебель в комнате можно взять пальцем и перенести. Пока держишь вещь, зелёным показано, куда её можно поставить. Новые вещи — в каталоге ниже.</div>`;
+ const xs=APP.pz.sel&&APP.pz.sel.startsWith('x:')&&(deco.extra||[]).find(e=>'x:'+e.u===APP.pz.sel);const tool=APP.pz.fsel?`<div class="pztool"><b>${esc(MOVN[APP.pz.fsel]||'Мебель')}</b><small>Перетащи мебель пальцем</small>${['sofa','lamp','bed','plant'].includes(APP.pz.fsel)?'<div class="irow"><button class="btn small blue" data-a="pzsflip">↔ Отразить</button></div>':''}</div>`:xs?`<div class="pztool"><b>${esc(EXI[xs.id].n)}</b><div class="irow"><button class="btn small pink" data-a="pzxcol">🎨 Цвет</button>${EXI[xs.id].wall?'':'<button class="btn small blue" data-a="pzxflip">↔ Отразить</button>'}<button class="btn small ghost2" data-a="pzxdel">📦 Убрать в запас</button></div></div>`:sel?`<div class="pztool"><b>${esc(PZ[sel.id].n)}</b><div class="irow"><button class="btn small blue" data-a="pzflip">↔ Отразить</button><button class="btn small pink" data-a="pzcol">🎨 Цвет</button><button class="btn small ghost2" data-a="pzdel">📦 Убрать</button></div></div>`:`<div class="pzhint"><button class="btn small ${APP.pz.grid?'green':'ghost2'}" data-a="pzgrid" style="float:right;margin:0 0 4px 8px">▦ Сетка</button>Перетащи вещь в комнате. Зелёный контур покажет свободное место.</div>`;
  const inv=S.pinv||{};const items=Object.keys(PZ).filter(id=>APP.pz.cat==='light'?!!PZ[id].light:PZ[id].s===APP.pz.cat);const setsHtml=APP.pz.cat==='sets'?`<div class="pzrow">${PZSETS.map(st=>{const ok=!st.need||deco[st.need];const c=pzSetCost(st);return`<button class="pzcard set" data-a="pzset" data-id="${st.id}" ${ok?'':'disabled'}><span class="seti">${st.ic}</span><small>${esc(st.n)}</small><i>${ok?(c?c+' 🦴':'из запаса'):'нужен '+st.needn}</i></button>`}).join('')}</div>`:'';
- b.innerHTML=tool+`<div class="pztabs">${PZC.map(c=>`<button class="pztab ${c.id===APP.pz.cat?'on':''}" data-a="pzcat" data-id="${c.id}">${c.ic} ${c.n}</button>`).join('')}</div>${setsHtml}<div class="pzrow" ${APP.pz.cat==='sets'?'hidden':''}>${items.map(id=>{const d=PZ[id],n=inv[id]||0;return`<button class="pzcard" data-a="pzbuy" data-id="${id}"><img src="${pzIcon(id)}" alt=""><small>${esc(d.n)}</small><i>${n?'в запасе: '+n:d.p+' 🦴'}</i></button>`}).join('')}</div>`;const u=$('.pzuy');if(u)u.textContent='🏡 уют +'+placedUyut(DS.room)}
+ b.innerHTML=tool+`<div class="pztabs">${PZC.map(c=>`<button class="pztab ${c.id===APP.pz.cat?'on':''}" data-a="pzcat" data-id="${c.id}">${c.ic} ${c.n}</button>`).join('')}</div>${setsHtml}<div class="pzrow" ${APP.pz.cat==='sets'?'hidden':''}>${items.map(id=>{const d=PZ[id],n=inv[id]||0;return`<button class="pzcard" data-a="pzbuy" data-id="${id}"><img src="${pzIcon(id)}" alt=""><small>${esc(d.n)}</small><i>${n?'в запасе: '+n:d.p+' 🦴'}</i></button>`}).join('')}</div>`;const u=$('.pzuy');if(u)u.textContent='🦴 '+S.bones;
+ const row=b.querySelector('.pzrow'),tabs=b.querySelector('.pztabs'),tab=tabs.querySelector('.on');
+ if(tab)tabs.scrollLeft=tab.offsetLeft-tabs.offsetLeft-20;
+ if(row)row.scrollLeft=APP.pz.scroll?.[APP.pz.cat]||0;
+ if(row)row.onscroll=()=>{if(row.isConnected)(APP.pz.scroll??={})[APP.pz.cat]=row.scrollLeft}}
 function pzAct(a,b){const deco=curDeco(),L=APP.L,list=pzList(deco),sel=APP.pz&&APP.pz.sel&&list.find(i=>i.u===APP.pz.sel);
+ if(['pzdel','pzxdel','pzset'].includes(a)&&APP.pz?.history){APP.pz.history=[];const undo=$('#decor [data-a="layoutUndo"]');if(undo)undo.disabled=true}
  switch(a){
  case'pzon':SFX.tap();showPlace();return true;
  case'pzset':SFX.tap();pzSetBuild(b.dataset.id);return true;
@@ -5306,9 +5409,7 @@ const STYLE_IC={rustic:'🪵',scandi:'🤍',fairy:'🧚',night:'🌙',retro:'�
 const STYLE_SLOTS=['wall','floor','sofa','fire','lamp','bed','rug','plant','pic','ceil','garland'];
 function styleItems(rid,st){const d=S.deco[rid]||{},no=roomNo(rid);return STYLE_SLOTS.filter(s=>!no.includes(s)&&ITEMS[s+'_'+st]&&(SLOT[s].opt||d[s]!==null)).map(s=>ITEMS[s+'_'+st])}
 function styleCost(rid,st){let c=0;for(const it of styleItems(rid,st))if(!S.owned[it.id])c+=price(it);return Math.round(c*.75/10)*10}
-async function showStyles(){const rid=S.rooms.cur;ensureDeco(rid);const cur=setInfo(rid).st,sts=Object.keys(STY).filter(s=>s!=='legend'&&s!=='basic'&&styleItems(rid,s).length>3);
- const btns=sts.map(st=>{const n=styleItems(rid,st).length,c=styleCost(rid,st);return{t:`${STYLE_IC[st]||'🎨'} ${STY[st].n} · ${n} вещей · ${c?c+' 🦴':'всё уже есть'}`,c:st===cur?'green':'',v:st,dis:S.bones<c}}).concat([{t:'Не сейчас',c:'ghost',v:0}]);
- const v=await ask(`<div class="center"><h2 class="lob">🎨 Стиль комнаты</h2><p class="soft small">Обои, пол, мебель и свет в одном стиле одним нажатием. Скидка 25%, уже купленное не платится. Пять вещей одного стиля дают бонус к ходам.</p></div>`,btns);
+function applyStudioStyle(rid,v){
  if(!v)return;const cost=styleCost(rid,v),its=styleItems(rid,v);if(S.bones<cost)return;S.bones-=cost;const d=S.deco[rid];for(const it of its){S.owned[it.id]=S.owned[it.id]||{s:1};d[it.slot]={id:it.id,c:-1}}
  save();APP.roomDirty=true;SFX.coin&&SFX.coin();SFX.chime&&SFX.chime(4);confetti&&confetti(40);const si=setInfo(rid);toast(`Стиль «${STY[v].n}» ✨${si.moves?` +${si.moves} ход${si.moves>1?'а':''} на уровнях`:''}`);if(APP.scr==='decor')showDecor(true)}
 /* ===== photo mode & album ===== */
@@ -8506,7 +8607,7 @@ function curDeco(){const r=roomId();ensureDeco(r);return S.deco[r]}
 const dateStr=ts=>ts?new Date(ts).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'';
 function itemUyut(it,s){return Math.round(it.u*(1+.5*(s-1)))}
 function roomUyut(rid){const d=S.deco[rid]||{};let u=exUyut(rid)+placedUyut(rid);for(const k in d){const e=d[k];if(e&&ITEMS[e.id])u+=itemUyut(ITEMS[e.id],starsOf(e.id))}return u}
-function bonesMult(){const u=roomUyut(G.room||S.rooms.cur);return(1+Math.min(.5,u/800))*(1+.5*((S.run&&S.run.perks.rich)||0))}
+function bonesMult(){const u=roomUyut(G.room||S.rooms.cur);return(1+roomRate(u))*(1+.5*((S.run&&S.run.perks.rich)||0))}
 function goalImg(g){return EMO[g.type]?emoImg(g.type):g.type==='dog'?(winterFace(g.d)?(winterArt.icons[g.d]??=winterFace(g.d).toDataURL()):dogImg(g.d,48)):(g.type==='floor'&&G.lv&&G.lv.hair)?hairIcon():iconImg(g.type,48)}
 function pendingEvents(){return todayEvents().filter(e=>!(S.evDone||{})[e.k+'-'+todayKey()])}
 function dailyIds(){const d=new Date();const R=srand(hashStr(d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()));const pool=Object.values(ITEMS).filter(it=>it.st!=='basic'&&it.st!=='legend');const out=[];while(out.length<3&&pool.length)out.push(pool.splice(Math.floor(R()*pool.length),1)[0].id);return out}
@@ -8650,26 +8751,149 @@ async function buyRoom(id){const r=ROOM[id];if(S.bones<r.p)return;const ok=await
  S.bones-=r.p;S.rooms.un.push(id);ensureDeco(id);S.rooms.cur=id;save();APP.roomDirty=true;SFX.legend();confetti(60);toast(`Новая комната: ${r.n}! 🎉`);$$('.modal.page',APP.mods).forEach(m=>m.remove());showMenu(true)}
 
 /* ===== decor ===== */
-function decorView(slot){if(APP.move.on)return{x:0,y:0,s:1};if(!FOCUS[slot])slot='daily';const sc=APP.W/400,L=roomLayout(APP.H/sc,curDeco());const f=FOCUS[slot](L);const s=clamp(APP.H*.38/(f.h*sc),.4,1.6);return{s,x:APP.W/2-f.cx*sc*s,y:APP.H*.205-f.cy*sc*s}}
-function showDecor(keep){APP.scr='decor';DS.room=S.rooms.cur;ensureDeco(DS.room);if(roomNo(DS.room).includes(DS.slot))DS.slot='daily';APP.roomDirty=true;tween(APP.view,decorView(DS.slot),500,E.inOut);
- const room=ROOM[DS.room],si=setInfo(DS.room),u=roomUyut(DS.room);const bonus=`+${Math.round(Math.min(1,u/500)*100)}% 🦴`+(si.moves?` · +${si.moves} ход${si.moves>1?'а':''}`:'');
- const sc=$('.ilist')?$('.ilist').scrollTop:0;const tabsc=$('.tabs')?$('.tabs').scrollLeft:0;
- APP.scrEl.innerHTML=`<div class="layer" id="decor"><div class="dtop"><button class="btn small" data-a="dback">← Готово</button><button class="btn small green" data-a="pzon">🛋 Расставить вещи</button><span class="sp"></span>${chips()}</div>
- <div class="sheet panel"><div class="shead"><b class="lob">${room.n}</b><span>🏡 ${u} · ${bonus}</span></div>
- <div class="sethint">${si.st?`Стиль «${STY[si.st].n}»: ${si.n}/${SLOTS.length}. ${si.n<5?'Собери 5 вещей одного стиля — +1 ход на уровнях':si.n<10?'10 вещей одного стиля — +2 хода':'Полный набор! +2 хода 🎉'}`:'Собирай вещи одного стиля — получишь бонус к ходам'}</div>
- <button class="btn small pink stylebtn" data-a="stylepick">🎨 Стиль комнаты одним нажатием</button>
- <div class="tabs">${[['daily','🛍️','Лавка дня'],['chest','🧰','Сундуки'],['extra','🧸','Мелочи'],['special','⭐','Особое'],['season','🎄','Новый год'],...SLOTS.filter(s=>!roomNo(DS.room).includes(s.id)).map(s=>[s.id,s.ic,s.n])].map(([id,ic,n])=>`<button class="tab ${id===DS.slot?'on':''}" data-a="dslot" data-id="${id}">${ic}<small>${n}</small></button>`).join('')}</div><div class="ilist" id="ilist"></div></div></div>`;
- renderItems();if(keep){$('.ilist').scrollTop=sc;$('.tabs').scrollLeft=tabsc}else{const on=$('.tab.on');if(on)$('.tabs').scrollLeft=on.offsetLeft-60}}
-function renderItems(){const sl=DS.slot,deco=S.deco[DS.room];if(['chest','extra','special','season'].includes(sl)){renderSpecialTab(sl);return}const daily=dailyIds();const its=sl==='daily'?daily.map(id=>ITEMS[id]).filter(Boolean):ITEMS_BY_SLOT[sl];let h='';
+const studioTabs=()=>[
+ ...SLOTS.filter(s=>!roomNo(DS.room).includes(s.id)).map(s=>[s.id,s.ic,s.n]),
+ ['daily','🛍️','Лавка дня'],['extra','🧸','Мелочи'],['special','⭐','Особое'],['season','🎄','Новый год'],['chest','🧰','Сундуки']
+];
+function roomRate(u){return Math.min(.5,u/800)}
+function studioLabel(si){
+ if(!si.st)return '5 вещей одного стиля дают +1 ход';
+ const goal=si.n<5?5:10;
+ return STY[si.st].n+' · '+(si.n>=10?'набор собран':si.n+' из '+goal+' → +'+(goal===5?1:2)+' ход'+(goal===5?'':'а'))
+}
+function placeView(){
+ const h=Math.min(APP.H*.40,278),free=APP.H-h-106;
+ const zone=APP.pz?.zone;
+ if(zone==='wall'||zone==='floor')return{x:0,y:zone==='wall'?55:55+free-APP.H,s:1};
+ const s=Math.max(.25,free/APP.H);
+ return{x:APP.W*(1-s)/2,y:54,s}
+}
+function decorView(slot){
+ if(APP.move.on)return{x:0,y:0,s:1};
+ if(APP.pz?.on)return placeView();
+ const sc=APP.W/400,L=roomLayout(APP.H/sc,curDeco()),f=FOCUS[slot]?.(L);
+ const h=APP.H*(APP.H<=690 ? .39 : .42)-48,wide=!f||['wall','floor','daily'].includes(slot);
+ const s=wide?1:clamp(h/(f.h*sc*1.28),1,1.55);
+ const x=wide?0:clamp(APP.W/2-f.cx*sc*s,APP.W*(1-s),0);
+ const cy=wide?L.fl-(slot==='floor'?-60:slot==='wall'?145:50):f.cy;
+ return{s,x,y:clamp(48+h/2-cy*sc*s,APP.H*.43-APP.H*s,48)}
+}
+function showDecor(keep){
+ APP.scr='decor';DS.room=S.rooms.cur;ensureDeco(DS.room);
+ if(roomNo(DS.room).includes(DS.slot))DS.slot='daily';
+ if(!keep||!DS.filter)DS.filter='all';
+ APP.roomDirty=true;
+ const room=ROOM[DS.room],si=setInfo(DS.room),u=roomUyut(DS.room);
+ const scroll=$('#ilist')?.scrollTop||0,tabs=studioTabs();
+ APP.scrEl.innerHTML=`<div class="layer studio" id="decor">
+ <div class="dtop"><button class="cab" data-a="dback">‹ Домой</button><button class="cab mint" data-a="pzon">Расставить</button><span class="sp"></span><span class="wallet">${gim('bone','ci')} ${S.bones}</span><button class="wallet" data-a="hearts">${gim('heart','ci')} ${S.hearts}</button></div>
+ <div class="sheet panel">
+ <div class="studioHead"><div><b class="lob">${esc(room.n)}</b><span>Уют ${Math.round(u)} · +${Math.round(roomRate(u)*100)}% 🦴${si.moves?' · +'+si.moves+' ход'+(si.moves===2?'а':''):''}</span></div>
+ <button class="cab mint" data-a="stylepick">✦ Стили</button></div>
+ <div class="setline"><span>${studioLabel(si)}</span><i><em style="width:${100*Math.min(1,si.n/(si.n<5?5:10))}%"></em></i></div>
+ <div class="rail"><button class="gridMenu" data-a="catalogGrid" aria-label="Все категории"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect width="9" height="9" rx="3"/><rect x="11" width="9" height="9" rx="3"/><rect y="11" width="9" height="9" rx="3"/><rect x="11" y="11" width="9" height="9" rx="3"/></svg></button>
+ <div class="tabs">${tabs.map(([id,ic,n])=>`<button class="tab ${id===DS.slot?'on':''}" data-a="dslot" data-id="${id}">${ic} ${n}</button>`).join('')}</div></div>
+ ${SLOT[DS.slot]?`<div class="sfilters">${[['all','Все'],['mine','Мои'],['can','По карману']].map(([k,n])=>`<button data-a="catalogFilter" data-id="${k}">${n}</button>`).join('')}</div>`:''}
+ <div class="ilist" id="ilist"></div></div></div>`;
+ renderItems();if(keep)$('#ilist').scrollTop=scroll;
+ const t=$('#decor .tabs'),on=t.querySelector('.on');if(on)t.scrollLeft=on.offsetLeft-t.offsetLeft-(t.clientWidth-on.offsetWidth)/2;
+ tween(APP.view,decorView(DS.slot),330,E.inOut)
+}
+function studioGrid(){
+ const m=el('div','modal studioPop');
+ m.innerHTML=`<div class="panel"><h2 class="lob">Каталог</h2><div class="studioGrid">${studioTabs().map(([k,i,n])=>`<button data-slot="${k}"><span>${i}</span>${n}</button>`).join('')}</div><button class="cab" data-exit>Закрыть</button></div>`;
+ m.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==m)return;m.remove();if(b?.dataset.slot){DS.slot=b.dataset.slot;showDecor()}};
+ APP.mods.appendChild(m)
+}
+function studioScene(cv,deco,slot){
+ const W=cv.clientWidth,H=cv.clientHeight,D=Math.max(1.5,APP.DPR),vh=APP.H*400/APP.W;
+ cv.width=Math.round(W*D);cv.height=Math.round(H*D);
+ const c=cv.getContext('2d'),L=roomLayout(vh,deco),f=FOCUS[slot]?.(L);
+ const all=!f||['wall','floor','daily'].includes(slot);
+ const scale=Math.max(W/400,H/vh,all?0:Math.min(H/(f.h*1.6),W/(f.h*1.65)));
+ const cx=all?200:f.cx,cy=all?L.fl+(slot==='floor'?48:slot==='wall'?-140:-54):f.cy;
+ c.setTransform(scale*D,0,0,scale*D,D*clamp(W/2-cx*scale,W-400*scale,0),D*clamp(H/2-cy*scale,H-vh*scale,0));
+ const layout=drawRoomStatic(c,vh,ROOM[DS.room],deco);
+ drawRoomDyn(c,layout,ROOM[DS.room],deco,1200,2)
+}
+function fitting(id,style){
+ const rid=DS.room,it=ITEMS[id],own=!!S.owned[id],cost=style?styleCost(rid,style):own?0:it.h||price(it);
+ const pack=style?styleItems(rid,style):[it],heart=!style&&it.h,unit=heart?'💗':'🦴';
+ const before=JSON.parse(JSON.stringify(S.deco[rid])),after=JSON.parse(JSON.stringify(before));
+ let delta=0;
+ for(const obj of pack){
+  const prev=before[obj.slot];if(prev&&ITEMS[prev.id])delta-=itemUyut(ITEMS[prev.id],starsOf(prev.id));
+  after[obj.slot]={id:obj.id,c:!style&&prev?.id===obj.id?prev.c:-1};
+  delta+=itemUyut(obj,S.owned[obj.id]?.s||1)
+ }
+ const u=roomUyut(rid)+delta,missing=cost-(heart?S.hearts:S.bones),active=!style&&before[it.slot]?.id===id;
+ const m=el('div','modal studioPop');
+ m.innerHTML=`<div class="panel fitting"><h2 class="lob">${esc(style?STY[style].n:it.n)}</h2>
+ <canvas></canvas><div class="switchFit"><button data-side="old">Сейчас</button><button class="on" data-side="new">Примерка</button></div>
+ <p>Уют ${Math.round(roomUyut(rid))} → <b>${Math.round(u)}</b> · +${Math.round(roomRate(u)*100)}% 🦴 · Ходы +${setInfo(rid,before).moves} → +${setInfo(rid,after).moves}</p>
+ ${style?'<small>'+pack.length+' вещей · скидка 25% на недостающие</small>':''}
+ <div class="fitBtns"><button class="cab" data-exit>Назад</button><button class="cab mint" data-apply ${active||missing>0?'disabled':''}>${active?'Уже стоит':missing>0?'Не хватает '+missing+' '+unit:cost?'Купить за '+cost+' '+unit:style?'Применить':'Поставить'}</button></div></div>`;
+ APP.mods.appendChild(m);
+ const paint=old=>studioScene(m.querySelector('canvas'),old?before:after,it?.slot);
+ paint(false);
+ m.onclick=e=>{
+  const b=e.target.closest('button');if(!b){if(e.target===m)m.remove();return}
+  if(b.dataset.side){for(const a of m.querySelectorAll('[data-side]'))a.classList.toggle('on',a===b);paint(b.dataset.side==='old');return}
+  m.remove();if(!b.hasAttribute('data-apply')||b.disabled||S.rooms.cur!==rid)return;
+  if(style)applyStudioStyle(rid,style);else if(own)equipItem(id);else buyItem(id)
+ }
+}
+function showStyles(){
+ const rid=S.rooms.cur,sts=Object.keys(STY).filter(k=>!['legend','basic'].includes(k)&&styleItems(rid,k).length>3);
+ const m=el('div','modal studioPop');
+ m.innerHTML=`<div class="panel"><h2 class="lob">Стиль комнаты</h2><p>Выбери стиль для бесплатной примерки</p><div class="studioStyles">${sts.map(k=>`<button data-look="${k}"><canvas></canvas><b>${STY[k].n}</b><small>${styleCost(rid,k)?styleCost(rid,k)+' 🦴':'Уже есть'}</small></button>`).join('')}</div><button class="cab" data-exit>Закрыть</button></div>`;
+ APP.mods.appendChild(m);
+ const cards=[...m.querySelectorAll('[data-look]')];
+ function paint(){
+  if(!m.isConnected||!cards.length)return;
+  const b=cards.shift(),d=JSON.parse(JSON.stringify(S.deco[rid]));
+  for(const it of styleItems(rid,b.dataset.look))d[it.slot]={id:it.id,c:-1};
+  studioScene(b.querySelector('canvas'),d);requestAnimationFrame(paint)
+ }
+ paint();
+ m.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==m)return;m.remove();if(b?.dataset.look)fitting(null,b.dataset.look)}
+}
+// Keep only layout coordinates. A move must never undo a purchase or a reward.
+function snapshotLayout(){
+ const d=curDeco();
+ const pick=(obj,keys)=>Object.fromEntries(keys.filter(k=>obj[k]!=null).map(k=>[k,obj[k]]));
+ return JSON.stringify({pos:d.pos||{},pl:(d.pl||[]).map(it=>pick(it,['u','x','y','p','dx'])),extra:(d.extra||[]).map(it=>pick(it,['u','x','fy','sp']))})
+}
+function restoreLayout(raw){
+ const d=curDeco(),old=JSON.parse(raw);d.pos=old.pos;
+ for(const key of ['pl','extra'])for(const item of d[key]||[]){
+  const prev=old[key].find(it=>it.u===item.u);if(!prev)continue;
+  for(const k of key==='pl'?['x','y','p','dx','_drag','_fall','_fx','_fy']:['x','fy','sp'])delete item[k];
+  Object.assign(item,prev)
+ }
+ APP.roomDirty=true
+}
+function recordMove(raw){
+ if(!raw||raw===snapshotLayout())return;
+ const stack=APP.pz.history;stack.push(raw);if(stack.length>20)stack.shift();
+ const b=$('#decor [data-a="layoutUndo"]');if(b)b.disabled=false
+}
+function renderItems(){const sl=DS.slot,deco=S.deco[DS.room];if(['chest','extra','special','season'].includes(sl)){renderSpecialTab(sl);return}const daily=dailyIds();let its=sl==='daily'?daily.map(id=>ITEMS[id]).filter(Boolean):ITEMS_BY_SLOT[sl];let h='';
+ if(SLOT[sl]){
+  for(const b of $$('#decor .sfilters button'))b.classList.toggle('on',b.dataset.id===(DS.filter||'all'));
+  if(DS.filter==='mine')its=its.filter(it=>S.owned[it.id]);
+  if(DS.filter==='can')its=its.filter(it=>!S.owned[it.id]&&(it.h?S.hearts>=it.h:S.bones>=price(it)));
+  if(!its.length)h='<p class="full soft">Здесь пока пусто. Выбери «Все», чтобы примерить любую вещь.</p>'
+ }
  if(sl==='daily')h+=`<p class="soft small full">Каждый день — три вещи со скидкой 30%. Завтра будут другие!</p>`;
- if(sl!=='daily'&&SLOT[sl].opt)h+=`<div class="icard ${!deco[sl]?'eq':''}"><div class="iprev none">∅</div><div class="iname">Ничего</div><button class="btn small ghost2" data-a="iremove" ${!deco[sl]?'disabled':''}>${!deco[sl]?'Убрано':'Убрать'}</button></div>`;
+ if(sl!=='daily'&&SLOT[sl].opt&&DS.filter!=='can')h+=`<div class="icard ${!deco[sl]?'eq':''}"><div class="iprev none">∅</div><div class="iname">Ничего</div><button class="btn small ghost2" data-a="iremove" ${!deco[sl]?'disabled':''}>${!deco[sl]?'Убрано':'Убрать'}</button></div>`;
  for(const it of its){const own=S.owned[it.id],e=deco[it.slot],eq=e&&e.id===it.id,dsc=daily.includes(it.id);let btn;
   if(!own)btn=it.h?`<button class="btn small pink" data-a="ibuy" data-id="${it.id}" ${S.hearts<it.h?'disabled':''}>${it.h} 💗</button>`:`<button class="btn small" data-a="ibuy" data-id="${it.id}" ${S.bones<price(it)?'disabled':''}>${price(it)} 🦴</button>`;
   else if(eq)btn=`<div class="irow">${it.slot==='mantel'&&it.st==='legend'?`<button class="btn small pink" data-a="mphoto" aria-label="Фото">📷</button>`:''}${it.st!=='basic'?`<button class="btn small blue" data-a="icolor" data-id="${it.id}" aria-label="Цвет">🎨</button>`:''}${own.s<5?`<button class="btn small" data-a="iup" data-id="${it.id}" ${S.bones<upCost(it,own.s)?'disabled':''}>★ ${upCost(it,own.s)}</button>`:'<span class="max">MAX ★</span>'}</div>`;
   else btn=`<button class="btn small green" data-a="iequip" data-id="${it.id}">Поставить</button>`;
-  h+=`<div class="icard ${eq?'eq':''}">${dsc&&!own?'<i class="sale">−30%</i>':''}<canvas class="iprev" data-prev="${it.id}"></canvas><div class="iname">${it.n}</div><div class="isty">${STY[it.st].n}${own?' · <span class="stars">'+'★'.repeat(own.s)+'</span>':''}</div><div class="iu">🏡 +${itemUyut(it,own?own.s:1)}${sl==='daily'?' · '+SLOT[it.slot].n:''}</div>${btn}</div>`}
+  h+=`<div class="icard ${eq?'eq':''}">${dsc&&!own?'<i class="sale">−30%</i>':''}<button class="tryRoom" data-a="catalogTry" data-id="${it.id}" aria-label="Примерить ${esc(it.n)}"><canvas class="iprev" data-prev="${it.id}"></canvas></button><div class="iname">${it.n}</div><div class="isty">${STY[it.st].n}${own?' · <span class="stars">'+'★'.repeat(own.s)+'</span>':''}</div><div class="iu">🏡 +${itemUyut(it,own?own.s:1)}${sl==='daily'?' · '+SLOT[it.slot].n:''}</div>${btn}</div>`}
  $('#ilist').innerHTML=h;const cvs=$$('canvas[data-prev]');let i=0;const step=()=>{if(i>=cvs.length||APP.scr!=='decor')return;const cv=cvs[i++];if(cv.isConnected)renderPreview(cv,cv.dataset.prev);setTimeout(step,10)};step()}
-function renderPreview(cv,id){const it=ITEMS[id];if(!it)return;const D=APP.DPR,w=cv.clientWidth||120,h=cv.clientHeight||90;cv.width=Math.round(w*D);cv.height=Math.round(h*D);const c=cv.getContext('2d');const rid=DS.room,room=ROOM[rid];const VH=800;const deco=Object.assign({},S.deco[rid]||mkDefaultDeco(rid));const L0=roomLayout(VH,deco);const cur=deco[it.slot];deco[it.slot]={id,c:cur&&cur.id===id?cur.c:-1};const f=(PFOCUS[it.slot]||FOCUS[it.slot])(L0);const ps=Math.min(h/(f.h*1.05),w/(f.h*1.05*1.33));c.setTransform(D*ps,0,0,D*ps,D*(w/2-f.cx*ps),D*(h/2-f.cy*ps));const L=drawRoomStatic(c,VH,room,deco);drawRoomDyn(c,L,room,deco,1200,PFOCUS[it.slot]?2:true)}
+function renderPreview(cv,id){const it=ITEMS[id];if(!it)return;const D=APP.DPR,w=cv.clientWidth||120,h=cv.clientHeight||90;cv.width=Math.round(w*D);cv.height=Math.round(h*D);const c=cv.getContext('2d');const rid=DS.room,room=ROOM[rid];const VH=800;const deco=JSON.parse(JSON.stringify(S.deco[rid]||mkDefaultDeco(rid)));const L0=roomLayout(VH,deco);const cur=deco[it.slot];deco[it.slot]={id,c:cur&&cur.id===id?cur.c:-1};const f=(PFOCUS[it.slot]||FOCUS[it.slot])(L0);const ps=Math.min(h/(f.h*1.05),w/(f.h*1.05*1.33));c.setTransform(D*ps,0,0,D*ps,D*(w/2-f.cx*ps),D*(h/2-f.cy*ps));const L=drawRoomStatic(c,VH,room,deco);drawRoomDyn(c,L,room,deco,1200,2)}
 function sparkleFocus(slot){const sc=APP.W/400,L=roomLayout(APP.H/sc,curDeco()),f=FOCUS[slot](L),v=decorView(DS.slot);burst(v.x+f.cx*sc*v.s,v.y+f.cy*sc*v.s,['#FFF3B0','#fff','#FFD24A'],22,{type:'star',size:8,v:1.6})}
 function buyItem(id){const it=ITEMS[id];if(S.owned[id])return;if(it.h){if(S.hearts<it.h)return;S.hearts-=it.h}else{const p=price(it);if(S.bones<p)return;S.bones-=p}S.owned[id]={s:1};SFX.coin();SFX.chime(4);confetti(25);toast('Новая вещь! ✨');equipItem(id,true)}
 function equipItem(id,quiet){const it=ITEMS[id];S.deco[DS.room][it.slot]={id,c:-1};save();APP.roomDirty=true;if(!quiet)SFX.tap();if(DS.slot==='daily')DS.slot=it.slot;showDecor(true);setTimeout(()=>sparkleFocus(it.slot),350)}
@@ -8796,13 +9020,13 @@ function openNikolai(){
 /* ===== input ===== */
 let PD=null;
 function ptOf(e){const r=APP.cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-function onDown(e){if(e.isPrimary===false)return;if(PD)clearTimeout(PD.long);auInit();const p=ptOf(e);PD={pointer:e.pointerId,x:p.x,y:p.y,moved:false,long:null,hit:null,cell:null,swiped:false,desel:false};
+function onDown(e){if(e.isPrimary===false)return;if(PD?.layout)restoreLayout(PD.layout);if(PD)clearTimeout(PD.long);auInit();const p=ptOf(e);PD={pointer:e.pointerId,x:p.x,y:p.y,moved:false,long:null,hit:null,cell:null,swiped:false,desel:false};
  if(APP.scr==='game'&&G.grid.length&&!G.over){try{if(critTap(p.x,p.y)){PD.swiped=true;return}}catch(e){}const cell=boardCell(p.x,p.y);if(cell){PD.cell=cell;if(G.busy){PD.cell=null;return}if(G.target)return;const[r,c]=cell,t=T(r,c);clearIdle();
   if(G.sel&&G.selCell){const[sr,sc]=G.selCell;if(G.sel===t){if(isSp(t)&&!t.ice){PD.swiped=true;tapActivate(r,c);return}PD.desel=true;return}if((Math.abs(sr-r)+Math.abs(sc-c)===1||portalPair(sr,sc,r,c))&&T(sr,sc)===G.sel){PD.swiped=true;G.sel=null;trySwap(sr,sc,r,c);return}}
   if(swappable(t)){G.sel=t;G.selCell=cell;SFX.tap()}else{G.sel=null;if(t&&t.ice){t.s=.9;tween(t,{s:1},200,E.back)}}return}}
- if(APP.scr==='decor'&&APP.pz&&APP.pz.on){PD.pz=pzDown(p);if(!PD.pz)pzFurnDown(p,PD);else APP.pz.fsel=null;return}
+ if(APP.scr==='decor'&&APP.pz&&APP.pz.on){PD.layout=snapshotLayout();APP.pz.fsel=null;PD.pz=pzDown(p);if(!PD.pz)pzFurnDown(p,PD);return}
  if(APP.scr==='decor'){if(APP.move.on){const k=moveHit(p.x,p.y);APP.move.sel=k;updMoveBar();if(k){if(k.startsWith('x:')){const e=selExtra();PD.drag={x:e,ox:e.x,ofy:e.fy}}else{const d=curDeco();d.pos=d.pos||{};const o=d.pos[k]||{dx:0,dy:0};PD.drag={k,ox:o.dx,oy:o.dy}}SFX.tap();vib(10)}}return}const h=roomHit(p.x,p.y);PD.hit=h;if(h==='walker'&&APP.scr==='menu')PD.dog=APP.tapW;if(h==='bed'){PD.long=setTimeout(()=>{if(PD){PD.longFired=true;dimaEnter()}},1500)}}
-function onMove(e){if(!PD||PD.pointer!==e.pointerId)return;const p=ptOf(e);PD.lx=p.x;PD.ly=p.y;const dx=p.x-PD.x,dy=p.y-PD.y;if(PD.pz){pzMove(PD.pz,p);const pb=$('#pzbar');if(pb)pb.classList.add('drag');return}
+function onMove(e){if(!PD||PD.pointer!==e.pointerId)return;const p=ptOf(e);PD.lx=p.x;PD.ly=p.y;const dx=p.x-PD.x,dy=p.y-PD.y;if(PD.layout&&Math.hypot(dx,dy)<4&&!PD.moved)return;if(PD.layout)PD.moved=true;if(PD.pz){pzMove(PD.pz,p);const pb=$('#pzbar');if(pb)pb.classList.add('drag');return}
  if(PD.drag&&PD.drag.x){if(PD.drag.x.sp)delete PD.drag.x.sp;const sc=APP.W/400,v=APP.view,e=PD.drag.x,L0=baseLayout(APP.H/sc),[x0,x1,y0,y1]=exLimits(EXI[e.id],L0);e.x=Math.round(clamp(PD.drag.ox+dx/v.s/sc,x0,x1));e.fy=Math.round(clamp(PD.drag.ofy+dy/v.s/sc,y0,y1));APP.roomDirty=true;return}
  if(PD.drag){const sc=APP.W/400,v=APP.view,d=curDeco(),k=PD.drag.k;const L0=baseLayout(APP.H/sc);const[x0,x1,y0,y1]=movLimits(L0,k);const nx=clamp(L0[k].x+PD.drag.ox+dx/v.s/sc,x0,x1),ny=clamp(L0[k].y+PD.drag.oy+dy/v.s/sc,y0,y1);const Lc=roomLayout(APP.H/sc,d);const rs=typeof solidFoot==='function'?solidFoot(Lc,d,null,k):[];const hw=SOLW[k]||0;const bad=(x,y)=>{if(k==='pic'){const wo=wallObst(Lc,d);return !!rectHit(x,y-8,100,96,wo)}if(!hw)return false;const dd=SOLD[k];for(const r of rs)if(x+hw>r.x0&&x-hw<r.x1&&y+dd[1]>r.y0&&y+dd[0]<r.y1)return true;return false};
   let fx=nx,fy=ny;if(!bad(Lc[k].x,Lc[k].y)&&bad(fx,fy)){if(!bad(fx,Lc[k].y))fy=Lc[k].y;else if(!bad(Lc[k].x,fy))fx=Lc[k].x;else{fx=Lc[k].x;fy=Lc[k].y}}
@@ -8812,7 +9036,7 @@ function onMove(e){if(!PD||PD.pointer!==e.pointerId)return;const p=ptOf(e);PD.lx
   return
  }
  if(PD.cell&&!PD.swiped&&G.sel&&!G.busy&&!G.target&&T(PD.cell[0],PD.cell[1])===G.sel){const th=G.cs*.35;if(Math.abs(dx)>th||Math.abs(dy)>th){PD.swiped=true;const[r,c]=PD.cell;let r2=r,c2=c;if(Math.abs(dx)>Math.abs(dy))c2+=dx>0?1:-1;else r2+=dy>0?1:-1;G.sel=null;if(T(r2,c2))trySwap(r,c,r2,c2)}}}
-function onUp(e){if(!PD||PD.pointer!==e.pointerId)return;clearTimeout(PD.long);const d=PD;PD=null;if(d.longFired)return;if(d.pz){const pb=$('#pzbar');if(pb)pb.classList.remove('drag');pzUp(d.pz);save();pzBar();return}if(d.drag){save();return}
+function onUp(e){if(!PD||PD.pointer!==e.pointerId)return;clearTimeout(PD.long);const d=PD;PD=null;if(d.longFired)return;if(d.pz){const pb=$('#pzbar');if(pb)pb.classList.remove('drag');pzUp(d.pz);recordMove(d.layout);save();pzBar();return}if(d.drag){recordMove(d.layout);save();return}
  if(d.cell){if(G.target&&!G.busy&&!d.moved){useTarget(d.cell);return}if(d.desel&&!d.swiped)G.sel=null;return}
  if(d.dog&&d.moved)return;
  if(APP.scr==='menu'&&d.moved&&d.lx!=null&&!d.cell){const sx=d.lx-d.x,sy=d.ly-d.y;if(Math.abs(sx)>60&&Math.abs(sx)>Math.abs(sy)*1.45&&typeof roomStep==='function'){roomStep(sx<0?1:-1);return}}
@@ -8821,6 +9045,17 @@ function onUp(e){if(!PD||PD.pointer!==e.pointerId)return;clearTimeout(PD.long);c
 
 /* ===== actions ===== */
 function act(a,b){
+ if(a==='lens'){
+  APP.pz.zone=b.dataset.id;for(const el of $$('.studioZoom button'))el.classList.toggle('on',el===b);
+  tween(APP.view,placeView(),280,E.inOut);return
+ }
+ if(a==='catalogGrid')return studioGrid();
+ if(a==='catalogTry')return fitting(b.dataset.id);
+ if(a==='catalogFilter'){DS.filter=b.dataset.id;renderItems();$('#ilist').scrollTop=0;return}
+ if(a==='layoutUndo'){
+  const stack=APP.pz.history;if(!stack.length)return;
+  restoreLayout(stack.pop());save();pzBar();b.disabled=!stack.length;SFX.tap();return
+ }
  if(a==='fam'){SFX.tap();showFamily();return}
  if(a==='moodclaim'){moodClaim();return}
  if((a==='center'||a==='achclaim'||a==='moodclaim2'||a==='gttoggle')&&centerAct(a,b))return;
@@ -8841,7 +9076,7 @@ function act(a,b){
  case'rprev':roomStep(-1);break;case'rnext':roomStep(1);break;case'rgo':goRoom(b.dataset.id,houseOrder().indexOf(b.dataset.id)>houseOrder().indexOf(S.rooms.cur)?1:-1);break;case'rooms':SFX.tap();APP.htab=null;showHouse();break;case'hearts':SFX.tap();showHearts();break;case'tasks':SFX.tap();showTasks();break;case'tdo':SFX.tap();doTask();break;case'tplay':SFX.tap();$$('.modal.page',APP.mods).forEach(m=>m.remove());startRun();break;case'hroom':houseTap(b.dataset.id);break;case'htab':SFX.tap();APP.htab=b.dataset.id;showHouse();break;case'whistle':SFX.tap();showWhistle();break;case'wcall':whistleCall(+b.dataset.id);break;case'wcallall':whistleAll();break;case'hsx':case'hsc':case'hsput':case'hsf':case'hsput2':case'hsch':heartAct(a,b);break;case'decor':SFX.tap();showDecor();break;case'coupons':SFX.tap();showCoupons('w');break;case'dogs':SFX.tap();showDogs();break;
  case'pause':pause();break;case'boost':boostClick(b.dataset.id);break;case'lvinfo':if(!G.busy&&G.lv)levelIntro(G.lv,false);break;
  case'close':SFX.tap();closeTop();break;
- case'dslot':SFX.tap();DS.slot=b.dataset.id;showDecor(true);tween(APP.view,decorView(DS.slot),500,E.inOut);{const on=$('.tab.on');if(on)on.scrollIntoView({inline:'nearest',block:'nearest'})}break;
+ case'dslot':SFX.tap();DS.slot=b.dataset.id;showDecor();{const on=$('.tab.on');if(on)on.scrollIntoView({inline:'nearest',block:'nearest'})}break;
  case'dback':SFX.tap();APP.move.on=false;showMenu(true);break;
  case'mvon':SFX.tap();showPlace();break;
  case'chbuy':buyChest(b.dataset.id);break;case'xbuy':buyExtra(b.dataset.id);break;case'xinv':SFX.tap();useFromInv(b.dataset.id);break;
@@ -8857,8 +9092,8 @@ function act(a,b){
  case'mvcolor':{const e=selExtra();if(e){e.c=((e.c??EXI[e.id].col)+1)%COLORS.length;save();APP.roomDirty=true;SFX.tap()}break}
  case'mvoff':SFX.chime(2);APP.move.on=false;APP.move.sel=null;save();showDecor(true);break;
  case'stylepick':SFX.tap();showStyles();break;
- case'mvreset':{const d=curDeco();delete d.pos;save();APP.roomDirty=true;SFX.whoosh();toast('Всё на своих местах');break}
- case'ibuy':buyItem(b.dataset.id);break;case'iequip':equipItem(b.dataset.id);break;case'iup':upItem(b.dataset.id);break;case'icolor':colorItem(b.dataset.id);break;case'iremove':removeItem();break;
+ case'mvreset':{const old=APP.pz?.on?snapshotLayout():null;const d=curDeco();delete d.pos;recordMove(old);save();APP.roomDirty=true;SFX.whoosh();toast('Мебель на исходных местах');break}
+ case'ibuy':fitting(b.dataset.id);break;case'iequip':equipItem(b.dataset.id);break;case'iup':upItem(b.dataset.id);break;case'icolor':colorItem(b.dataset.id);break;case'iremove':removeItem();break;
  case'rsel':houseTap(b.dataset.id);break;case'rbuy':buyRoom(b.dataset.id);break;
  case'ctab':SFX.tap();showCoupons(b.dataset.id);break;case'cview':viewCoupon(b.dataset.id);break;
  }}
@@ -8873,8 +9108,8 @@ function frame(now){if(document.hidden||FULLOV()){APP.last=now;APP._ft=now;reque
  else if(!TW.length&&!PT.length&&!APP.rslide&&!PD&&!APP.roomDirty&&!(APP.pz&&APP.pz.on)){}}
  const dt=Math.min(50,now-(APP.last||now));APP.last=now;const fz=(G.freeze||0)>0;if(fz)G.freeze-=dt;updTweens(fz?0:dt*(APP.spd||1));updP(fz?dt*.15:dt);updRS(dt);if(APP.scr==='game')updGame(dt,now);
  const c=APP.ctx,D=APP.DPR,W=APP.W,H=APP.H;if(APP.curtAnim)APP.roomDirty=true;{const ph=dayPhase();if(APP.ph!==ph){APP.ph=ph;APP.roomDirty=true}}if(APP.roomDirty||!APP.rc)renderRoomCache();ensureWalkers(APP.L,roomId());updWalkers(dt,APP.L,curDeco());ensurePeople(APP.L,roomId(),curDeco());updPeople(dt,APP.L,curDeco());updCouple(dt);if(RS.fw>0)RS.fw-=dt;
- c.setTransform(D,0,0,D,0,0);c.fillStyle='#1d120b';c.fillRect(0,0,W,H);
- const v=APP.view;const sc=W/400;if(APP.scr==='game'&&G.grid.length&&(G.se?.id==='winter'||winterArt.seasons)){}else if(APP.scr==='game'){const dc=APP.dynCv||(APP.dynCv=mkCanvas(1,1));if(dc.width!==APP.cv.width||dc.height!==APP.cv.height){dc.width=APP.cv.width;dc.height=APP.cv.height;APP.dynT=0}if(now-(APP.dynT||0)>110){APP.dynT=now;const d2=dc.getContext('2d');d2.setTransform(D*v.s,0,0,D*v.s,D*v.x,D*v.y);d2.clearRect(-9999,-9999,19999,19999);d2.drawImage(APP.rc,0,0,W,H);d2.scale(sc,sc);drawRoomDyn(d2,APP.L,ROOM[roomId()],curDeco(),now,false)}c.setTransform(1,0,0,1,0,0);c.drawImage(dc,0,0)}else{c.setTransform(D*v.s,0,0,D*v.s,D*v.x,D*v.y);c.drawImage(APP.rc,0,0,W,H);c.scale(sc,sc);drawRoomDyn(c,APP.L,ROOM[roomId()],curDeco(),now,false)}if(APP.scr==='menu'){drawPieTarget(c,now);drawActivity(c,now)}if(APP.move.on&&APP.scr==='decor')drawMoveMarks(c,APP.L,now);if(APP.pz&&APP.pz.on&&APP.scr==='decor')drawPzMarks(c,APP.L,now);
+ c.setTransform(D,0,0,D,0,0);c.fillStyle=APP.scr==='decor'?'#433034':'#1d120b';c.fillRect(0,0,W,H);
+ const v=APP.view;const sc=W/400;if(APP.scr==='game'&&G.grid.length&&(G.se?.id==='winter'||winterArt.seasons)){}else if(APP.scr==='game'){const dc=APP.dynCv||(APP.dynCv=mkCanvas(1,1));if(dc.width!==APP.cv.width||dc.height!==APP.cv.height){dc.width=APP.cv.width;dc.height=APP.cv.height;APP.dynT=0}if(now-(APP.dynT||0)>110){APP.dynT=now;const d2=dc.getContext('2d');d2.setTransform(D*v.s,0,0,D*v.s,D*v.x,D*v.y);d2.clearRect(-9999,-9999,19999,19999);d2.drawImage(APP.rc,0,0,W,H);d2.scale(sc,sc);drawRoomDyn(d2,APP.L,ROOM[roomId()],curDeco(),now,false)}c.setTransform(1,0,0,1,0,0);c.drawImage(dc,0,0)}else{c.setTransform(D*v.s,0,0,D*v.s,D*v.x,D*v.y);c.drawImage(APP.rc,0,0,W,H);c.scale(sc,sc);drawRoomDyn(c,APP.L,ROOM[roomId()],curDeco(),now,APP.scr==='decor'?2:false)}if(APP.scr==='menu'){drawPieTarget(c,now);drawActivity(c,now)}if(APP.move.on&&APP.scr==='decor')drawMoveMarks(c,APP.L,now);if(APP.pz&&APP.pz.on&&APP.scr==='decor')drawPzMarks(c,APP.L,now);
  c.setTransform(D,0,0,D,0,0);if(APP.scr==='game'&&G.grid.length){drawBackdrop(c,now);drawBoard(c,now);if(G.lv&&G.lv.hair)drawHairHead(c,now);try{drawCompanions(c,now)}catch(e){}}
  const f=APP.fctx;f.setTransform(D,0,0,D,0,0);f.clearRect(0,0,W,H);if(APP.scr==='game'&&G.zoom&&Math.abs(G.zoom-1)>.001){const zx=G.ox+G.cs*G.C/2,zy=G.oy+G.cs*G.R/2;f.save();f.translate(zx,zy);f.scale(G.zoom,G.zoom);f.translate(-zx,-zy);drawP(f);f.restore()}else drawP(f)}catch(err){console.error(err)}
  requestAnimationFrame(frame)}
@@ -8884,7 +9119,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  if(await idbRestore()){location.reload();return}backupInit();
  loadSave();if(!S.schedV2){S.schedV2=1;S.sched=false}if(!S.schedV3){S.schedV3=1;S.sched=true}try{if(S.sched!==false&&S.rooms&&houseOf(S.rooms.cur).id==='home'){const r=schedRoomNow();if(S.rooms.un.includes(r))S.rooms.cur=r}}catch(e){}loadPhotos();loadVoices();RS.curt=S.curt||0;RS.lampOn=S.lampOn!==false;RS.chOn=S.chOn!==false;resize();try{await Promise.race([document.fonts.load('40px Lobster'),sleep(1500)]);await Promise.race([document.fonts.ready,sleep(800)])}catch(e){}APP.roomDirty=true;setTimeout(()=>{const sp=document.getElementById('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),600)}},250);
  window.addEventListener('resize',()=>{clearTimeout(APP.rt);APP.rt=setTimeout(resize,120)});
- APP.cv.addEventListener('pointerdown',onDown);window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);window.addEventListener('pointercancel',e=>{if(PD&&PD.pointer!==e.pointerId)return;if(PD)clearTimeout(PD.long);PD=null});
+ APP.cv.addEventListener('pointerdown',onDown);window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);window.addEventListener('pointercancel',e=>{if(PD&&PD.pointer!==e.pointerId)return;if(PD?.layout){restoreLayout(PD.layout);pzBar()}if(PD)clearTimeout(PD.long);PD=null});
  document.addEventListener('pointerdown',auInit,{passive:true});for(const ev0 of['pointerdown','pointermove','keydown'])window.addEventListener(ev0,()=>{APP.lastIn=performance.now()},{passive:true});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-voice],[data-vid]');if(b){e.stopPropagation();playVoice(b.dataset.voice,b.dataset.vid)}},true);
  APP.uiEl.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;auInit();act(b.dataset.a,b)});
@@ -8893,7 +9128,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='14.12 14:10';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='14.12 15:52';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
