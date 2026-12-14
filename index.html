@@ -2410,7 +2410,17 @@ const BALLS=[];const VH_H=[];
 function heartsBurstV(x,y){VH_H.push({x,y,l:0})}
 function peopleHit(vx,vy){if(!PPL.her||PPL.sleep||PPL.nap||PPL.away)return null;for(const p of[PPL.him,PPL.her]){const h=p.sitH?135:170;if(Math.abs(vx-p.x)<22&&vy<p.y&&vy>p.y-h)return p}return null}
 function tapPerson(p,px,py){tapActor(p,px,py)}
-function drawPeopleStill(c,L,deco){if(!deco.sofa)return;const s=sofaSeats(L);drawHuman(c,'her',s.her.x,s.her.y,'sit',0,{sitH:47,tilt:.18,happy:true});drawHuman(c,'him',s.him.x,s.him.y,'sit',0,{sitH:47,tilt:-.12})}
+function sofaPortrait(c,x,y,t,k=0){
+ const im=roomDogArt.family;
+ if(!im||outfitOf('her').id!=='h_turtle'||outfitOf('him').id!=='m_sweater'||['her','him'].some(w=>hatOf(w)||faceOf(w)||hairRec(w).col||hairRec(w).st!==(w==='her'?'long':'short')||hairRec(w).beard===0))return false;
+ const h=139,w=h*im.width/im.height;
+ c.save();c.translate(x,y);
+ c.fillStyle='#29162d47';ell(c,0,0,35,5);c.fill();
+ c.drawImage(im,-w/2,-h,w,h);
+ if(k>.05){c.globalAlpha=Math.min(1,k*2);c.font='19px sans-serif';c.textAlign='center';c.fillText('💕',0,-h-7*k)}
+ c.restore();return true
+}
+function drawPeopleStill(c,L,deco){if(!deco.sofa)return;const s=sofaSeats(L);if(sofaPortrait(c,L.sofa.x,s.her.y,0))return;drawHuman(c,'her',s.her.x,s.her.y,'sit',0,{sitH:47,tilt:.18,happy:true});drawHuman(c,'him',s.him.x,s.him.y,'sit',0,{sitH:47,tilt:-.12})}
 
 /* ===== people wardrobe page ===== */
 function pwHtml(){const who=APP.pwho||'her',tab=APP.ptab||'top';const cur=S.cloth[who]||{};const items=CLOTH.filter(c=>c.who===who&&c.slot===tab&&(!c.season||isSeason()||(S.clothOwn||{})[c.id]));
@@ -2640,14 +2650,14 @@ function computeHomes(L,deco){const H={};const boxes=[];const fl=L.fl;const band
 function lifeKey(L,rid,deco){return[rid,Math.round(L.VH),homeDogs().join(','),deco.sofa?1:0,deco.bed?1:0,deco.fire?1:0,...['sofa','bed','fire','rug'].map(k=>Math.round(L[k].x)+'/'+Math.round(L[k].y)),JSON.stringify(seatHomes(L,deco)),isSleepTime(deco),(deco.extra||[]).filter(e=>!EXI[e.id]||!EXI[e.id].wall).map(e=>e.id+e.x+'/'+e.fy).join(',')].join('|')}
 function ensureLife(L,rid,deco){if(!L||!deco)return;const key=lifeKey(L,rid,deco);if(ACT.key===key)return;ACT.key=key;ACT.tok++;ACT.cur=null;ACT.q=[];ACT.lab=[];BALLS.length=0;
  const H=computeHomes(L,deco);ACT.H=H;
- const old=WK.list;WK.list=homeDogs().map(i=>{const o=old.find(w=>w.i===i)||{i,ph:0,jump:0};const h=H['d'+i];return Object.assign(o,{key:'d'+i,x:h.x,y:h.y,z:h.z||0,hop:0,face:h.face||1,mode:'stay',pose:h.pose,ball:false,_res:null,micro:null,mt:null})});
+ const old=WK.list;WK.list=homeDogs().map(i=>{const o=old.find(w=>w.i===i)||{i,ph:0,jump:0};const h=H['d'+i];return Object.assign(o,{key:'d'+i,x:h.x,y:h.y,z:h.z||0,hop:0,jump:0,vk:0,fast:false,fv:h.face||1,face:h.face||1,mode:'stay',pose:h.pose,ball:false,_res:null,micro:null,mt:null})});
  for(const w of['her','him']){const h=H[w];PPL[w]=Object.assign(PPL[w]||{},{who:w,key:w,x:h.x,y:h.y,face:w==='her'?1:-1,mode:'stay',pose:h.sit?'sit':'stand',sitH:h.sit,ph:0,blink:0,throwQ:0,carry:null,hand:null,hide:false,_res:null})}
  PPL.joint=H.her.sofa?{k:'sofa',on:true}:null;PPL.sleep=isSleepTime(deco);PPL.nap=false;PPL.away=schedAway(rid);RS.bathDog=null;WK.list.forEach(w=>w.hidden=PPL.sleep&&w.i===1);if(APP.walkIn){const d=APP.walkIn;APP.walkIn=null;try{walkInPeople(d,ACT.tok)}catch(e){}}}
 function ensureWalkers(L,rid){if(typeof curDeco==='function')ensureLife(L,rid,curDeco())}
 function ensurePeople(L,rid,deco){ensureLife(L,rid,deco)}
 
 /* ---- movement primitives ---- */
-function dogTo(w,x,y,tok,fast){return new Promise(res=>{w._res=res;w.fast=!!fast;if(w.z>0){w.mode='jdown';w.jt=0;w.z0=w.z;w.z1=0;w.after={x,y};const dir=x>w.x?1:-1;w.face=dir;w.j0={x:w.x,y:w.y};w.j1={x:w.x+dir*16,y:w.y+20}}else{w.mode='walk';w.tx=clamp(x,26,374);w.ty=y;w.pose='walk'}}).then(()=>chk(tok))}
+function dogTo(w,x,y,tok,fast){return new Promise(res=>{w._res=res;w.fast=!!fast;if(w.z>0){w.mode='jdown';w.jt=0;w.z0=w.z;w.z1=0;w.after={x,y};const dir=x>w.x?1:-1;w.face=dir;w.j0={x:w.x,y:w.y};w.j1={x:clamp(w.x+dir*16,30,370),y:w.y+20}}else{w.mode='walk';w.tx=clamp(x,26,374);w.ty=y;w.pose='walk'}}).then(()=>chk(tok))}
 function dogJumpUp(w,z,tok,x,y){return new Promise(res=>{w._res=res;w.mode='jup';w.jt=0;w.z0=w.z||0;w.z1=z;w.j0={x:w.x,y:w.y};w.j1={x:x??w.x,y:y??w.y};if(Math.abs(w.j1.x-w.x)>1)w.face=w.j1.x>w.x?1:-1}).then(()=>chk(tok))}
 function pTo(p,x,y,tok){p.act=null;p.sitH=0;p.pose='walk';return new Promise(res=>{p._res=res;p.mode='walk';p.tx=clamp(x,28,372);p.ty=y}).then(()=>chk(tok))}
 function splitSofa(){if(PPL.joint&&PPL.joint.k==='sofa')PPL.joint=null}
@@ -2693,7 +2703,7 @@ async function doActRaw(a,id,L,deco,tok){
   case'roll':{say(w,`${nm} показывает пузико 🐾`);if(w.z>0){await dogTo(w,w.x+(w.x<200?28:-28),w.y+22,tok)}w.mode='stay';w.pose='roll';heartsBurstV(w.x,w.y-40);dogBark(w.i);await hold(2200,tok);w.pose='sit';await hold(300,tok);await dogHome(w,tok);return true}
   case'sofa':{if(!deco.sofa)return false;const x=L.sofa.x+(M.x>L.sofa.x?44:-44);if(WK.list.some(o=>o!==w&&o.mode==='stay'&&Math.abs(o.x-x)<20&&o.z>0))return false;say(w,`${nm} лезет на диван к ${S.him==='Дима'?'Диме':S.him} 🛋️`);await dogTo(w,x,L.sofa.y+24,tok);await dogJumpUp(w,40,tok,x,L.sofa.y+4);w.mode='stay';w.pose='sit';w.face=-1;heartsBurstV(w.x,w.y-90);await hold(2400,tok);await dogHome(w,tok);return true}
   case'lap':{if(!deco.sofa||H.mode!=='stay'||!H.sitH)return false;say(w,`${nm} у ${S.her==='Саша'?'Саши':S.her} на ручках 💕`);const x=H.x+6;await dogTo(w,x-20,H.y+22,tok);await dogJumpUp(w,44,tok,x,H.y+1);w.mode='stay';w.pose='sit';w.face=1;heartsBurstV(H.x,H.y-150);dogBark(w.i);await hold(3200,tok);await dogHome(w,tok);return true}
-  case'zoom':{say(w,`${nm}: тыгыдык! 💨`);const c={x:L.rug.x,y:L.rug.y+4};await dogTo(w,c.x+60,c.y,tok,true);w.mode='zoom';w.zc=c;w.za=0;dogBark(w.i);await new Promise(res=>{w._res=res;w.zt=2600}).then(()=>chk(tok));await dogHome(w,tok);return true}
+  case'zoom':{say(w,`${nm}: тыгыдык! 💨`);const c={x:clamp(L.rug.x,100,300),y:L.rug.y+4};await dogTo(w,c.x+60,c.y,tok,true);w.mode='zoom';w.zc=c;w.za=0;dogBark(w.i);await new Promise(res=>{w._res=res;w.zt=2600}).then(()=>chk(tok));await dogHome(w,tok);return true}
   case'window':case'guard':case'howl':{const s=windowSpot(L,deco);say(w,id==='howl'?`${nm} поёт песню ${night?'луне':'небу'} 🎶`:id==='guard'?`${nm} охраняет дом 🛡️`:`${nm} смотрит в окно 👀`);await dogTo(w,s.x,s.y,tok);w.face=(L.win.x+L.win.w/2)>w.x?1:-1;w.mode='stay';w.pose=id==='howl'?'howl':'beg';if(id!=='window')dogBark(w.i,true);await hold(2600,tok);await dogHome(w,tok);return true}
   case'paw':{const p=M;say(w,`${nm} даёт лапу ${S.him==='Дима'?'Диме':S.him} 🐾`);const f=frontOf(p);await dogTo(w,clamp(f.x+(w.x<f.x?-34:34),30,370),f.y+6,tok);w.face=p.x>w.x?1:-1;w.mode='stay';w.pose='beg';await hold(900,tok);heartsBurstV(w.x,w.y-80);say(p,'Хороший мальчик! 💛',1600);await hold(1500,tok);await dogHome(w,tok);return true}
   case'fire':{if(!deco.fire)return false;say(w,`${nm} греется у камина 🔥`);await dogTo(w,L.fire.x+30,L.fire.y+44,tok);w.mode='stay';w.pose='sleep';w.face=-1;RS.fireBoost=1;tween(RS,{fireBoost:0},1600);await hold(3200,tok);await dogHome(w,tok);return true}
@@ -2724,7 +2734,7 @@ async function doActRaw(a,id,L,deco,tok){
 function updWalkers(dt,L,deco){if(!L)return;for(const w of WK.list){{const f=w.face||1;if(w.fv==null||Math.abs(f-w.fv)<.03)w.fv=f;else w.fv+=(f-w.fv)*Math.min(1,dt*.02)}if(w.jump>0)continue;
  if(w.mode==='jdown'||w.mode==='jup'){w.jt+=dt;const q=Math.min(1,w.jt/320);w.z=w.z0+(w.z1-w.z0)*q;if(w.j0){w.x=w.j0.x+(w.j1.x-w.j0.x)*q;w.y=w.j0.y+(w.j1.y-w.j0.y)*q}w.hop=Math.sin(q*Math.PI)*16;w.pose='walk';if(q>=1){w.hop=0;if(w.mode==='jdown'){w.mode='walk';w.tx=clamp(w.after.x,26,374);w.ty=w.after.y}else{w.mode='stay';w.pose='sit';const r=w._res;w._res=null;r&&r()}}continue}
  if(w.mode==='walk'){const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);w.vk=Math.min(1,(w.vk||0)+dt*.0045);const sp=(w.pose==='sniff'?.03:w.fast?.13:.075)*dt*(.3+.7*w.vk)*Math.min(1,d/(w.fast?44:26)+.22);if(d<2){w.x=w.tx;w.y=w.ty;w.mode='stay';w.pose='sit';w.vk=0;const r=w._res;w._res=null;r&&r()}else{const m=Math.min(d,sp);w.x+=dx/d*m;w.y+=dy/d*m;if(Math.abs(dx)>.5)w.face=dx>0?1:-1;w.ph+=dt*(w.fast?.03:.018)}continue}
- if(w.mode==='zoom'){w.zt-=dt;w.za+=dt*.006;const nx=w.zc.x+Math.cos(w.za)*62,ny=w.zc.y+Math.sin(w.za)*24;w.face=nx>w.x?1:-1;w.x=nx;w.y=ny;w.ph+=dt*.04;w.pose='walk';if(w.zt<=0){w.mode='stay';w.pose='sit';const r=w._res;w._res=null;r&&r()}continue}
+ if(w.mode==='zoom'){w.zt-=dt;w.za+=dt*.006;const nx=clamp(w.zc.x,100,300)+Math.cos(w.za)*62,ny=w.zc.y+Math.sin(w.za)*24;w.face=nx>w.x?1:-1;w.x=nx;w.y=ny;w.ph+=dt*.04;w.pose='walk';if(w.zt<=0){w.mode='stay';w.pose='sit';const r=w._res;w._res=null;r&&r()}continue}
  if(w.mode==='carried'){const p=PPL.her&&PPL.her.carry===w?PPL.her:PPL.him&&PPL.him.carry===w?PPL.him:null;if(p){w.x=p.x+6*(p.face||1);w.y=p.y+1;w.z=58;w.face=p.face||1;w.pose='sit'}continue}}}
 function updPeople(dt,L,deco){if(!PPL.her)return;const now=performance.now();for(const p of[PPL.her,PPL.him]){p.blink=(now+(p.who==='her'?0:2200))%5200<150;if(p.emoT>0)p.emoT-=dt;
  if(p.mode==='walk'){const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d<2){p.x=p.tx;p.y=p.ty;p.mode='stay';p.pose='stand';p.vk=0;const r=p._res;p._res=null;r&&r()}else{p.vk=Math.min(1,(p.vk||0)+dt*.0045);const m=Math.min(d,.075*dt*(.3+.7*p.vk)*Math.min(1,d/30+.22));p.x+=dx/d*m;p.y+=dy/d*m;if(Math.abs(dx)>.5)p.face=dx>0?1:-1;p.ph+=dt*.016}}}
@@ -2737,7 +2747,7 @@ function updPeople(dt,L,deco){if(!PPL.her)return;const now=performance.now();for
 function dogMouth(w){const[BL,BH,LG,HD,NK]=DPROP[w.i];return{x:w.x+w.face*(BL*.42+HD*.3),y:w.y-(w.z||0)-(w.hop||0)-(LG+BH*.45)-BH*.3-NK-HD*.15+HD*.25}}
 // Home poses are indexed by the original story IDs, never by unlock order.
 const roomDogArt={},homeOrder=['teo','marsa','graf','ponchik','luna','zefirka'];
-for(const file of ['home-a','home-b','stride','playful']){
+for(const file of ['home-a','home-b','stride','playful','family']){
  const image=new Image();
  image.onload=()=>{roomDogArt[file]=image;APP.roomDirty=true};
  image.src=file+'.webp';
@@ -2752,8 +2762,23 @@ function dogLove(w,px,py){
  const now=performance.now(),last=w.loveAt??-5000;
  if(now-last<95)return;
  w.loveAt=now;
- if(now-last>950){w.loveStart=now;for(const other of WK.list)if(other!==w&&!other.hidden)other.peekUntil=now+1700;dogBark(w.i);vib(8)}
+ if(now-last>950){w.affection=((w.affection??-1)+1)%4;w.loveStart=now;for(const other of WK.list)if(other!==w&&!other.hidden)other.peekUntil=now+1700;dogBark(w.i);vib(8)}
  heartsAt(px,py-10,3)
+}
+function dogMood(c,w,P,t,h,jump=0){
+ const now=performance.now(),age=now-(w.loveAt??-5000);
+ const icon=age<950?[homeToys[w.i],'🥰','💞','🤩'][w.affection||0]:
+ w.ball?'🎾':w.mode==='zoom'?'💨':P==='drink'?'💧':P==='sniff'?'🧐':
+ P==='beg'?'🥺':P==='roll'?'🙃':P==='howl'?'🎶':P==='sleep'?'💤':
+ w.inviteUntil>now||w.micro?.k==='invite'?'🐾':w.peekUntil>now?'👀':
+ w.micro?.k==='look'?'🤔':w.micro?.k==='hop'?'✨':null;
+ if(!icon)return;
+ c.save();
+ const x=clamp(w.x>200?h*.4:-h*.4,14-w.x,386-w.x),y=-h-13-jump+2*Math.sin(t*.005+w.i);
+ c.translate(x,y);if(age<950)c.globalAlpha*=Math.min(1,(950-age)/200);
+ c.fillStyle='#fff6de';c.strokeStyle='#8b4d2e';c.lineWidth=1;
+ ell(c,0,0,12,12);c.fill();c.stroke();
+ c.font='15px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#562d23';c.fillText(icon,0,1);c.restore()
 }
 function homePose(c,w,t,P,hat){
  const i=homeOrder.indexOf(DOGS[w.i].id),col=i%3,group=Math.floor(i/3);
@@ -2776,7 +2801,9 @@ function homePose(c,w,t,P,hat){
  const jump=happy?Math.max(0,Math.sin(Math.min(1,(now-w.loveStart)/430)*Math.PI))*9:0;
  c.save();
  c.scale(w.face===-1?-1:1,1);
- c.translate(0,-jump-(moving?Math.abs(step)*2:0));
+ // Align the paws of each stride frame to the floor.
+ const feet=moving?[[214,215,215],[440,437,440],[666,667,667],[892,892,893]][row][col]:0;
+ c.translate(0,-jump+(moving?(y1-feet*1254/900)*k-Math.abs(step)*1.4:0));
  const breath=Math.sin(t*(low?.0026:.004)+i)*.014;
  c.scale(1-breath*.45,1+breath);
  if(P==='roll'){c.translate(0,-h*.5);c.rotate(Math.PI+Math.sin(t*.012)*.42);c.translate(0,h*.5)}
@@ -2790,10 +2817,7 @@ function homePose(c,w,t,P,hat){
  if(w.ball){ell(c,h*.42,-h*.54,5.5,5.5);fs(c,'#D7F24A',OL,1.3)}
  if(hat&&!moving&&!low&&!(expressive&&bow)){santaHat(c,h*.075,-h*([0,2,3,4].includes(i)?.76:.86),h*.23,.25)}
  c.restore();
- if((happy||P==='howl'||P==='sleep'||w.micro?.k==='look')&&!moving){
-  c.save();c.font='15px Nunito,sans-serif';c.textAlign='center';c.fillStyle='#fff';
-  c.fillText(happy?homeToys[i]:P==='howl'?'🎶':P==='sleep'?'💤':'👀',h*.32,-h-5-jump+3*Math.sin(t*.006));c.restore()
- }
+ dogMood(c,w,P,t,h,jump);
  return true
 }
 function puppyBubbles(w){
@@ -2817,7 +2841,7 @@ function drawWalker(c,w,t,space){if(w.hidden)return;const i=w.i,col=BODY[i],fl=i
  const P=w.pose||'sit';const br=P==='walk'?0:Math.sin(t*.003+i)*.8;
  if(!w.z||w.mode==='jdown'||w.mode==='jup'){c.fillStyle='rgba(0,0,0,.2)';ell(c,w.x,w.y+1,P==='sleep'||P==='roll'||P==='lie'?BL*.62:BL*.48,5.5);c.fill()}
  if(space)y-=16+Math.sin(t*.002+i)*8;c.translate(x,y);if(space)c.rotate(Math.sin(t*.0015+i)*.2);
- if(homePose(c,w,t,P,hat)){c.restore();return}
+ if(homePose(c,w,t,P,hat)){c.restore();return}dogMood(c,w,P,t,homeSize(w).h);
  const body=(cx,cy,rx,ry)=>{
  const fur=c.createRadialGradient(cx-rx*.3,cy-ry*.5,1,cx,cy,Math.max(rx,ry));
  fur.addColorStop(0,shade(col,.32));fur.addColorStop(.6,col);fur.addColorStop(1,shade(col,-.32));
@@ -2841,7 +2865,7 @@ function drawWalker(c,w,t,space){if(w.hidden)return;const i=w.i,col=BODY[i],fl=i
 
 /* ---- people drawing ---- */
 function peopleDrawList(L,t){if(!PPL.her||PPL.sleep||PPL.nap||PPL.away||APP.scr==='game')return[];const out=[];const J=PPL.joint,on=J&&J.on;const H=PPL.her,M=PPL.him;
- if(on&&J.k==='sofa'){const k=CP.kiss;out.push({y:H.y,f:c=>{const sh=47;c.save();c.lineCap='round';c.beginPath();c.moveTo(M.x-10,M.y-sh-40);c.quadraticCurveTo((H.x+M.x)/2,M.y-sh-52,H.x-12,H.y-sh-38);c.strokeStyle=OL;c.lineWidth=10.5;c.stroke();c.strokeStyle=outfitOf('him').col;c.lineWidth=7.5;c.stroke();c.restore();
+ if(on&&J.k==='sofa'){const k=CP.kiss;out.push({y:H.y,f:c=>{if(sofaPortrait(c,(H.x+M.x)/2,H.y,t,k))return;const sh=47;c.save();c.lineCap='round';c.beginPath();c.moveTo(M.x-10,M.y-sh-40);c.quadraticCurveTo((H.x+M.x)/2,M.y-sh-52,H.x-12,H.y-sh-38);c.strokeStyle=OL;c.lineWidth=10.5;c.stroke();c.strokeStyle=outfitOf('him').col;c.lineWidth=7.5;c.stroke();c.restore();
   drawHuman(c,'her',H.x,H.y,'sit',t,{sitH:sh,tilt:.18,happy:true,blink:H.blink});drawHuman(c,'him',M.x,M.y,'sit',t,{sitH:sh,tilt:-.12-k*.22,kx:-k*5,blink:M.blink,happy:k>.3});ell(c,H.x-13,H.y-sh-40,4,4);fs(c,'#F0C7A6',OL,1.3)}});return out}
  if(on&&J.k==='hug'){out.push({y:H.y,f:c=>{drawHuman(c,'him',M.x-4,M.y,'stand',t,{hug:true,tilt:-.18,happy:true});drawHuman(c,'her',H.x+6,H.y,'stand',t,{tilt:.28,happy:true});c.save();c.lineCap='round';c.beginPath();c.moveTo(H.x+20,H.y-118);c.quadraticCurveTo(H.x+32,H.y-110,M.x+8,M.y-104);c.strokeStyle=OL;c.lineWidth=10;c.stroke();c.strokeStyle=outfitOf('her').col;c.lineWidth=7;c.stroke();c.restore()}});return out}
  out.push({y:9999,f:c=>drawDrops(c,roomId())});
@@ -8338,7 +8362,7 @@ async function dogWander(w){const L=APP.L,deco=curDeco();if(!L||!deco)return;con
   else if(k==='follow'&&ppl.length){const p=pick(ppl),f=frontOf(p),t=dogSpot(w,f.x+(w.x<f.x?-38:38),f.y+rnd(4,12));await dogTo(w,t.x,t.y,tok,Math.random()<.4);w.face=p.x>w.x?1:-1;if(Math.random()<.4)heartsBurstV(w.x,w.y-60);if(Math.random()<.35){w.pose='beg';await hold(1600,tok);w.pose='sit'}}
   else if(k==='friend'){const o=WK.list.find(q=>q!==w&&dogFree(q)&&Math.hypot(q.x-w.x,q.y-w.y)>50);if(!o)return;const t=dogSpot(w,o.x+(w.x<o.x?-34:34),o.y+3);await dogTo(w,t.x,t.y,tok);w.face=o.x>w.x?1:-1;if(Math.random()<.5){heartsBurstV(w.x,w.y-60);dogBark(w.i)}await hold(1500,tok)}
   else if(k==='spot'){const ex=(deco.extra||[]).map(e=>{try{return{e,p:xpos(e,L)}}catch(er){return null}}).filter(x=>x&&x.p&&x.p.y>L.fl-10);if(!ex.length)return;const s=pick(ex),sz=(s.e.sz&&s.e.sz[0])||60,t=dogSpot(w,s.p.x+(w.x<s.p.x?-1:1)*(sz/2+18),s.p.y+12);await dogTo(w,t.x,t.y,tok);w.face=s.p.x>w.x?1:-1;w.pose='sniff';await hold(rnd(1800,3000),tok);w.pose='sit'}
-  else if(k==='zoom'){const c={x:L.rug.x,y:L.rug.y+4};await dogTo(w,c.x+60,c.y,tok,true);w.mode='zoom';w.zc=c;w.za=0;dogBark(w.i);await new Promise(res=>{w._res=res;w.zt=2200}).then(()=>chk(tok));w.mode='stay';w.pose='sit'}
+  else if(k==='zoom'){const c={x:clamp(L.rug.x,100,300),y:L.rug.y+4};await dogTo(w,c.x+60,c.y,tok,true);w.mode='zoom';w.zc=c;w.za=0;dogBark(w.i);await new Promise(res=>{w._res=res;w.zt=2200}).then(()=>chk(tok));w.mode='stay';w.pose='sit'}
   else if(k==='home'){await dogHome(w,tok)}
  }catch(e){if(e!==ABORT)console.error(e)}finally{w.busyPair=false}}
 function dogLifeTick(dt){if(S.roam===false||APP.scr!=='menu'||!APP.L||!ACT.H||PPL.sleep||SER.busy)return;if($('.modal',APP.mods))return;const now=performance.now();
@@ -9145,7 +9169,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='14.12 16:10';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='14.12 16:34';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
