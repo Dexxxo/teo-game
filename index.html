@@ -3417,7 +3417,7 @@ function comboFx(){if(G.combo<2)return;G.hypeT=performance.now()+1600;const k=Ma
 
 /* ===== core resolve ===== */
 function hitFloor(r,c){const e=cellAt(r,c);if(!e||!e.fl)return;e.fl--;floorFx(r,c);goalAdd('floor',0,r,c)}
-function removeTile(r,c,t){if(t.k==='dog')G.puppyTime=performance.now();G.grid[r][c].t=null;t.dead=true;G.dying.push(t);if(t.k==='dog'){t.joy=true;t.jy=0;tween(t,{s:1.3,jy:-.28},110,E.out).then(()=>wait(120)).then(()=>tween(t,{s:0,a:0,jy:-.08},170,E.in)).then(()=>{const i=G.dying.indexOf(t);if(i>=0)G.dying.splice(i,1)})}else tween(t,{s:1.28},70).then(()=>tween(t,{s:0,a:0},170,E.in)).then(()=>{const i=G.dying.indexOf(t);if(i>=0)G.dying.splice(i,1)});
+function removeTile(r,c,t){if(t.k==='dog'&&!G.lv.hair)teoEvent(G.combo>=2?'combo':'match');G.grid[r][c].t=null;t.dead=true;G.dying.push(t);if(t.k==='dog'){t.joy=true;t.jy=0;tween(t,{s:1.3,jy:-.28},110,E.out).then(()=>wait(120)).then(()=>tween(t,{s:0,a:0,jy:-.08},170,E.in)).then(()=>{const i=G.dying.indexOf(t);if(i>=0)G.dying.splice(i,1)})}else tween(t,{s:1.28},70).then(()=>tween(t,{s:0,a:0},170,E.in)).then(()=>{const i=G.dying.indexOf(t);if(i>=0)G.dying.splice(i,1)});
  if(t.k==='dog'){goalAdd('dog',t.d,r,c);S.stats.dogs[t.d]=(S.stats.dogs[t.d]||0)+1;dailyAdd(t.d);scoreAdd(r,c);if(t.gold&&!G.over){G.moves++;updHUD();addP({type:'text',text:'+1 ход!',x:cx(c),y:cy(r)-G.cs*.3,size:20,max:1000,rise:44,c1:'#FFFFFF',c2:'#F0A300'});SFX.chime&&SFX.chime(3);vib(20)}}popFx(r,c,t);hitFloor(r,c)}
 function hitBlock(r,c,set){const k=K(r,c);if(set&&set.has(k))return;if(set)set.add(k);const t=T(r,c);if(!isBlock(t))return;t.hp-=1;blockFx(r,c,t);if(t.hp<=0&&t.k==='sleepy'){wakeSleepy(r,c,t);return}if(t.hp<=0&&t.k==='cage'){freeCage(r,c,t);return}if(t.hp<=0){if(t.k==='mud')G.mudHit=true;onBlockGone(t,r,c);removeTile(r,c,t);goalAdd(t.cd!=null?'alarm':t.k,0,r,c)}else{t.s=1.25;tween(t,{s:1},220,E.back)}}
 function frisTarget(r,c,excl){const near=new Set([K(r,c),K(r+1,c),K(r-1,c),K(r,c+1),K(r,c-1)]);if(excl)excl.forEach(k=>near.add(k));const tiers=[[],[],[],[]];
@@ -3507,7 +3507,7 @@ async function trySwap(r1,c1,r2,c2){if(G.busy||G.over)return;const A=T(r1,c1),B=
  G.lastSwap=[K(r1,c1),K(r2,c2)];
  if(findGroups().length){G.moves--;updHUD();G.combo=0;await resolve();await endTurn();return}
  if((isSp(A)||isSp(B))&&A.k!=='treat'&&B.k!=='treat'){G.moves--;updHUD();G.combo=1;G.lastSwap=null;const at=isSp(A)?K(r2,c2):K(r1,c1);SFX.tap();addP({type:'flash',x:cx(KC(at)),y:cy(KR(at)),size:G.cs*1.4,max:260});await blast([at]);await gravity();await resolve();await endTurn();return}
- SFX.nope();{const nw=performance.now();for(const u of[A,B])if(u&&u.k==='dog'){u.emo=persOf(u.d).fail;u.emoT=nw+1400}}swapGrid(r1,c1,r2,c2);await Promise.all([glideTile(A,c1,r1,215),glideTile(B,c2,r2,215)]);G.lastSwap=null;G.busy=false}
+ SFX.nope();teoEvent('miss');{const nw=performance.now();for(const u of[A,B])if(u&&u.k==='dog'){u.emo=persOf(u.d).fail;u.emoT=nw+1400}}swapGrid(r1,c1,r2,c2);await Promise.all([glideTile(A,c1,r1,215),glideTile(B,c2,r2,215)]);G.lastSwap=null;G.busy=false}
 function fixGoals(){const lv=G.lv;if(!lv)return;for(const g of G.goals){if(g.have>=g.need)continue;let n=0;if(g.type==='ice'){if(lv.muts&&lv.muts.includes('blizzard'))continue;for(let r=0;r<G.R;r++)for(let c=0;c<G.C;c++){const e=G.grid[r][c];if(e.on&&e.t&&e.t.ice)n++}}else if(g.type==='floor'){for(let r=0;r<G.R;r++)for(let c=0;c<G.C;c++){const e=G.grid[r][c];if(e.on&&e.fl)n+=e.fl}}else continue;if(n<g.need-g.have){g.have=g.need-n;updHUD()}}}
 async function endTurn(){if(G.over)return;G.movesUsed++;try{fixGoals()}catch(e){}updHUD();const lv=G.lv;
  if(!goalsDone()&&G.moves>0){
@@ -3713,7 +3713,7 @@ function makePortraits(){
  SPR.s=0;APP.roomDirty=true;
  if(APP.scr==='game')buildSprites(G.cs);
 }
-for(const key of ['pack','teo','village','seasons','blink']){
+for(const key of ['pack','teo','village','seasons','blink','outfits']){
  const im=new Image();
  im.onload=()=>{
   winterArt[key]=im;
@@ -3757,15 +3757,46 @@ function villageScene(c,now,W,H){
  }
  c.restore()
 }
-function winterMascot(c,now,vis){
- const age=now-(G.puppyTime??-2000);
- const bounce=age<720&&age>=0?Math.sin(Math.PI*age/720):0;
- const size=Math.min(APP.W*.46,vis*1.09),breath=Math.sin(now*.0027);
- c.save();c.translate(size*.53,APP.H+size*.085);
- c.rotate(Math.sin(now*.0019)*.034-bounce*.065);
- c.translate(0,-size*(.085*bounce+.009*breath));
- const cheer=bounce>.35;
- c.drawImage(winterArt.teo,cheer?649:91,533,502,710,-size*.376,-size*1.064,size*.752,size*1.064);
+// Each season has three hand-painted poses aligned at the front paws.
+function teoEvent(kind){
+ const time=performance.now();
+ if(kind==='match'&&time-G.teoAt<550&&['combo','goal','special','match'].includes(G.teoKind))return;
+ G.teoKind=kind;G.teoAt=time
+}
+function drawSeasonTeo(c,now,x,ground,height,result){
+ const age=Math.max(0,now-G.teoAt),kind=G.teoKind;
+ const finish=result||(G.over?(G.cheer>G.sadT?'win':'lose'):null);
+ const stressed=G.lv.time?G.timeOn&&G.time<=10:G.moves<=3;
+ const big=['combo','goal','special'].includes(kind);
+ const duration=big?1250:720;
+ const celebrate=finish?finish==='win':age<duration&&(big||kind==='match'||kind==='start');
+ const worried=finish?finish==='lose':!celebrate&&(stressed||(age<950&&['miss','cat'].includes(kind)));
+ const pose=celebrate?1:worried?2:0;
+ const phase=finish?now/940:age/duration;
+ const hop=celebrate?Math.abs(Math.sin(Math.PI*phase*(big?2:1))):0;
+ const tilt=G.sel&&!finish?((G.sel.x+.5)/G.C-.5)*.22:0;
+ const dt=Math.min(80,Math.max(0,now-(G.teoFrame||now)));
+ if(!result){G.teoFrame=now;G.teoTilt+=(tilt-G.teoTilt)*(1-Math.exp(-dt/110))}
+ const h=height*.86,w=h*270/362;
+ c.save();c.translate(x,ground);
+ c.fillStyle='rgba(20,12,45,.29)';ell(c,0,-h*.035,w*.43*(1-hop*.18),h*.05);c.fill();
+ c.translate(0,-hop*h*(big ? .115 : .068));
+ c.rotate((result?0:G.teoTilt)+Math.sin(now*.002)*.022-hop*.045);
+ const breathe=Math.sin(now*.003)*.012;
+ c.scale(1-breathe*.4,1+breathe);
+ if(winterArt.outfits){
+  const row=Math.max(0,['winter','spring','summer','autumn'].indexOf(G.se.id));
+  c.drawImage(winterArt.outfits,[65,403,737][pose],row*362,270,362,-w/2,-h,w,h);
+ }else if(winterArt.teo)c.drawImage(winterArt.teo,celebrate?649:91,533,502,710,-w/2,-h,w,h);
+ else drawDog(c,0,0,-h*.46,h*.8,{closed:celebrate});
+ if(celebrate&&(big||finish)){
+  c.fillStyle='#fff3a5';
+  for(let i=0;i<5;i++){
+   const t=(phase+i*.37)%1;
+   c.globalAlpha=Math.sin(t*Math.PI);
+   star4(c,(i%2?1:-1)*h*(.32+.12*t),-h*(.43+t*.52),h*.058);c.fill()
+  }
+ }
  c.restore()
 }
 function winterSky(c,now,W,H){
@@ -5300,7 +5331,7 @@ function moodClaim(){const m=homeMood(),tr=moodTier(m);if(!tr||S.moodDay===today
 
 /* --- ticker --- */
 function life2Tick(dt){if(APP.scr!=='menu'||!APP.L)return;RS.acT=(RS.acT||0)+dt;if(RS.acT>6000){RS.acT=0;try{if(achCheck()||true)refreshBell()}catch(e){}}const rid=S.rooms&&S.rooms.cur,deco=S.deco&&S.deco[rid];if(!deco)return;
- if(rid==='living'&&!S.sproutPlaced&&roomId()===rid&&APP.view){S.sproutPlaced=1;deco.pl=deco.pl||[];const q=pzSpecPlace(deco,APP.L,['t_sprout','sill',-50]);if(q){APP.roomDirty=true;save();setTimeout(()=>toast('На подоконнике новый росток 🌱 Поливай его каждый день'),1500)}else{S.pinv=S.pinv||{};S.pinv.t_sprout=(S.pinv.t_sprout||0)+1;save()}}
+ if(rid==='living'&&!S.sproutPlaced&&roomId()===rid&&APP.view){S.sproutPlaced=1;deco.pl=deco.pl||[];const q=pzSpecPlace(deco,APP.L,['t_sprout','sill',-50]);if(q){APP.roomDirty=true;save();setTimeout(()=>APP.scr!=='game'&&toast('На подоконнике новый росток 🌱 Поливай его каждый день'),1500)}else{S.pinv=S.pinv||{};S.pinv.t_sprout=(S.pinv.t_sprout||0)+1;save()}}
  if(S.giftDay!==todayKey()){RS.gT=(RS.gT||0)+dt;if(RS.gT>40000+(RS.gR||(RS.gR=Math.random()*40000))){RS.gT=0;RS.gR=0;heroGift()}}}
 /* ===== the house lives by itself: where Sasha and Dima are, what they do in every room, and how to steer them ===== */
 const RIC={living:'🛋️',kitchen:'🍳',bedroom:'🛏️',bath:'🛁',hall:'🚪',study:'📚',garden:'🌿',terrace:'☀️'};
@@ -8223,7 +8254,7 @@ const CPL={
  lose:{her:['Ай… 🥺','Почти же… 😢'],him:['Ничего! Ещё раз 💛','Обнимемся? 🤗','Всё получится! 💪']},
  cat:{her:['Барсик!.. 😱'],him:['Ох уж этот кот… 😅']}};
 function compSay(who,text,ms=2600,emo){const c=CMP[who];c.say=text;c.sayT=ms;c.sayMax=ms;c.emo=emo||emoOf(text)||'happy';c.emoT=ms+300}
-function compReact(kind,only){if(APP.scr!=='game')return;const now=performance.now();if(kind!=='win'&&kind!=='lose'&&now-(compReact.t||0)<2800)return;const P=CPL[kind];if(!P)return;compReact.t=now;
+function compReact(kind,only){if(G.lv&&!G.lv.hair){teoEvent(kind);return}if(APP.scr!=='game')return;const now=performance.now();if(kind!=='win'&&kind!=='lose'&&now-(compReact.t||0)<2800)return;const P=CPL[kind];if(!P)return;compReact.t=now;
  const both=!only&&Math.random()<.45;const who=only||(Math.random()<.5?'her':'him');compSay(who,pick(P[who]),kind==='win'?3200:2400);if(both||kind==='win'||kind==='lose'){const o=who==='her'?'him':'her';setTimeout(()=>{if(APP.scr==='game')compSay(o,pick(P[o]),kind==='win'?3200:2400)},650)}
  if(kind==='combo'||kind==='win'||kind==='special'||kind==='goal'){for(const k of['her','him'])CMP[k].cheer=kind==='win'?4200:1500}}
 function compTop(){const now=performance.now();if(now-CMP.topT<400)return CMP.top;CMP.topT=now;try{let b=0;for(const q of['.boosters','.pack']){const e=document.querySelector('#scr '+q)||document.querySelector(q);if(e){const r=e.getBoundingClientRect(),rr_=APP.root.getBoundingClientRect();b=Math.max(b,r.bottom-rr_.top)}}CMP.top=b||(G.oy+G.cs*G.R+150)}catch(e){CMP.top=G.oy+G.cs*G.R+150}return CMP.top}
@@ -8235,11 +8266,14 @@ function drawBust(c,who,x,y,s,t,o){c.save();c.translate(x,y);c.scale(s,s);const 
 function compState(who,now,dt){const q=CMP[who];if(q.sayT>0)q.sayT-=dt;if(q.emoT>0)q.emoT-=dt;if(q.cheer>0)q.cheer-=dt;return q}
 let _cpT=0;
 function drawCompanions(c,now){if(APP.scr!=='game'||!G.cs||!G.grid.length)return;const dt=Math.min(60,now-(_cpT||now));_cpT=now;const W=APP.W,H=APP.H;
- const top=compTop()+4,vis=Math.min(150,H-top);if(vis<66)return;const s=clamp(vis/108,.66,1.32);
- const actors=['her','him'].map(who=>[who,compState(who,now,dt)]);
- if(winterArt.teo&&!G.lv.hair&&!actors.some(([,q])=>q.sayT>0)){
-  winterMascot(c,now,Math.min(H-top,APP.W*.46));return
+ const top=compTop()+4;
+ if(!G.lv.hair){
+  const room=Math.min(H-Math.min(top,G.oy+G.cs*G.R+158)-4,W*.52);
+  if(room>20)drawSeasonTeo(c,now,Math.min(W*.26,room*.52+6),H-4,room);
+  return
  }
+ const vis=Math.min(150,H-top);if(vis<66)return;const s=clamp(vis/108,.66,1.32);
+ const actors=['her','him'].map(who=>[who,compState(who,now,dt)]);
  for(const [who,q] of actors){const her=who==='her';const x=her?W*.16:W*.84;
   const cheer=q.cheer>0,jump=cheer?-Math.abs(Math.sin(now*.011+q.ph))*10*s:0;const sway=Math.sin(now*.002+q.ph)*1.5;
   const em=q.emoT>0?q.emo:(G.moves<=3&&!G.over?'worry':null);
@@ -8249,6 +8283,15 @@ function drawCompanions(c,now){if(APP.scr!=='game'||!G.cs||!G.grid.length)return
   if(q.sayT>0&&q.say){const a=Math.min(1,(q.sayMax-q.sayT)/160,q.sayT/320);const pop=.6+.4*ohOB(Math.min(1,(q.sayMax-q.sayT)/260));compBubble(c,x+(her?18:-18),H-vis-6+jump*.4,q.say,her?'#D98AA8':'#6F8FB8',Math.max(0,a),pop,W)}}}
 /* окна победы и поражения: крупные Саша и Дима */
 function compPortrait(cv,mode){if(!cv)return;const D=Math.min(2,window.devicePixelRatio||1),w=300,h=172;cv.width=w*D;cv.height=h*D;const c=cv.getContext('2d');const t0=performance.now();
+ if(G.lv&&!G.lv.hair){
+  const tick=now=>{
+   if(!cv.isConnected)return;
+   c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,w,h);
+   drawSeasonTeo(c,now,w/2,h-2,h-4,mode);
+   requestAnimationFrame(tick)
+  };
+  tick(t0);return
+ }
  const lines=mode==='win'?[pick(CPL.win.her),pick(CPL.win.him)]:[pick(CPL.lose.her),pick(CPL.lose.him)];
  const loop=()=>{if(!cv.isConnected)return;const t=performance.now(),el_=t-t0;c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,w,h);
   const win=mode==='win';const hx=[78,222],ems=win?['laugh','happy']:['sad','worry'];
@@ -8413,7 +8456,8 @@ function howTo(){return ask(`<h2 class="lob center">Как играть</h2><ul 
 function startRun(){lvlGuard();S.run={n:S.lvl||1,v2:1,perks:{},bones:0,lifeUsed:false,freePaw:0};save();startLevel()}
 async function startLevel(){if(window.__applyUpd&&window.__applyUpd())return;const run=S.run;if(!run){showMenu();return}
  G.room=S.rooms.rnd?pick(S.rooms.un):S.rooms.cur;ensureDeco(G.room);
- const L=run.hair?genHairLevel(run):genLevel(run.n);G.lv=L;G.se=L.se;G.cols=L.colList;G.moves=L.moves;G.pack=0;G.lineDir='row';CMP.low=false;G._gd=null;G.goals=L.goals.map(g=>({type:g.type,d:g.d,need:g.need,have:0}));
+ const L=run.hair?genHairLevel(run):genLevel(run.n);G.lv=L;G.se=L.se;G.cols=L.colList;
+ Object.assign(G,{teoKind:'idle',teoAt:0,teoFrame:0,teoTilt:0,cheer:0,sadT:0});G.moves=L.moves;G.pack=0;G.lineDir='row';CMP.low=false;G._gd=null;G.goals=L.goals.map(g=>({type:g.type,d:g.d,need:g.need,have:0}));
  Object.assign(G,{sc:0,time:L.time||0,timeOn:false,timeUp:false,_ts:-1,movesUsed:0,contUsed:false,over:false,combo:0,sel:null,selCell:null,hint:null,target:null,dying:[],sleepers:null,lastSwap:null,busy:true,idle:0,shake:0});
  PT.length=0;APP.scr='game';APP.roomDirty=true;tween(APP.view,{x:0,y:0,s:1},300);showGameUI();layoutBoard();setupBoard(L);syncGoals();G.cat=null;if(L.cat)catInit();updHUD();
  const preB=await levelIntro(L,true);if(APP.scr!=='game'||G.lv!==L)return;
@@ -8422,9 +8466,9 @@ async function startLevel(){if(window.__applyUpd&&window.__applyUpd())return;con
  if(!findMove())await reshuffle();await storyIntro(L);await introNew(L);try{await tipNew1()}catch(e){}try{compReact('start')}catch(e){}G.busy=false;G.idle=0;if(L.time)G.timeOn=true;save()}
 function levelIntro(L,pre){const goals=G.goals.map(g=>`<div class="ig"><img src="${goalImg(g)}" alt=""><b>${g.need}</b></div>`).join('');const muts=L.muts.map(id=>`<div class="mut"><span>${MUT[id].ic}</span><div><b>${MUT[id].n}</b><small>${MUT[id].d}</small></div></div>`).join('');
  const p0=ask(`<div class="center"><div class="seasontag s-${L.se.id}">${L.hair?'💈 Парикмахерская · уровень '+L.n:L.se.ic+' '+L.se.n+' · '+(L.idx+1)+' из '+SEASON_LEN}</div>${L.spTag?'<div class="bosstag hard">'+L.spTag+'</div>':''}${L.boss?'<div class="bosstag">Босс-уровень</div>':L.hard?'<div class="bosstag hard">Сложный уровень</div>':''}<h2 class="lob">${esc(L.title)}</h2>${L.shapeN?`<p class="shapetag">Поле: ${L.shapeN}</p>`:''}${L.boss?`<p class="soft">Уровень ${L.n}</p><p class="streak">🎴 За победу — купон-сюрприз!</p>`:''}<p class="soft">Собери:</p><div class="igoals">${goals}</div>${(()=>{const d=(L.floor||[]).filter(x=>x[2]>1).length;return d?`<p class="soft small">Клеток ${L.floor.length}, но ${d} из них в 2 слоя (значок ×2), их надо очистить дважды</p>`:''})()}${L.spD?`<p class="soft small">${L.spD}</p>`:''}${L.gold&&L.gold.length?`<p class="soft small">✨ Золотая рамка: собери такую собачку, и получишь +1 ход</p>`:''}<p>${L.time?'Время: <b>'+L.time+' сек</b>':'Ходов: <b>'+G.moves+'</b>'}</p>${muts}${S.mercy?`<p class="soft small">💛 +${S.mercy*2} хода в подарок за старания</p>`:''}${!L.time&&moodMoves()?`<p class="soft small">💚 Дома хорошее настроение: +${moodMoves()} ход${moodMoves()>1?'а':''}</p>`:''}${pre?preBoostHtml():''}</div>`,[{t:'Поехали!',c:'green',v:1}]);try{introFx(APP.mods.lastElementChild,L)}catch(e){}if(!pre)return p0;const m=APP.mods.lastElementChild;bindPreBoost(m);return p0.then(()=>takePreBoost(m))}
-function showGameUI(){APP.entryLine=null;const L=G.lv;APP.scrEl.innerHTML=`<div class="layer" id="game"><div class="hud"><button class="ico" data-a="pause" aria-label="Пауза">⏸</button><div class="hudbox goalsBox"><div class="lvl" data-a="lvinfo">${L.se.ic} ${esc(L.title)}${L.boss?' · ур. '+L.n:''}${L.hard?' · сложный':''}${L.muts.map(m=>' · '+MUT[m].ic+' '+MUT[m].n).join('')}</div><div class="goals" id="goals"></div></div><div class="hudbox movesBox"><b id="moves">0</b><small>ходов</small></div></div>
+function showGameUI(){APP.entryLine=null;if(!G.lv.hair)APP.uiEl.querySelectorAll('.toast.tm').forEach(t=>t.remove());const L=G.lv;APP.scrEl.innerHTML=`<div class="layer" id="game"><div class="hud"><button class="ico" data-a="pause" aria-label="Пауза">⏸</button><div class="hudbox goalsBox"><div class="lvl" data-a="lvinfo">${L.se.ic} ${esc(L.title)}${L.boss?' · ур. '+L.n:''}${L.hard?' · сложный':''}${L.muts.map(m=>' · '+MUT[m].ic+' '+MUT[m].n).join('')}</div><div class="goals" id="goals"></div></div><div class="hudbox movesBox"><b id="moves">0</b><small>ходов</small></div></div>
  <div class="boosters" id="boosters">${BOOST.map(b=>`<button class="boost" data-a="boost" data-id="${b.id}" aria-label="${b.n}"><img class="bi" src="${uiIcon(b.id)}" alt=""><i class="bp"></i></button>`).join('')}</div></div>`;updHUD();try{hudSkin();boostSkin()}catch(e){}}
-function layoutBoard(){const fr=typeof FRMDATA!=='undefined'&&FRMDATA[(G.se||SEASONS[0]).id]?1:0;const hud=$('.hud');const top=(hud?hud.getBoundingClientRect().bottom-APP.root.getBoundingClientRect().top+26:120)+(fr?18:0);const cs=Math.floor(Math.min((APP.W-(fr?58:30))/G.C,(APP.H-top-118-(G.lv&&G.lv.hair?118:0))/G.R,70));G.cs=Math.max(24,cs);G.ox=Math.round((APP.W-G.cs*G.C)/2);G.oy=Math.round(top);buildSprites(G.cs);buildBoardSprites(G.cs,G.se||SEASONS[0]);const b=$('#boosters');if(b)b.style.top=(G.oy+G.cs*G.R+22)+'px';try{ensurePack()}catch(e){}}
+function layoutBoard(){const fr=typeof FRMDATA!=='undefined'&&FRMDATA[(G.se||SEASONS[0]).id]?1:0;const hud=$('.hud');const top=(hud?hud.getBoundingClientRect().bottom-APP.root.getBoundingClientRect().top+26:120)+(fr?18:0);const cs=Math.floor(Math.min((APP.W-(fr?58:30))/G.C,(APP.H-top-(G.lv&&G.lv.hair?236:224))/G.R,70));G.cs=Math.max(24,cs);G.ox=Math.round((APP.W-G.cs*G.C)/2);G.oy=Math.round(top);CMP.topT=-1000;buildSprites(G.cs);buildBoardSprites(G.cs,G.se||SEASONS[0]);const b=$('#boosters');if(b)b.style.top=(G.oy+G.cs*G.R+22)+'px';try{ensurePack()}catch(e){}}
 function updHUD(){const m=$('#moves');if(!m)return;try{if(!G.over&&G.moves>0&&G.moves<=3&&!(G.lv&&G.lv.time)&&!CMP.low){CMP.low=true;compReact('low')}const gd=G.goals.filter(g=>g.have>=g.need).length;if(G._gd==null)G._gd=gd;if(gd>G._gd&&gd<G.goals.length){G._gd=gd;compReact('goal')}}catch(e){}const tm=G.lv&&G.lv.time;{const nv=tm?Math.ceil(Math.max(0,G.time)):G.moves;m.textContent=nv;if(m._pv!==undefined&&m._pv!==nv&&!tm){m.classList.remove('bump');void m.offsetWidth;m.classList.add('bump')}m._pv=nv}m.parentElement.classList.toggle('low',tm?G.time<=10:G.moves<=5);{const sm=m.nextElementSibling;if(sm)sm.textContent=tm?'секунд':'ходов'}const gw=$('#goals');
  if(gw){if(gw.children.length!==G.goals.length)gw.innerHTML=G.goals.map((g,i)=>`<div class="goal" data-g="${i}"><img src="${goalImg(g)}" alt=""><b></b></div>`).join('');
   const sqi=G.lv&&G.lv.seq?G.goals.findIndex(x=>x.have<x.need):-1;G.goals.forEach((g,i)=>{const e=gw.children[i];const rem=Math.max(0,g.need-g.have);e.classList.toggle('done',rem===0);e.classList.toggle('wait',sqi>=0&&i>sqi&&rem>0);e.classList.toggle('cur',sqi===i);{const bb=e.querySelector('b'),nv=rem===0?'✓':rem;if(bb._pv!==undefined&&bb._pv!==nv){bb.classList.remove('bump');void bb.offsetWidth;bb.classList.add('bump');e.classList.remove('gl');void e.offsetWidth;e.classList.add('gl')}bb._pv=nv;bb.textContent=nv}})}updBoosters()}
@@ -8445,7 +8489,7 @@ async function outOfMoves(){if(G.over)return;
  await runOver()}
 async function runOver(){G.over=true;G.busy=true;G.sadT=performance.now()+9000;SFX.lose();S.runs++;const lostStreak=S.streak||0;S.streak=0;S.mercy=Math.min(3,S.mercy+1);const n=S.run?S.run.n:S.lvl;const wasRep=!!(S.run&&S.run.replay),hairK=S.run&&S.run.hair?S.run.hair.k:0;S.run=null;save();
  const v=await askC('lose',`<div class="center"><h2 class="lob">Почти получилось!</h2>${compBox('lose')}<p>Уровень <b>${n}</b> ждёт тебя</p><p class="soft small">Прогресс не пропадает 💛 В следующий раз будет на ${S.mercy*2} хода больше</p>${lostStreak>1?`<p class="soft small">🔥 Серия из ${lostStreak} побед начнётся заново</p>`:''}</div>`,[{t:'Ещё раз 🔄',c:'green',v:'again'},{t:'Домой 🏠',c:'ghost',v:'home'}]);
- if(Math.random()<.5)await teoNote();if(v==='again'){if(hairK)startHair(hairK);else if(wasRep)startReplay(n);else iris(startRun)}else iris(()=>showMenu())}
+ if(hairK&&Math.random()<.5)await teoNote();if(v==='again'){if(hairK)startHair(hairK);else if(wasRep)startReplay(n);else iris(startRun)}else iris(()=>showMenu())}
 async function teoNote(){const note=fmt(pick(S.notes.length?S.notes:DEF_NOTES));await ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><p class="soft">Тео принёс тебе записку 💌</p><div class="note"><p>${esc(note)}</p><span>— ${esc(S.him)}</span></div>${voiceBtn('note')}</div>`,[{t:'💛 Обнять Тео',c:'pink',v:1}]);heartsAt(APP.W/2,APP.H/2,16);dogBark(0,true)}
 function choosePerk(){const avail=PERKS.filter(p=>p.stack||!S.run.perks[p.id]);const opts=shuffleArr(avail.slice()).slice(0,3);
  return new Promise(res=>{const m=el('div','modal');m.innerHTML=`<div class="panel center"><h2 class="lob">Выбери улучшение</h2><p class="soft">Действует до конца забега</p><div class="perks">${opts.map(p=>`<button class="perk" data-p="${p.id}"><span class="pi">${p.ic}</span><b>${p.n}</b><small>${p.d}</small>${S.run.perks[p.id]?`<i>×${S.run.perks[p.id]+1}</i>`:''}</button>`).join('')}</div></div>`;
@@ -8743,7 +8787,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='14.12 13:18';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='14.12 13:46';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
