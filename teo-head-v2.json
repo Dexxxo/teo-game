@@ -1,0 +1,307 @@
+{
+  "version": 2,
+  "units": "atlas pixels",
+  "status": "art handoff; attachment values are initial calibration estimates",
+  "heads": {
+    "file": "teo-head-v2.webp",
+    "size": [
+      1440,
+      1080
+    ],
+    "grid": [
+      4,
+      3
+    ],
+    "cell": [
+      360,
+      360
+    ],
+    "order": [
+      "joy",
+      "laugh",
+      "surprise",
+      "curiosity",
+      "sadness",
+      "guilt",
+      "fear",
+      "drowsy",
+      "sleep",
+      "bark",
+      "beg",
+      "pet"
+    ]
+  },
+  "features": {
+    "file": "teo-face-v2.webp",
+    "size": [
+      960,
+      1440
+    ],
+    "grid": [
+      3,
+      12
+    ],
+    "cell": [
+      320,
+      120
+    ],
+    "columns": [
+      "eyes",
+      "brows",
+      "mouth"
+    ],
+    "rows": [
+      "joy",
+      "laugh",
+      "surprise",
+      "curiosity",
+      "sadness",
+      "guilt",
+      "fear",
+      "drowsy",
+      "sleep",
+      "bark",
+      "beg",
+      "pet"
+    ]
+  },
+  "ears": {
+    "file": "teo-ears-v2.webp",
+    "size": [
+      1280,
+      1200
+    ],
+    "nominalGrid": [
+      4,
+      4
+    ],
+    "note": "Use explicit rectangles. First row is taller than subsequent rows. Scale separate ears by 0.70 relative to earless head. Do not render all cells at equal size.",
+    "parts": {
+      "assembled": {
+        "rect": [
+          0,
+          0,
+          320,
+          360
+        ]
+      },
+      "earless": {
+        "rect": [
+          350,
+          95,
+          275,
+          265
+        ],
+        "pivot": [
+          77,
+          220
+        ]
+      },
+      "blank": {
+        "rect": [
+          665,
+          95,
+          275,
+          265
+        ],
+        "pivot": [
+          77,
+          220
+        ]
+      },
+      "relaxed_near": {
+        "rect": [
+          0,
+          380,
+          320,
+          275
+        ],
+        "pivot": [
+          205,
+          242
+        ],
+        "scale": 0.7,
+        "rootOverlapPx": 18
+      },
+      "relaxed_far": {
+        "rect": [
+          320,
+          380,
+          320,
+          275
+        ],
+        "pivot": [
+          100,
+          242
+        ],
+        "scale": 0.7,
+        "rootOverlapPx": 18
+      },
+      "attentive_near": {
+        "rect": [
+          640,
+          380,
+          320,
+          275
+        ],
+        "pivot": [
+          205,
+          242
+        ],
+        "scale": 0.7,
+        "rootOverlapPx": 18
+      },
+      "attentive_far": {
+        "rect": [
+          960,
+          380,
+          320,
+          275
+        ],
+        "pivot": [
+          100,
+          242
+        ],
+        "scale": 0.7,
+        "rootOverlapPx": 18
+      },
+      "happy_near": {
+        "rect": [
+          0,
+          690,
+          320,
+          220
+        ],
+        "pivot": [
+          205,
+          187
+        ],
+        "scale": 0.7,
+        "rootOverlapPx": 18
+      },
+      "happy_far": {
+        "rect": [
+          320,
+          690,
+          320,
+          220
+        ],
+        "pivot": [
+          100,
+          187
+        ],
+        "scale": 0.7,
+        "rootOverlapPx": 18
+      },
+      "pinned_near": {
+        "rect": [
+          640,
+          690,
+          320,
+          220
+        ],
+        "pivot": [
+          205,
+          187
+        ],
+        "scale": 0.7,
+        "rootOverlapPx": 18
+      },
+      "pinned_far": {
+        "rect": [
+          960,
+          690,
+          320,
+          220
+        ],
+        "pivot": [
+          100,
+          187
+        ],
+        "scale": 0.7,
+        "rootOverlapPx": 18
+      },
+      "sleepy_near": {
+        "rect": [
+          0,
+          925,
+          320,
+          260
+        ],
+        "pivot": [
+          205,
+          227
+        ],
+        "scale": 0.7,
+        "rootOverlapPx": 18
+      },
+      "sleepy_far": {
+        "rect": [
+          320,
+          925,
+          320,
+          260
+        ],
+        "pivot": [
+          100,
+          227
+        ],
+        "scale": 0.7,
+        "rootOverlapPx": 18
+      },
+      "playful_near": {
+        "rect": [
+          640,
+          925,
+          320,
+          260
+        ],
+        "pivot": [
+          205,
+          227
+        ],
+        "scale": 0.7,
+        "rootOverlapPx": 18
+      },
+      "playful_far": {
+        "rect": [
+          960,
+          925,
+          320,
+          260
+        ],
+        "pivot": [
+          100,
+          227
+        ],
+        "scale": 0.7,
+        "rootOverlapPx": 18
+      }
+    },
+    "attachmentOnEarlessHead": {
+      "near": [
+        36,
+        80
+      ],
+      "far": [
+        173,
+        40
+      ]
+    },
+    "expressionEars": [
+      "relaxed",
+      "happy",
+      "attentive",
+      "playful",
+      "sleepy",
+      "pinned",
+      "pinned",
+      "sleepy",
+      "sleepy",
+      "attentive",
+      "happy",
+      "happy"
+    ],
+    "integration": "Head skin, ear root padding and expressions require a visual assembly check by Claude before enabling in game."
+  }
+}
