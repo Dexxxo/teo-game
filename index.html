@@ -2882,11 +2882,37 @@ function puppyBubbles(w){
  }
  layer.querySelector('button').onclick=()=>{w.inviteUntil=0;layer.remove()};next()
 }
+
+/* ===== Тео «на шарнірах»: частини й голови-емоції з teo-rig.webp (GPT малює, код рухає) ===== */
+const TEOR=(()=>{const im=new Image();im.onload=()=>{APP.roomDirty=true};im.src='teo-rig.webp';return{im,M:{"k":0.5,"r":{"h_joy":[0,0,180,180],"h_laugh":[182,0,180,180],"h_surprise":[364,0,180,180],"h_curiosity":[546,0,180,180],"h_sadness":[728,0,180,180],"h_guilt":[0,182,180,180],"h_fear":[182,182,180,180],"h_drowsy":[364,182,180,180],"h_sleep":[546,182,180,180],"h_bark":[728,182,180,180],"h_beg":[0,364,180,180],"h_pet":[182,364,180,180],"relaxed_near":[364,364,160,138],"relaxed_far":[526,364,160,138],"earless":[688,364,138,132],"legFN":[828,364,72,128],"legFF":[902,364,64,128],"legBN":[0,546,86,128],"tail":[88,546,113,116],"legBF":[203,546,80,116],"body":[285,546,145,98]},"n":{"earless":[127.77567094515753,244.0],"h_joy":[197.12107382550334,340.0],"h_laugh":[208.11076115485565,338.0],"h_surprise":[198.07474158494566,340.0],"h_curiosity":[192.06778309409887,338.0],"h_sadness":[192.89611674499133,308.0],"h_guilt":[192.44422261043175,308.0],"h_fear":[196.8366029943211,309.0],"h_drowsy":[191.01915805394503,308.0],"h_sleep":[199.4533195020747,335.0],"h_bark":[200.85989974937343,333.0],"h_beg":[196.25253077975376,316.0],"h_pet":[200.09585423818325,317.0]},"pv":{"relaxed_near":[205,242],"relaxed_far":[100,242]}}}})();
+const TEOB={p:[150,105],neck:[236,56],legFN:[[72,48],[205,135]],legFF:[[63,48],[232,128]],legBN:[[100,72],[78,118]],legBF:[[100,70],[102,110]],tail:[[62,212],[28,52]]};
+const TEOE={near:{at:[102,132],sc:.9},far:{at:[166,108],sc:.75}};
+function teoPart(c,k,px,py,a){const M=TEOR.M,r=M.r[k];if(!r)return;const K=M.k;if(a!==undefined)c.globalAlpha=a;c.drawImage(TEOR.im,r[0],r[1],r[2],r[3],-px,-py,r[2]/K,r[3]/K);if(a!==undefined)c.globalAlpha=1}
+function teoMood(w,P,now){const age=now-(w.loveAt??-5000);if(age<1400)return'pet';if(P==='sleep')return'sleep';if(P==='lie')return'drowsy';if(P==='beg'||P==='invite')return'beg';if(P==='howl')return'bark';if(P==='roll'||P==='hop')return'laugh';
+ const el=typeof feelingAge==='function'?feelingAge(w.feeling):-1;if(el>=0&&w.feeling){const m=w.feeling.n;return['joy','curiosity','surprise','laugh','beg','joy'][m]||'joy'}
+ if(w.peekUntil>now||w.micro?.k==='look'||P==='look'||P==='sniff')return'curiosity';if(w.barkUntil>now)return'bark';return null}
+function teoBody(P,ts,w){const s=Math.sin,o={y:0,r:0,sy:1,hop:0,FN:0,FF:0,BN:0,BF:0,tail:s(ts*9)*.3,head:s(ts*.9)*.05};
+ if(P==='walk'||P==='stride'||P==='sniff'||P==='drink'){const ph=(w.ph||ts*7);o.FN=o.BF=s(ph)*.45;o.FF=o.BN=s(ph+Math.PI)*.45;o.y=-Math.abs(s(ph))*7;o.head=P==='sniff'||P==='drink'?.35:s(ph*2)*.04}
+ else if(P==='sit'||P==='beg'||P==='invite'||P==='carried'||P==='look'||P==='neat'||P==='howl'){o.r=-.5;o.y=30;o.BN=-.15;o.BF=-.1;o.FN=.5;o.FF=.5;o.head=.42+s(ts*.9)*.04+(P==='howl'?-.35:0);o.tail=s(ts*6)*.2+.9;if(P==='beg'){o.FN=-.3;o.FF=-.1;o.r=-.7;o.y=24}}
+ else if(P==='hop'){const h=Math.abs(s(ts*5));o.hop=h*26;o.tail=s(ts*18)*.45;o.FN=-.25*h;o.FF=-.2*h;o.BN=.2*h;o.BF=.15*h}
+ else if(P==='sleep'||P==='lie'||P==='roll'){o.y=78;o.sy=1+s(ts*1.4)*.03;o.FN=o.FF=-1.35;o.BN=o.BF=-1.2;o.head=.5;o.tail=1.3}
+ o.sy*=1+s(ts*2.2)*.015;return o}
+function teoRig(c,w,t,P){const im=TEOR.im;if(!im.complete||!im.naturalWidth)return false;try{if(typeof dyeOf==='function'&&dyeOf(0))return false;const of=S.wear?.[w.i];if(of&&Object.values(of).some(Boolean))return false}catch(e){}
+ const now=performance.now(),ts=now/1000,emo=teoMood(w,P,now);if(w._re!==emo){w._rp=w._re;w._re=emo;w._rt=now}const q=Math.min(1,(now-(w._rt||0))/260);
+ const o=teoBody(P,ts,w),SC=.15;c.save();c.scale((w.face||1)<0?-SC:SC,SC);c.translate(0,-232-o.hop+o.y);c.rotate(o.r);const B=TEOB;
+ const limb=(k,a)=>{const[pv,at]=B[k];c.save();c.translate(at[0]-B.p[0],at[1]-B.p[1]);c.rotate(a);teoPart(c,k,pv[0],pv[1]);c.restore()};
+ c.save();c.filter='brightness(.8)';limb('legBF',o.BF);limb('legFF',o.FF);c.restore();
+ {const[pv,at]=B.tail;c.save();c.translate(at[0]-B.p[0],at[1]-B.p[1]);c.rotate(o.tail);teoPart(c,'tail',pv[0],pv[1]);c.restore()}
+ c.save();c.scale(1,o.sy);teoPart(c,'body',B.p[0],B.p[1]);c.restore();limb('legBN',o.BN);limb('legFN',o.FN);
+ c.save();c.translate(B.neck[0]-B.p[0],B.neck[1]-B.p[1]);c.rotate(o.head+(emo==='curiosity'?.16:0));c.scale(1.12,1.12);
+ const head=(e,a)=>{if(!e){const N=TEOR.M.n.earless,tw=(ts%4.2)<.35?Math.sin((ts%4.2)/.35*Math.PI)*.25:0;c.save();c.filter='brightness(1.07) saturate(.86)';const ear=(k,E,ang)=>{const pv=TEOR.M.pv[k];c.save();c.translate(E.at[0]-N[0],E.at[1]-N[1]);c.rotate(ang);c.scale(E.sc,E.sc);teoPart(c,k,pv[0],pv[1],a);c.restore()};ear('relaxed_far',TEOE.far,Math.sin(ts*1.3)*.04);ear('relaxed_near',TEOE.near,Math.sin(ts*1.3+1)*.04-tw);teoPart(c,'earless',N[0],N[1],a);c.restore()}else{const k='h_'+e,N=TEOR.M.n[k];if(N)teoPart(c,k,N[0],N[1],a)}};
+ if(q<1&&w._rp!==undefined)head(w._rp,1-q);head(emo,Math.min(1,q*1.4));c.restore();
+ c.restore();return true}
 function drawWalker(c,w,t,space){if(w.hidden)return;const i=w.i,col=BODY[i],fl=i===1||i===5;const hat=isSeason();const[BL,BH,LG,HD,NK]=DPROP[i];const z=(w.z||0)+(w.hop||0);c.save();let x=w.x,y=w.y-z-(w.jump||0);
  const P=w.pose||'sit';const br=P==='walk'?0:Math.sin(t*.003+i)*.8;
  if(!w.z||w.mode==='jdown'||w.mode==='jup'){c.fillStyle='rgba(0,0,0,.2)';ell(c,w.x,w.y+1,P==='sleep'||P==='roll'||P==='lie'?BL*.62:BL*.48,5.5);c.fill()}
  if(space)y-=16+Math.sin(t*.002+i)*8;c.translate(x,y);if(space)c.rotate(Math.sin(t*.0015+i)*.2);
- if(homePose(c,w,t,P,hat)){c.restore();return}dogMood(c,w,P,t,homeSize(w).h);
+ if(w.i===0&&!space&&teoRig(c,w,t,P)){c.restore();return}if(homePose(c,w,t,P,hat)){c.restore();return}dogMood(c,w,P,t,homeSize(w).h);
  const body=(cx,cy,rx,ry)=>{
  const fur=c.createRadialGradient(cx-rx*.3,cy-ry*.5,1,cx,cy,Math.max(rx,ry));
  fur.addColorStop(0,shade(col,.32));fur.addColorStop(.6,col);fur.addColorStop(1,shade(col,-.32));
@@ -9215,7 +9241,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='14.12 16:55';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='16.12 17:40';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
