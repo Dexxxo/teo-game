@@ -2970,8 +2970,8 @@ const NEWEX=[
  {id:'x_kotatsu',sig:1,n:'Чайный столик',u:20,r:'r',sz:[140,52]},
  {id:'x_archlights',sig:1,n:'Арка из огоньков',u:40,r:'l',sz:[206,226]},
  {id:'x_ringbox',sig:1,n:'Коробочка с кольцом',u:30,r:'l',sz:[44,64]},
- {id:'x_caketable',sig:1,n:'Праздничный торт',u:30,r:'e',sz:[104,116]},
- {id:'x_balloons',sig:1,n:'Шарики',u:16,r:'r',sz:[84,190]},
+ {id:'x_caketable',n:'Праздничный торт',p:420,u:30,r:'e',sz:[104,116]},
+ {id:'x_balloons',n:'Шарики',p:180,u:16,r:'r',sz:[84,190]},
  {id:'x_boxes',sig:1,n:'Коробки с переезда',u:14,r:'c',sz:[116,86]},
  {id:'x_pizza',sig:1,n:'Пицца на полу',u:12,r:'c',sz:[96,30]},
  {id:'x_cafetable',sig:1,n:'Столик в кафе',u:30,r:'e',sz:[150,96],pseat:[[-30,40,1,-14],[30,40,-1,-14]]},
@@ -4939,20 +4939,22 @@ function freeX(want,w,x0,x1,others){const fits=x=>others.every(o=>Math.abs(x-o.x
 const SOLW={fire:62,sofa:86,lamp:14,plant:20,bed:60},SOLD={fire:[-30,10],sofa:[-40,10],lamp:[-14,8],plant:[-14,8],bed:[-26,10]};
 function solidFoot(L,deco,skipE,skipK){const out=[];for(const k of Object.keys(SOLW)){if(k===skipK||!deco[k]||!L[k])continue;const p=L[k];out.push({x0:p.x-SOLW[k],x1:p.x+SOLW[k],y0:p.y+SOLD[k][0],y1:p.y+SOLD[k][1],k})}
  for(const e of(deco.extra||[])){if(e===skipE)continue;const d=EXI[e.id];if(!d||d.wall||d.toy||d.sp||e.sp||exSmall(d)||d.pseat)continue;const q=xpos(e,L);out.push({x0:q.x-d.sz[0]*.4,x1:q.x+d.sz[0]*.4,y0:q.y-Math.min(26,d.sz[1]*.4),y1:q.y+6,e:1})}return out}
-function wallObst(L,deco){const out=[];if(L.win&&L.win.w<300&&L.win.h>60)out.push({x0:L.win.x-8,x1:L.win.x+L.win.w+8,y0:L.win.y-10,y1:L.win.y+L.win.h+6});if(deco.fire&&L.fire){const f=L.fire,st=stOf(deco.fire);out.push({x0:f.x-64,x1:f.x+64,y0:f.y-142,y1:f.y});if(st==='retro'||st==='loft')out.push({x0:f.x-11,x1:f.x+11,y0:f.y-205,y1:f.y-140})}
+function wallObst(L,deco,self){const out=[];try{for(const it of pzList(deco)){if(it===self||it.p||it._drag)continue;const q=PZ[it.id];if(!q||(q.s!=='wall'&&q.s!=='floor'))continue;const b=pzBox(it,deco,L);out.push({x0:b[0],x1:b[0]+b[2],y0:b[1],y1:b[1]+b[3]})}}catch(e){}if(L.win&&L.win.w<300&&L.win.h>60)out.push({x0:L.win.x-8,x1:L.win.x+L.win.w+8,y0:L.win.y-10,y1:L.win.y+L.win.h+6});if(deco.fire&&L.fire){const f=L.fire,st=stOf(deco.fire);out.push({x0:f.x-64,x1:f.x+64,y0:f.y-142,y1:f.y});if(st==='retro'||st==='loft')out.push({x0:f.x-11,x1:f.x+11,y0:f.y-205,y1:f.y-140})}
  for(const k of['sofa','lamp','plant']){if(!deco[k]||!L[k])continue;const b=boxOf(L,k);out.push({x0:b.x+(k==='lamp'?20:6),x1:b.x+b.w-(k==='lamp'?0:6),y0:b.y+(k==='plant'?20:0),y1:b.y+b.h})}return out}
 function rectHit(x,y,w,h,rs){for(const r of rs)if(x+w/2>r.x0&&x-w/2<r.x1&&y+h/2>r.y0&&y-h/2<r.y1)return r;return null}
-function wallFreeX(x,y,w,h,L,deco){const rs=wallObst(L,deco);if(!rectHit(x,y,w,h,rs))return x;for(let d=4;d<400;d+=4)for(const nx of[x-d,x+d]){if(nx-w/2<4||nx+w/2>396)continue;if(!rectHit(nx,y,w,h,rs))return nx}return null}
+function wallFreeX(x,y,w,h,L,deco,self){const rs=wallObst(L,deco,self);if(!rectHit(x,y,w,h,rs))return x;for(let d=4;d<400;d+=4)for(const nx of[x-d,x+d]){if(nx-w/2<4||nx+w/2>396)continue;if(!rectHit(nx,y,w,h,rs))return nx}return null}
 function footHit(x,y,w,rs){for(const r of rs)if(x+w/2>r.x0&&x-w/2<r.x1&&y+6>r.y0&&y-12<r.y1)return r;return null}
 function pzTarget(kind,w,h,fx,fy,self,deco,L){const fl=pzFloor(L);const cx=v=>clamp(v,w/2+2,398-w/2);
- if(kind==='wall'){const wl=pzWall(L),y0=clamp(fy,wl.y0+h/2,wl.y1-h/2),x0=cx(fx),xf=wallFreeX(x0,y0,w,h,L,deco);return{t:'wall',x:xf==null?x0:xf,y:y0,ok:xf!=null}}
+ if(kind==='wall'){const wl=pzWall(L),y0=clamp(fy,wl.y0+h/2,wl.y1-h/2),x0=cx(fx),xf=wallFreeX(x0,y0,w,h,L,deco,self);return{t:'wall',x:xf==null?x0:xf,y:y0,ok:xf!=null}}
  if(kind==='ceil')return{t:'ceil',x:cx(fx),ok:true};
  if(kind==='top'){let best=null,bd=1e9;for(const s of pzSurfaces(deco,L)){if(self&&s.p===self.u)continue;if(fx<s.x0-18||fx>s.x1+18)continue;const dy=s.y-fy;if(dy<-14||dy>220)continue;if(dy<bd){bd=dy;best=s}}
   if(best){const x=freeX(fx,w,best.x0,best.x1,onSurf(deco,L,best.p,self));if(x==null)return{t:'surf',x:fx,y:best.y,ok:false,s:best};return{t:'surf',p:best.p,dx:Math.round(x-(best.x0+(best.x1-best.x0)/2)),x,y:best.y,ok:true,s:best}}}
  let y=clamp(Math.max(fy,fl.y0),fl.y0,fl.y1),x=cx(fx);
  if(kind==='floor'){for(let pass=0;pass<3;pass++)for(const it of pzList(deco)){if(it===self||it.p||!PZ[it.id]||PZ[it.id].s!=='floor')continue;const d=PZ[it.id];if(Math.abs(it.y-y)>24)continue;const need=(w+d.w)/2+2;if(Math.abs(x-it.x)<need)x=cx(x<it.x?it.x-need:it.x+need)}}
  if(kind==='floor'){const rs=solidFoot(L,deco,self&&self.id&&EXI[self.id]?self:null);let h2=footHit(x,y,w,rs);if(h2){const lx=h2.x0-w/2-2,rx=h2.x1+w/2+2,a=Math.abs(x-lx)<Math.abs(x-rx)?[lx,rx]:[rx,lx];let moved=false;for(const nx of a){const x2=cx(nx);if(!footHit(x2,y,w,rs)){x=x2;moved=true;break}}if(!moved)return{t:'floor',x,y,ok:false}}}
+ if(kind==='floor'){const tr=pzTallObst(L,deco,self);if(rectHit(x,y-h/2,w,h,tr)){const rs=solidFoot(L,deco,self&&self.id&&EXI[self.id]?self:null);const clash=x2=>{if(rectHit(x2,y-h/2,w,h,tr)||footHit(x2,y,w,rs))return true;for(const it of pzList(deco)){if(it===self||it.p||!PZ[it.id]||PZ[it.id].s!=='floor')continue;if(Math.abs(it.y-y)>24)continue;if(Math.abs(x2-it.x)<(w+PZ[it.id].w)/2+2)return true}return false};for(let d=4;d<400;d+=4){let f=null;for(const nx of[x-d,x+d]){if(nx-w/2<2||nx+w/2>398)continue;if(!clash(nx)){f=nx;break}}if(f!=null){x=f;break}}}}
  return{t:'floor',x,y,ok:true}}
+function pzTallObst(L,deco,self){const out=[];try{if(deco.pic&&L.pic){const b=boxOf(L,'pic');out.push({x0:b.x,x1:b.x+b.w,y0:b.y,y1:b.y+b.h})}for(const it of pzList(deco)){if(it===self||it.p||it._drag)continue;const q=PZ[it.id];if(!q||q.s!=='wall')continue;const b=pzBox(it,deco,L);out.push({x0:b[0],x1:b[0]+b[2],y0:b[1],y1:b[1]+b[3]})}}catch(e){}return out}
 /* ===== dogs use placed things ===== */
 function pzFind(deco,id){return pzList(deco).filter(i=>i.id===id&&PZ[i.id])}
 function pzAutoIds(deco){const ids=[];if(pzFind(deco,'f_pouf').length)ids.push('pzpouf');if(pzFind(deco,'t_aqua').length)ids.push('pzaqua');if(pzFind(deco,'f_toys').length)ids.push('pztoys');if(pzFind(deco,'f_tree').length||pzFind(deco,'c_plant').length)ids.push('pzplant');if(pzFind(deco,'t_player').some(i=>RS.pzAnim&&RS.pzAnim[i.u]&&performance.now()<RS.pzAnim[i.u].until))ids.push('pzmusic','pzmusic');return ids}
@@ -4977,7 +4979,7 @@ function pzDefPos(d,deco,L){const fl=pzFloor(L),w=pzWall(L);if(d.s==='wall')retu
 function pzFixAll(){const d=curDeco(),sc=APP.W/400,L=roomLayout(APP.H/sc,d);let n=0;
  if(d.pic){const wo=wallObst(L,d);if(rectHit(L.pic.x,L.pic.y-8,100,96,wo)){const x0=L.pic.x;for(let dd=4;dd<300;dd+=4){const nx=x0+dd;if(nx<50||nx>350)continue;if(!rectHit(nx,L.pic.y-8,100,96,wo)){d.pos=d.pos||{};const o=d.pos.pic||{dx:0,dy:0};o.dx=(o.dx||0)+dd;d.pos.pic=o;n++;break}}}}
  if(d.plant&&d.pos&&d.pos.plant){const rs=solidFoot(L,d,null,'plant'),p=L.plant,hit=rs.some(r=>p.x+20>r.x0&&p.x-20<r.x1&&p.y+8>r.y0&&p.y-14<r.y1);if(hit){delete d.pos.plant;n++}}
- for(const it of pzList(d)){const dd=PZ[it.id];if(!dd||dd.s!=='wall'||it.p)continue;const xf=wallFreeX(it.x,it.y,dd.w,dd.h,L,d);if(xf!=null&&xf!==it.x){it.x=Math.round(xf);n++}}
+ for(const it of pzList(d)){const dd=PZ[it.id];if(!dd||dd.s!=='wall'||it.p)continue;const xf=wallFreeX(it.x,it.y,dd.w,dd.h,L,d,it);if(xf!=null&&xf!==it.x){it.x=Math.round(xf);n++}}
  if(n){save();APP.roomDirty=true;toast('Расставил вещи так, чтобы не мешали друг другу ✨')}}
 function showPlace(){APP.scr='decor';APP.move.on=false;APP.pz={on:true,history:[],sel:null,fsel:null,cat:APP.pz&&APP.pz.cat||'wall'};DS.room=S.rooms.cur;ensureDeco(DS.room);tween(APP.view,placeView(),450,E.inOut);APP.roomDirty=true;try{pzFixAll()}catch(e){}
  APP.scrEl.innerHTML=`<div class="layer" id="decor"><div class="dtop"><button class="btn small green" data-a="pzoff">‹ Уют</button><button class="btn small" data-a="layoutUndo" disabled>↶ Отмена</button><button class="btn small ghost" data-a="mvreset">Сброс</button><span class="sp"></span><span class="pzuy">🦴 ${S.bones}</span></div><div class="pzbar" id="pzbar"></div>
@@ -5111,7 +5113,7 @@ function moodMoves(){const a=(moodOf('her')+moodOf('him'))/2;return a>=90?2:a>=7
 function wantPool(a,deco){const has=id=>pzList(deco).some(i=>i.id===id);const plants=['f_tree','c_plant','t_cactus'].some(has),player=has('t_player'),pretty=pzList(deco).some(i=>PZ[i.id]&&['love','shine','fish'].includes(PZ[i.id].act));
  if(a.who){const base=['pet','window','hug'];for(const k of['dance','selfie'])if(baseActOK(k,deco,APP.L))base.push(k);try{const lp=lifePool(a.who,deco,['night','evening'].includes(dayPhase()));lp.forEach(k=>base.push(k,k));const nl=needLow(a.who);if(nl){const fx=lp.filter(k=>NEEDFX[k]&&NEEDFX[k][nl]>=10);fx.forEach(k=>base.push(k,k,k))}}catch(e){}if(a.who==='her'){base.push('carry');if(baseActOK('read',deco,APP.L))base.push('read')}else{if(baseActOK('fetch',deco,APP.L))base.push('fetch');base.push('carry')}try{for(const e of(deco.extra||[]))if(typeof EXTAP!=='undefined'&&EXTAP[e.id]&&WANTL['x:'+e.id]&&e.id!=='x_bigbed'){base.push('x:'+e.id,'x:'+e.id)}}catch(e){}if(deco.fire)base.push('fire');if(plants&&a.who==='her')base.push('pzwater','pzwater');if(player)base.push('pzmusic');if(pretty)base.push('pzlook');return base}
  const ids=(AUTOACT[a.i]||['roll']).filter(x=>x!=='howl').concat(pzAutoIds(deco).filter(x=>x!=='pzmusic'));return ids.filter(x=>WANTL[x])}
-function wantsTick(dt){if(APP.scr!=='menu'||!APP.L||!ACT.H||PPL.sleep||PPL.away)return;moodTick();needsTick();S.wants=S.wants||{};for(const k in S.wants)if(k[0]==='d')delete S.wants[k];const deco=curDeco();try{for(const k in S.wants){const w=S.wants[k];if(w&&w.room===S.rooms.cur&&w.id&&!w.id.startsWith('x:')&&!w.id.startsWith('pz')&&!anyActOK(w.id,deco,APP.L))delete S.wants[k]}}catch(e){}const now=Date.now();
+function wantsTick(dt){if(APP.scr!=='menu'||!APP.L||!ACT.H||PPL.sleep||PPL.away)return;try{S.pzfx=S.pzfx||{};const rk=roomId();if(!S.pzfx[rk]){S.pzfx[rk]=1;pzFixAll();save()}}catch(e){}moodTick();needsTick();S.wants=S.wants||{};for(const k in S.wants)if(k[0]==='d')delete S.wants[k];const deco=curDeco();try{for(const k in S.wants){const w=S.wants[k];if(w&&w.room===S.rooms.cur&&w.id&&!w.id.startsWith('x:')&&!w.id.startsWith('pz')&&!anyActOK(w.id,deco,APP.L))delete S.wants[k]}}catch(e){}const now=Date.now();
  for(const a of actorsNow()){if(!a.who)continue;const k=actorKey(a),w=S.wants[k];if(w&&w.room===S.rooms.cur)continue;if(w&&w.room!==S.rooms.cur)delete S.wants[k];if((S.wantNext||{})[k]>now)continue;const pool=wantPool(a,deco);if(!pool.length)continue;const n=Object.values(S.wants).filter(Boolean).length;if(n>=2)break;S.wantLast=S.wantLast||{};const lst=S.wantLast[k]||[];let cand=pool.filter(x=>!lst.includes(x));if(!cand.length)cand=pool;const nid=pick(cand);S.wantLast[k]=lst.concat(nid).slice(-4);S.wants[k]={id:nid,room:S.rooms.cur};S.wantNext=S.wantNext||{};save()}}
 function wantDone(a,id){const k=actorKey(a);S.wants=S.wants||{};const w=S.wants[k];S.mood=S.mood||{};moodOf(k);if(w&&w.id===id){delete S.wants[k];S.wantNext=S.wantNext||{};S.wantNext[k]=Date.now()+rnd(40000,90000);S.mood[k]=Math.min(100,S.mood[k]+25);const r=Math.round((20+Math.round(Math.random()*15))*trMul(k,'wish','x'));S.bones+=r;save();try{const sp=scrPt(a.x,a.y-120);flyReward('bone',sp.x,sp.y,r)}catch(e){}famXP(15);heartsBurstV(a.x,a.y-(a.who?190:80));toast(`${actorName(a)} ${a.who==='her'?'счастлива':'счастлив'}! Желание исполнено: +${r} 🦴`);SFX.chime&&SFX.chime(3)}else{S.mood[k]=Math.min(100,S.mood[k]+5);save()}}
 /* ---- drawing bubbles & plumbobs (room coords) ---- */
@@ -7994,7 +7996,10 @@ ACTA.feedfish=ACTA.o_feed;
 nfxMerge({wash:{m:2},taste:{f:8,m:2},fridge:{f:12},cards:{m:5},breakfast:{f:16,m:3},cuddle:{m:6,e:4},scroll:{e:3},plaid:{e:10,m:4},bookpick:{m:2},laptop:{m:1},fold:{m:1},dress:{m:3},makeup:{m:3},hairbrush:{m:2},shave:{m:2},paint:{m:4},trim:{m:3},ornament:{m:4},snowman:{m:3},wax:{m:1},pillow:{m:6},marsh:{f:8,m:5},lantern:{m:3},candle:{m:6},feedfish:{m:3},sniff:{m:3}});
 /* ---------- что доступно ---------- */
 function lifePool(who,deco,night){const L=APP.L;return Object.keys(LIFE).filter(k=>{const d=LIFE[k];if(!(d.w===who||d.w==='both'||d.w==='both1'))return false;if(d.night&&!night)return false;return L?actOK(k,deco,L):false})}
-function lockedActs(who,deco,night){const L=APP.L,out=[];if(!L)return out;for(const k of Object.keys(LIFE)){const d=LIFE[k];if(!(d.w===who||d.w==='both'||d.w==='both1'))continue;if(d.night&&!night)continue;const m=actMiss(k,deco,L);if(m)out.push({id:k,t:d.t,ic:d.ic,miss:m})}return out}
+const NEEDX={bons:['x_bonsai'],easel:['x_easel'],snow:['x_snowman'],wax:['x_skis','x_surf','x_sled','x_sledtree'],gift:['x_gifts','x_caketable','x_balloons'],guitar:['x_guitar'],blk:['x_blankets'],ball:['x_ball']};
+function exBuyNow(id){const d=EXI[id];if(!d)return false;if((S.inv||{})[id]>0)return true;if(d.h||d.sig||!d.p)return false;if(d.season&&!isSeason())return false;if(d.room&&d.room!==roomId())return false;return true}
+function specBuyable(spec){for(const k of String(spec).split('|')){const ids=NEEDX[k];if(!ids||ids.some(exBuyNow))return true}return false}
+function lockedActs(who,deco,night){const L=APP.L,out=[];if(!L)return out;for(const k of Object.keys(LIFE)){const d=LIFE[k];if(!(d.w===who||d.w==='both'||d.w==='both1'))continue;if(d.night&&!night)continue;const m=actMiss(k,deco,L);if(!m)continue;const r=actPlan(d,deco,L);if(r.miss&&!specBuyable(r.miss))continue;out.push({id:k,t:d.t,ic:d.ic,miss:m})}return out}
 /* ---------- само дело ---------- */
 function pickSpot(list,p,pref){if(pref){const q=list.find(s=>(s.it&&s.it.u===pref)||(s.e&&s.e.u===pref));if(q)return q}let b=list[0],bd=1e9;for(const s of list){const d=Math.abs(s.x-p.x)+Math.abs(s.y-p.y)*.5;if(d<bd){bd=d;b=s}}return b}
 let ACTPREF=null;
@@ -9241,7 +9246,7 @@ async function init(){APP.root=$('#app');APP.cv=$('#cv');APP.ctx=APP.cv.getConte
  showMenu();requestAnimationFrame(frame);setTimeout(cloudInit,60);
  if(!S.welcomed){S.welcomed=true;S.lastDaily=todayKey();save();ask(`<div class="center"><img class="bigdog" src="${dogImg(0,80)}" alt=""><h2 class="lob">Привет, ${esc(S.her)}! 💛</h2><p>Эту игру сделали специально для тебя. Тео, Марса, Граф и их друзья уже ждут!</p><p class="soft small">Проходи уровни (с каждым разом сложнее), открывай купоны-сюрпризы и обустраивай уютный дом. Собачек в комнате можно гладить 🐾</p></div>`,[{t:'Ура! 🐶',c:'green',v:1}]).then(()=>checkGifts())}}
 init();
-}</script><script>(function(){var V='16.12 17:40';window.APPV=V;var busy=0;
+}</script><script>(function(){var V='16.12 18:30';window.APPV=V;var busy=0;
 function inGame(){try{return APP.scr==='game'||!!APP.cafeOpen||!!APP.farmOpen||!!document.getElementById('cafe')||!!document.querySelector('.farm')}catch(e){return false}}
 function go(t){try{save()}catch(e){}try{localStorage.setItem('teo_updated',t)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(t))}
 window.__applyUpd=function(){var t=window.__upd;if(!t)return false;window.__upd=0;go(t);return true};
